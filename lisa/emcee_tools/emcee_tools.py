@@ -229,6 +229,8 @@ def explore(
     :param bool overwrite: If True already existing .dat files with the same names are automatically overwritten
     :param list_of_str l_param_name: List of the parameter names
     """
+    progress_kwargs = {"dynamic_ncols": True}
+
     if (check_convergence_every is not None) and (check_convergence_every > 0):
         # We'll track how the average autocorrelation time estimate changes
         index = 0
@@ -244,8 +246,6 @@ def explore(
 
         if sample_kwargs is None:
             sample_kwargs = {}
-
-        progress_kwargs = {"dynamic_cols": True}
 
         # Now we'll sample for up to max_n steps
         for state in sampler.sample(
