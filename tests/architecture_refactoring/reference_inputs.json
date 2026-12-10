@@ -1,0 +1,93 @@
+{
+  "reference_commit": "dc87843912c73f84aa440b71341e7a4c36fc6085",
+  "cases": {
+    "helios": {
+      "example": "examples/helios",
+      "config_sha256": "42c984d7c32ef227b3a189e272337f70214e4adaba2751bd53e7129ced6bcaeb",
+      "data_sha256": {
+        "RV_Sun_HELIOS_0.txt": "46814e395a0fb36dfd0c7158b28599bc1c319c4b58a9dcabc338caac7fb9ca08",
+        "IND-Ha_Sun_HELIOS_0.txt": "7868ed2d7de4afb64596d6d9fd1a4ffe347e3785026eb89d2769f0b6e0598888",
+        "IND-CaHK_Sun_HELIOS_0.txt": "cec4cbff0063feb94ea85af723eefb85fec5772c6da98ae0a9ffda056a3af275"
+      },
+      "named_vector": {
+        "A_v0": 0.5,
+        "IND-Ha_HELIOS_inst_C0": 0.5,
+        "IND-CaHK_HELIOS_inst_C0": 0.5,
+        "RV_HELIOS_inst_jitter": 1e-05,
+        "RV_A": 1.0,
+        "RV_P": 25.0,
+        "RV_tau": 50.0,
+        "RV_gamma": 2.0,
+        "IND-Ha_HELIOS_inst_jitter": 1e-06,
+        "Ha_A": 0.01,
+        "IND-CaHK_HELIOS_inst_jitter": 1e-06,
+        "CaHK_A": 0.01
+      },
+      "planning_results": {
+        "posterior": -1627.437741545005,
+        "likelihood": -1617.960446495987,
+        "prior": -9.477295049018027,
+        "sum_of_dataset_likelihoods": -1617.960446495987
+      }
+    },
+    "wasp-151": {
+      "example": "examples/WASP-151",
+      "config_sha256": "56ae7f0001053b14456448faa2b5782efab97eda2dda81e86484291b4478305c",
+      "data_sha256": {
+        "LC_WASP-151_K2.txt": "9c852b4ed6eece112d51cfa36398ff35111b2b319737aaeb054b95ebd0003506",
+        "LC_WASP-151_EulerCam.txt": "927bcf56b3b16c761924d6a07b8c7f442e6623a46b370bbb98c8ecf23095a648",
+        "LC_WASP-151_EulerCam_1.txt": "5b6998f4cd13ed23af419aa4215640f38daf214918360407683759ecdbaa5081",
+        "LC_WASP-151_IAC80.txt": "006ca0cf7d39fac6a8258053dfe5a1e3015ee07d4f3147335dd7df5933c53360",
+        "LC_WASP-151_IAC80_1.txt": "4d73cf70d9120ba81e52fb874268e8da1571e76f9171317ab712536d1463dabd",
+        "LC_WASP-151_TRAPPIST.txt": "af73028da3c9e727e4a328022b9be9063042badd6d761821468977ff530bc728",
+        "RV_WASP-151_SOPHIE.txt": "f03afdac55576ac041dd1adc125ac5a02b21fb1b3f02cb2eebbca9e960a315a7",
+        "RV_WASP-151_CORALIE.txt": "6a360aaa4cda43b201c5823e761337eef4f09fc97ca7d5811628672be13db251"
+      },
+      "named_vector": {
+        "A_LDKp_ldc1": 0.5473859234917486,
+        "A_LDKp_ldc2": 0.12062808388948075,
+        "b_Rrat": 0.09121399748031464,
+        "b_P": 4.526119962269821,
+        "b_tic": 57741.13544804652,
+        "b_ecosw": -0.03394430758110272,
+        "b_esinw": 0.0745694813062144,
+        "b_cosinc": 0.2205930082725455,
+        "A_rho": 0.7502026948939439,
+        "A_LDNG_ldc1": 0.4876484740093821,
+        "A_LDNG_ldc2": 0.48413474887635494,
+        "A_LDR_ldc1": 0.4753414625309522,
+        "A_LDR_ldc2": 0.13538907857690163,
+        "A_LDz_ldc1": 0.34101791066375475,
+        "A_LDz_ldc2": 0.12590308445493067,
+        "LC_K2_inst_contam": 0.00425830290295828,
+        "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+        "LC_IAC80_inst0_DeltaF": 2.8459158968110197e-05,
+        "LC_IAC80_inst1_DeltaF": -0.00879536343009052,
+        "LC_TRAPPIST_inst_DeltaF": -0.0008053665180656158,
+        "b_K": 0.0866309157883366,
+        "RV_CORALIE_inst_DeltaRV": 0.05338589050999802,
+        "A_v0": 0.8196182632968863,
+        "LC_K2_inst_jitter": 0.00012062866599032373,
+        "LC_A": 0.006030601284109274,
+        "LC_P": 34.27638337743084,
+        "LC_tau": 42.28519889144546,
+        "LC_gamma": 4.383511366886116,
+        "RV_SOPHIE_inst_jitter": 0.0033465689148113615,
+        "RV_CORALIE_inst_jitter": 0.0031245175104779995,
+        "RV_A": 0.08423424376202573,
+        "RV_tau": 76.60460130289049,
+        "RV_gamma": 1.011403654864916,
+        "LC_EulerCam_inst0_jitter": 0.004785625830619356,
+        "LC_IAC80_inst0_jitter": 0.03136244860256344,
+        "LC_IAC80_inst1_jitter": 0.0008064603347508415,
+        "LC_TRAPPIST_inst_jitter": 0.027839259619714438
+      },
+      "planning_results": {
+        "posterior": -271247.07550337946,
+        "likelihood": -271337.034701194,
+        "prior": 89.95919781449005,
+        "sum_of_dataset_likelihoods": -293384.33393187926
+      }
+    }
+  }
+}
