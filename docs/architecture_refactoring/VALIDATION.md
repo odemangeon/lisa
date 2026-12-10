@@ -132,6 +132,8 @@ The runner calls `load_dataset_content()` directly, checking observable/time/err
 
 ## Regression matrix for implementation
 
+**R02 intermediate checkpoint.** `python -m unittest tests.architecture_refactoring.test_comparison` passed four tests. The backend-independent harness accepts a correctly declared reordering and detects swapped bindings, unit mismatches, wrong shapes and blobs, nonfinite mismatches, changed tolerance policy, and reused mutable buffers. Legacy integration and deliberate likelihood mutations remain to be verified.
+
 | Input or fixture source | Cases, observables and independent checks |
 | --- | --- |
 | [WASP-151](../../examples/WASP-151/config_file.py) and its data | Derive one batman/Gaussian transit, then two visits with ties, then the joint LC/RV case. Preserve cadence, instrument assignment, LD law/coefficients, density-derived a/R, jitter forms, eccentricity convention and nuisance terms. Include transit center and both contacts, out-of-transit flux, varied supersampling and RV quadratures. Compare whole/per-planet/per-instrument outputs. Check Gaussian normalization against a direct residual/variance sum. |
