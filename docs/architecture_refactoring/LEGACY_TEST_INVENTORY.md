@@ -344,6 +344,61 @@ There are 23 `script_*.py` entry points separate from the 82 cases. The config a
 
 ## Scientific coverage gaps and maintenance order
 
-- Before R05, prioritize portable public ingestion/configuration checks, current metadata and container contracts, and a decision on the dataset-name lookup defect. R04b remains separately scoped to pandas compatibility. Repairs to the legacy test suite require owner approval.
+- R04a prioritized portable public ingestion/configuration checks, current metadata and container contracts, and a decision on the dataset-name lookup defect. The [R04c maintenance results](#r04c-maintenance) record the completed test refresh. See the [implementation plan](IMPLEMENTATION_PLAN.md) for the remaining work before R05.
 - The passing historical cases are mostly utilities. The new references cover additive Gaussian and two george group patterns with named vectors. Meaningful regressions are still needed for general LC/RV parameterization, occultations, analytic and optional phase families, celerite2, other jitter forms, and linear/shared spline and bispline adjustments. No passing historical assertion qualifies these paths.
 - Expand prior coverage beyond the captured marginal and joint terms, including draw shape and support. Secondary chains, emcee persistence/restart, downstream predictions more broadly and parallel worker isolation each need their scheduled checks. Keep KI-06, KI-08, KI-10, KI-11 and KI-12 open for their planned tasks.
+
+## R04c maintenance
+
+The R04a results above and their raw report remain the historical baseline. The bounded refresh changed 14 modules. The new raw report records ordinary discovery and independent module outcomes. [R04c raw results](../../tests/architecture_refactoring/legacy_inventory_r04c.json)
+
+The old interactive run-folder creation/refusal methods in `test_source_tools_default_folders_data_run` were replaced as a group. The supported run-folder interface accepts a real directory or a supplied RunFolder object, and rejects missing paths and files. Current data-folder tests still assert actual creation and refusal for missing custom and default paths. No old split-file module was retired. The indicator replacement covers portable FWHM dataset identity, category routing and measured/error columns. R02 continues to exercise modeled indicators. FWHM-specific modeling and detrending coverage remain deferred to the appropriate migration.
+
+Registry tests now replace the singleton reference for their own scope and restore the original object even if an assertion fails. This applies to both instrument/dataset and prior registries. The original order-dependent dataset database test is unchanged and now passes in discovery, in isolation, and after the registry checks in either order. The original dataset-name alias assertion is unchanged and still fails (KI-13). The empty-registry production behavior remains open under KI-14.
+
+| Module and current case | R04a discovery → R04c | Current disposition |
+| --- | --- | --- |
+| test_0_source_tools_default_folders_data_run · [`test_posterior_instance_creation_basic`](../../tests/unit_tests/test_0_source_tools_default_folders_data_run.py#L12) | error → pass | Replaced obsolete setup with current contract |
+| test_1_source_posterior_core_posterior · [`test_posterior_instance_creation_basic`](../../tests/unit_tests/test_1_source_posterior_core_posterior.py#L13) | error → pass | Replaced obsolete setup with current contract |
+| test_2_source_posterior_core_manager_inst_dataset · [`test_manage_dataset_associated_to_inst_category_database`](../../tests/unit_tests/test_2_source_posterior_core_manager_inst_dataset.py#L20) | pass → pass | Preserved assertions with isolated registry |
+| test_2_source_posterior_core_manager_inst_dataset · [`test_manage_instrument_instance_associated_to_inst_name_database`](../../tests/unit_tests/test_2_source_posterior_core_manager_inst_dataset.py#L29) | pass → pass | Preserved assertions with isolated registry |
+| test_2_source_posterior_core_manager_inst_dataset · [`test_list_registered_category_before_adding_instruments`](../../tests/unit_tests/test_2_source_posterior_core_manager_inst_dataset.py#L40) | new → error | Added active regression for KI-18 |
+| test_2_source_posterior_core_manager_inst_dataset · [`test_manage_default_instrument_instance`](../../tests/unit_tests/test_2_source_posterior_core_manager_inst_dataset.py#L45) | pass → pass | Preserved assertions with isolated registry |
+| test_3_source_posterior_exoplanet_indicator · [`test_default_properties`](../../tests/unit_tests/test_3_source_posterior_exoplanet_indicator.py#L17) | error → pass | Replaced obsolete setup with current contract |
+| test_source_posterior_core_dataset · [`test_manage_default_instrument_instance`](../../tests/unit_tests/test_source_posterior_core_dataset.py#L24) | error → pass | Replaced obsolete setup with current contract |
+| test_source_posterior_core_dataset · [`test_missing_uncertainty_column`](../../tests/unit_tests/test_source_posterior_core_dataset.py#L38) | new → pass | Added negative ingestion validation |
+| test_source_posterior_core_dataset · [`test_store_loaded_table`](../../tests/unit_tests/test_source_posterior_core_dataset.py#L44) | new → error | Added active regression for KI-17 |
+| test_source_posterior_core_instrument · [`test_instrument_and_default_instrument`](../../tests/unit_tests/test_source_posterior_core_instrument.py#L11) | failure → pass | Repaired current API contract |
+| test_source_posterior_core_instrument · [`test_default_instrument_full_category`](../../tests/unit_tests/test_source_posterior_core_instrument.py#L17) | new → error | Added active regression for KI-19 |
+| test_source_posterior_core_instrument · [`test_create_model_instance_without_params`](../../tests/unit_tests/test_source_posterior_core_instrument.py#L22) | failure → pass | Repaired current API contract |
+| test_source_posterior_core_instrument · [`test_create_model_instance_with_params`](../../tests/unit_tests/test_source_posterior_core_instrument.py#L30) | failure → pass | Repaired current API contract |
+| test_source_posterior_core_manager_prior · [`test_manage_priors_database`](../../tests/unit_tests/test_source_posterior_core_manager_prior.py#L13) | unavailable → pass | Repaired current API contract |
+| test_source_posterior_core_model_coremodel · [`test_basics`](../../tests/unit_tests/test_source_posterior_core_model_coremodel.py#L28) | error → pass | Repaired current API contract |
+| test_source_posterior_core_model_coremodel · [`test_manage_paramcontainers`](../../tests/unit_tests/test_source_posterior_core_model_coremodel.py#L38) | error → pass | Repaired current API contract |
+| test_source_posterior_core_model_paramcontainer_database · [`test_operations_standardparamcontainers`](../../tests/unit_tests/test_source_posterior_core_model_paramcontainer_database.py#L24) | failure → pass | Repaired current API contract |
+| test_source_posterior_core_model_paramcontainer_database · [`test_operations_instrumentparamcontainers`](../../tests/unit_tests/test_source_posterior_core_model_paramcontainer_database.py#L43) | error → pass | Repaired current API contract |
+| test_source_tools_database_with_instrument_level · [`test_add_rm_get_instcatlevel`](../../tests/unit_tests/test_source_tools_database_with_instrument_level.py#L15) | error → pass | Repaired current API contract |
+| test_source_tools_database_with_instrument_level · [`test_add_rm_get_instnamelevel`](../../tests/unit_tests/test_source_tools_database_with_instrument_level.py#L23) | error → pass | Repaired current API contract |
+| test_source_tools_database_with_instrument_level · [`test_add_rm_get_instmodellevel`](../../tests/unit_tests/test_source_tools_database_with_instrument_level.py#L32) | error → pass | Repaired current API contract |
+| test_source_tools_database_with_instrument_level · [`test_addget_object`](../../tests/unit_tests/test_source_tools_database_with_instrument_level.py#L43) | failure → pass | Repaired current API contract |
+| test_source_tools_database_with_instrument_level · [`test_hasatleast1instmod`](../../tests/unit_tests/test_source_tools_database_with_instrument_level.py#L49) | error → pass | Repaired current API contract |
+| test_source_tools_default_folders_data_run · [`test_RunFolder_basics`](../../tests/unit_tests/test_source_tools_default_folders_data_run.py#L29) | error → pass | Repaired current API contract |
+| test_source_tools_default_folders_data_run · [`test_run_folder_rejects_missing_path`](../../tests/unit_tests/test_source_tools_default_folders_data_run.py#L43) | superseded run-folder scenario → pass | Replacement for old run-folder prompt branch |
+| test_source_tools_default_folders_data_run · [`test_run_folder_rejects_file`](../../tests/unit_tests/test_source_tools_default_folders_data_run.py#L50) | superseded run-folder scenario → pass | Replacement for old run-folder prompt branch |
+| test_source_tools_default_folders_data_run · [`test_run_folder_preserves_supplied_folder_object`](../../tests/unit_tests/test_source_tools_default_folders_data_run.py#L57) | superseded run-folder scenario → pass | Replacement for old run-folder prompt branch |
+| test_source_tools_default_folders_data_run · [`test_DataFolder_basics`](../../tests/unit_tests/test_source_tools_default_folders_data_run.py#L66) | error → pass | Repaired current API contract |
+| test_source_tools_default_folders_data_run · [`test_def_absolute_datafolder_doesnt_exist_dont_create`](../../tests/unit_tests/test_source_tools_default_folders_data_run.py#L79) | error → pass | Repaired current API contract |
+| test_source_tools_default_folders_data_run · [`test_def_absolute_datafolder_doesnt_exist_create`](../../tests/unit_tests/test_source_tools_default_folders_data_run.py#L91) | error → pass | Repaired current API contract |
+| test_source_tools_default_folders_data_run · [`test_def_default_datafolder_doesnt_exist_create`](../../tests/unit_tests/test_source_tools_default_folders_data_run.py#L100) | error → pass | Repaired current API contract |
+| test_source_tools_default_folders_data_run · [`test_def_default_datafolder_doesnt_exist_dont_create`](../../tests/unit_tests/test_source_tools_default_folders_data_run.py#L111) | error → pass | Repaired current API contract |
+| test_source_tools_function_w_doc · [`test_basics`](../../tests/unit_tests/test_source_tools_function_w_doc.py#L11) | error → pass | Repaired current API contract |
+| test_source_tools_miscellaneous · [`test_spacestring_like`](../../tests/unit_tests/test_source_tools_miscellaneous.py#L12) | unavailable → pass | Repaired current API contract |
+| test_source_tools_miscellaneous · [`test_get_filename_from_filepath`](../../tests/unit_tests/test_source_tools_miscellaneous.py#L16) | unavailable → pass | Repaired current API contract |
+| test_source_tools_miscellaneous · [`test_get_filename_woext_from_filename`](../../tests/unit_tests/test_source_tools_miscellaneous.py#L20) | unavailable → pass | Repaired current API contract |
+| test_source_tools_miscellaneous · [`test_interpret_data_filename`](../../tests/unit_tests/test_source_tools_miscellaneous.py#L24) | unavailable → pass | Repaired current API contract |
+| test_source_tools_name · [`test_check_name_functions`](../../tests/unit_tests/test_source_tools_name.py#L11) | pass → pass | Preserved check |
+| test_source_tools_name · [`test_class_Name`](../../tests/unit_tests/test_source_tools_name.py#L20) | error → pass | Repaired current API contract |
+
+### Deferred scopes
+
+Six unavailable imports still block 19 historical cases. They are the decorrelation config, datasets-file reader, Gaussian likelihood smoke, older Posterior split-file workflow, older prior/model setup, and exoplanet model modules. The five PHOENIX setup errors and the secondary-chain setup error remain deferred. The old split-file reader and split-file-only workflow cases remain retirement candidates after extracting relevant input validation, as described in disposition E. No optional scientific dependency was installed. Development and demonstration scripts retain their R04a status.

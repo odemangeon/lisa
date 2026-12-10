@@ -1,0 +1,1502 @@
+{
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "python": "3.11.11",
+  "versions": {
+    "numpy": "2.1.3",
+    "scipy": "1.17.1",
+    "pandas": "2.3.3",
+    "batman-package": "2.5.3",
+    "george": "0.4.4",
+    "radvel": "1.5.1",
+    "kelp": "0.5.1.dev32+g219a92284",
+    "emcee": "3.1.6"
+  },
+  "timeout_seconds": 30,
+  "jobs": 3,
+  "discovery": {
+    "loaded_slots": 73,
+    "unittest_tests_run": 73,
+    "loader_errors": [
+      "Failed to import test module: test_LC_param_file_decorrelation\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_LC_param_file_decorrelation.py\", line 18, in <module>\n    from lisa.posterior.core.datasetsfile_db import DatasetsFileDb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n",
+      "Failed to import test module: test_source_posterior_core_datasetsfile_db\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_datasetsfile_db.py\", line 12, in <module>\n    import lisa.posterior.core.datasetsfile_db as dfdb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n",
+      "Failed to import test module: test_source_posterior_core_likelihood\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_likelihood.py\", line 11, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n",
+      "Failed to import test module: test_source_posterior_core_posterior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_posterior.py\", line 22, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n",
+      "Failed to import test module: test_source_posterior_core_prior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_prior.py\", line 15, in <module>\n    from lisa.posterior.exoplanet.model.gravgroup import GravGroup\nImportError: cannot import name 'GravGroup' from 'lisa.posterior.exoplanet.model.gravgroup' (<repo>/lisa/posterior/exoplanet/model/gravgroup/__init__.py)\n",
+      "Failed to import test module: test_source_posterior_exop_model\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_exop_model.py\", line 16, in <module>\n    import lisa.posterior.core.prior.manager_prior as mgrp\nModuleNotFoundError: No module named 'lisa.posterior.core.prior.manager_prior'\n"
+    ],
+    "outcomes": {
+      "test_0_source_tools_default_folders_data_run.TestMethods.test_posterior_instance_creation_basic": {
+        "status": "pass"
+      },
+      "test_1_source_posterior_core_posterior.TestMethods.test_posterior_instance_creation_basic": {
+        "status": "pass"
+      },
+      "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_list_registered_category_before_adding_instruments": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_2_source_posterior_core_manager_inst_dataset.py\", line 43, in test_list_registered_category_before_adding_instruments\n    self.assertFalse(self.manager.get_available_inst_name(inst_cat=\"LC\"))\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/lisa/posterior/core/dataset_and_instrument/manager_dataset_instrument.py\", line 208, in get_available_inst_name\n    res = list(self.__available_inst[inst_cat])\n               ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^\nKeyError: 'LC'\n"
+      },
+      "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_manage_dataset_associated_to_inst_category_database": {
+        "status": "pass"
+      },
+      "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_manage_default_instrument_instance": {
+        "status": "pass"
+      },
+      "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_manage_instrument_instance_associated_to_inst_name_database": {
+        "status": "pass"
+      },
+      "test_3_source_posterior_exoplanet_indicator.TestMethods.test_default_properties": {
+        "status": "pass"
+      },
+      "unittest.loader._FailedTest.test_LC_param_file_decorrelation": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_LC_param_file_decorrelation\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_LC_param_file_decorrelation.py\", line 18, in <module>\n    from lisa.posterior.core.datasetsfile_db import DatasetsFileDb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n\n"
+      },
+      "test_planetstarmodel.TestMethods.test_keplerian_models": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+      },
+      "test_planetstarmodel.TestMethods.test_occultation_models": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+      },
+      "test_planetstarmodel.TestMethods.test_orbital_model": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+      },
+      "test_planetstarmodel.TestMethods.test_phasecurve_models": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+      },
+      "test_planetstarmodel.TestMethods.test_transit_models": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+      },
+      "test_secondaryparameters_exop.TestMethods.test_get_secondary_chains": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_secondaryparameters_exop.py\", line 53, in setUp\n    self.model = GravGroup(name=\"WASP-76\", dataset_db=dataset_db, instmodel4dataset=None, l_instmod_fullnames=[], stars=1, planets=2, run_folder=None)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Core_Model.__init__() got an unexpected keyword argument 'dataset_db'\n"
+      },
+      "test_source_posterior_core_databasefunc.TestMethods.test_DatabaseFunc_updateinstdb": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_databasefunc.TestMethods.test_DatabaseInstLvlDataset_setgetitem": {
+        "status": "failure",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_databasefunc.py\", line 41, in test_DatabaseInstLvlDataset_setgetitem\n    self.assertEqual(db[\"RV_K2-19_HARPS_0\"], \"bingo\")\nAssertionError: {} != 'bingo'\n"
+      },
+      "test_source_posterior_core_databasefunc.TestMethods.test_basics_creation_DatabaseFunc": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_databasefunc.TestMethods.test_basics_creation_DatabaseInstLvlDataset": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_dataset.TestMethods.test_manage_default_instrument_instance": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_dataset.TestMethods.test_missing_uncertainty_column": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_dataset.TestMethods.test_store_loaded_table": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_dataset.py\", line 47, in test_store_loaded_table\n    self.dataset.load_dataset_content(store=True)\n  File \"<repo>/lisa/posterior/core/dataset_and_instrument/dataset.py\", line 346, in load_dataset_content\n    self._set_data(pandas_df)\n    ^^^^^^^^^^^^^^\nAttributeError: 'LC_Dataset' object has no attribute '_set_data'\n"
+      },
+      "test_source_posterior_core_datasetinst_datasetdb.TestMethods.test_Nesteddict_defgetitem": {
+        "status": "pass"
+      },
+      "unittest.loader._FailedTest.test_source_posterior_core_datasetsfile_db": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_source_posterior_core_datasetsfile_db\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_datasetsfile_db.py\", line 12, in <module>\n    import lisa.posterior.core.datasetsfile_db as dfdb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n\n"
+      },
+      "test_source_posterior_core_instmodel4dataset.TestMethods.test_copy": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_instrument.TestMethods.test_create_model_instance_with_params": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_instrument.TestMethods.test_create_model_instance_without_params": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_instrument.TestMethods.test_default_instrument_full_category": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_instrument.py\", line 20, in test_default_instrument_full_category\n    self.assertEqual(instrument.full_category, \"LC\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/lisa/posterior/core/dataset_and_instrument/instrument.py\", line 342, in full_category\n    if self.has_subcategories:\n       ^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/lisa/posterior/core/dataset_and_instrument/instrument.py\", line 97, in _getmethod\n    return self.__class__.has_subcategories\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/lisa/posterior/core/dataset_and_instrument/instrument.py\", line 107, in has_subcategories\n    return cls.__sub_category__ is not None\n           ^^^^^^^^^^^^^^^^^^^^\nAttributeError: type object 'Default_Instrument' has no attribute '__sub_category__'\n"
+      },
+      "test_source_posterior_core_instrument.TestMethods.test_instrument_and_default_instrument": {
+        "status": "pass"
+      },
+      "unittest.loader._FailedTest.test_source_posterior_core_likelihood": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_source_posterior_core_likelihood\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_likelihood.py\", line 11, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n\n"
+      },
+      "test_source_posterior_core_manager_prior.TestMethods.test_manage_priors_database": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_model_coremodel.TestMethods.test_basics": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_model_coremodel.TestMethods.test_manage_paramcontainers": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_model_paramcontainer_database.TestMethods.test_operations_instrumentparamcontainers": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_model_paramcontainer_database.TestMethods.test_operations_standardparamcontainers": {
+        "status": "pass"
+      },
+      "unittest.loader._FailedTest.test_source_posterior_core_posterior": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_source_posterior_core_posterior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_posterior.py\", line 22, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n\n"
+      },
+      "unittest.loader._FailedTest.test_source_posterior_core_prior": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_source_posterior_core_prior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_prior.py\", line 15, in <module>\n    from lisa.posterior.exoplanet.model.gravgroup import GravGroup\nImportError: cannot import name 'GravGroup' from 'lisa.posterior.exoplanet.model.gravgroup' (<repo>/lisa/posterior/exoplanet/model/gravgroup/__init__.py)\n\n"
+      },
+      "unittest.loader._FailedTest.test_source_posterior_exop_model": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_source_posterior_exop_model\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_exop_model.py\", line 16, in <module>\n    import lisa.posterior.core.prior.manager_prior as mgrp\nModuleNotFoundError: No module named 'lisa.posterior.core.prior.manager_prior'\n\n"
+      },
+      "test_source_posterior_exop_model_celestialbody.TestMethods.test_basics": {
+        "status": "pass"
+      },
+      "test_source_tools_category.TestMethods.test_MandatoryReadOnlyAttr": {
+        "status": "pass"
+      },
+      "test_source_tools_category.TestMethods.test_assertion_errors": {
+        "status": "pass"
+      },
+      "test_source_tools_category.TestMethods.test_assertion_errors2": {
+        "status": "pass"
+      },
+      "test_source_tools_category.TestMethods.test_basics": {
+        "status": "pass"
+      },
+      "test_source_tools_database_with_instrument_level.TestMethods.test_add_rm_get_instcatlevel": {
+        "status": "pass"
+      },
+      "test_source_tools_database_with_instrument_level.TestMethods.test_add_rm_get_instmodellevel": {
+        "status": "pass"
+      },
+      "test_source_tools_database_with_instrument_level.TestMethods.test_add_rm_get_instnamelevel": {
+        "status": "pass"
+      },
+      "test_source_tools_database_with_instrument_level.TestMethods.test_addget_object": {
+        "status": "pass"
+      },
+      "test_source_tools_database_with_instrument_level.TestMethods.test_hasatleast1instmod": {
+        "status": "pass"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_DataFolder_basics": {
+        "status": "pass"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_RunFolder_basics": {
+        "status": "pass"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_def_absolute_datafolder_doesnt_exist_create": {
+        "status": "pass"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_def_absolute_datafolder_doesnt_exist_dont_create": {
+        "status": "pass"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_def_default_datafolder_doesnt_exist_create": {
+        "status": "pass"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_def_default_datafolder_doesnt_exist_dont_create": {
+        "status": "pass"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_run_folder_preserves_supplied_folder_object": {
+        "status": "pass"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_run_folder_rejects_file": {
+        "status": "pass"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_run_folder_rejects_missing_path": {
+        "status": "pass"
+      },
+      "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb": {
+        "status": "pass"
+      },
+      "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl2_keys": {
+        "status": "pass"
+      },
+      "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl2_values": {
+        "status": "pass"
+      },
+      "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl3_keys": {
+        "status": "pass"
+      },
+      "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl3_values": {
+        "status": "pass"
+      },
+      "test_source_tools_dico_database.TestMethods.test_Nesteddict_wlvl": {
+        "status": "pass"
+      },
+      "test_source_tools_dico_database.TestMethods.test_lock": {
+        "status": "pass"
+      },
+      "test_source_tools_function_w_doc.TestMethods.test_basics": {
+        "status": "pass"
+      },
+      "test_source_tools_lockabledict.TestMethods.test_basics": {
+        "status": "pass"
+      },
+      "test_source_tools_lockabledict.TestMethods.test_basics_copy": {
+        "status": "pass"
+      },
+      "test_source_tools_lockabledict.TestMethods.test_basics_lock": {
+        "status": "pass"
+      },
+      "test_source_tools_miscellaneous.TestMethods.test_get_filename_from_filepath": {
+        "status": "pass"
+      },
+      "test_source_tools_miscellaneous.TestMethods.test_get_filename_woext_from_filename": {
+        "status": "pass"
+      },
+      "test_source_tools_miscellaneous.TestMethods.test_interpret_data_filename": {
+        "status": "pass"
+      },
+      "test_source_tools_miscellaneous.TestMethods.test_spacestring_like": {
+        "status": "pass"
+      },
+      "test_source_tools_name.TestMethods.test_check_name_functions": {
+        "status": "pass"
+      },
+      "test_source_tools_name.TestMethods.test_class_Name": {
+        "status": "pass"
+      }
+    },
+    "exit_code": 0,
+    "diagnostic_tail": [
+      "2026-12-10 22:05:54,564 - root - INFO - lvl1 = 'a' no sort:",
+      "res: [1, 2]",
+      "expected: [1, 2]",
+      "2026-12-10 22:05:54,564 - root - INFO - lvl1 = 'A' sort by lvl 1:",
+      "res: defaultdict(<class 'list'>, {'A': [1, 2]})",
+      "expected: {'A': [2, 2]}",
+      "2026-12-10 22:05:54,564 - root - INFO - lvl1 = 'A' sort by lvl 2 and lvl 3:",
+      "res: {'a': {'i': [1]}, 'b': {'ii': [2]}}",
+      "expected: {'a': {'i': [1]}, 'b': {'ii': [2]}}",
+      "2026-12-10 22:05:54,565 - root - INFO - lvl1 = 'A' sort by lvl 1 and lvl 2:",
+      "res: {'A': defaultdict(<class 'list'>, {'a': [1], 'b': [2]})}",
+      "expected: {'A': {'a': [1], 'b': [2]}}",
+      "2026-12-10 22:05:54,565 - root - INFO - lvl1 = 'A' sort by lvl 1 and lvl 3:",
+      "res: {'A': defaultdict(<class 'list'>, {'i': [1], 'ii': [2]})}",
+      "expected: {'A': {'i': [1], 'ii': [2]}}",
+      "2026-12-10 22:05:54,565 - root - INFO - lvl2 = 'b' no sort:",
+      "res: [2, 2]",
+      "expected: [2, 2]",
+      "2026-12-10 22:05:54,565 - root - INFO - lvl2 = 'ii' no sort:",
+      "res: [2]",
+      "expected: [2]",
+      "2026-12-10 22:05:54,565 - root - INFO - lvl2 = 'ii' no sort:",
+      "res: [1]",
+      "expected: [1]",
+      "2026-12-10 22:05:54.566 | WARNING  | lisa.tools.name:prefix:91 - The name prefix of the instance has already been defined.One should not redefined it so set command is ignored."
+    ]
+  },
+  "modules": {
+    "test_0_source_tools_default_folders_data_run": {
+      "source": "tests/unit_tests/test_0_source_tools_default_folders_data_run.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_posterior_instance_creation_basic",
+          "line": 12,
+          "doc": "Associate a target with a valid directory while keeping its name read-only."
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_0_source_tools_default_folders_data_run.TestMethods.test_posterior_instance_creation_basic": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_1_source_posterior_core_posterior": {
+      "source": "tests/unit_tests/test_1_source_posterior_core_posterior.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_posterior_instance_creation_basic",
+          "line": 13,
+          "doc": "Construct an empty facade and check run settings after public setup."
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_1_source_posterior_core_posterior.TestMethods.test_posterior_instance_creation_basic": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \"",
+          "2026-12-10 22:05:13.943 | WARNING  | lisa.tools.name:prefix:91 - The name prefix of the instance has already been defined.One should not redefined it so set command is ignored.",
+          "2026-12-10 22:05:13.984 | ERROR    | lisa.tools.function_from_text_toolbox:add_variable_to_ldict:385 - Variable t already exists in ldict of function whole with a different content",
+          "2026-12-10 22:05:13.989 | ERROR    | lisa.tools.function_from_text_toolbox:add_variable_to_ldict:385 - Variable t already exists in ldict of function whole with a different content"
+        ]
+      }
+    },
+    "test_2_source_posterior_core_manager_inst_dataset": {
+      "source": "tests/unit_tests/test_2_source_posterior_core_manager_inst_dataset.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_manage_dataset_associated_to_inst_category_database",
+          "line": 20,
+          "doc": "Register a real LC dataset class and check accepted category keys."
+        },
+        {
+          "name": "TestMethods.test_manage_instrument_instance_associated_to_inst_name_database",
+          "line": 29,
+          "doc": "Register an explicit instrument and retrieve the same instance."
+        },
+        {
+          "name": "TestMethods.test_list_registered_category_before_adding_instruments",
+          "line": 40,
+          "doc": "A registered category can be queried even while it has no instruments."
+        },
+        {
+          "name": "TestMethods.test_manage_default_instrument_instance",
+          "line": 45,
+          "doc": "Construct a default instrument using the registered category class."
+        }
+      ],
+      "run": {
+        "loaded_slots": 4,
+        "unittest_tests_run": 4,
+        "loader_errors": [],
+        "outcomes": {
+          "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_list_registered_category_before_adding_instruments": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_2_source_posterior_core_manager_inst_dataset.py\", line 43, in test_list_registered_category_before_adding_instruments\n    self.assertFalse(self.manager.get_available_inst_name(inst_cat=\"LC\"))\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/lisa/posterior/core/dataset_and_instrument/manager_dataset_instrument.py\", line 208, in get_available_inst_name\n    res = list(self.__available_inst[inst_cat])\n               ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^\nKeyError: 'LC'\n"
+          },
+          "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_manage_dataset_associated_to_inst_category_database": {
+            "status": "pass"
+          },
+          "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_manage_default_instrument_instance": {
+            "status": "pass"
+          },
+          "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_manage_instrument_instance_associated_to_inst_name_database": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_3_source_posterior_exoplanet_indicator": {
+      "source": "tests/unit_tests/test_3_source_posterior_exoplanet_indicator.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_default_properties",
+          "line": 17,
+          "doc": "Route a numbered indicator visit to its category, not the RV class."
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_3_source_posterior_exoplanet_indicator.TestMethods.test_default_properties": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_LC_param_file_decorrelation": {
+      "source": "tests/unit_tests/test_LC_param_file_decorrelation.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_get_and_set_decorrelation_likelihood_model_config",
+          "line": 83,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_LC_param_file_decorrelation\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_LC_param_file_decorrelation.py\", line 18, in <module>\n    from lisa.posterior.core.datasetsfile_db import DatasetsFileDb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_LC_param_file_decorrelation": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_LC_param_file_decorrelation\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_LC_param_file_decorrelation.py\", line 18, in <module>\n    from lisa.posterior.core.datasetsfile_db import DatasetsFileDb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_planetstarmodel": {
+      "source": "tests/unit_tests/test_planetstarmodel.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_orbital_model",
+          "line": 198,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_keplerian_models",
+          "line": 243,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_transit_models",
+          "line": 312,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_occultation_models",
+          "line": 385,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_phasecurve_models",
+          "line": 464,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 5,
+        "unittest_tests_run": 5,
+        "loader_errors": [],
+        "outcomes": {
+          "test_planetstarmodel.TestMethods.test_keplerian_models": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+          },
+          "test_planetstarmodel.TestMethods.test_occultation_models": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+          },
+          "test_planetstarmodel.TestMethods.test_orbital_model": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+          },
+          "test_planetstarmodel.TestMethods.test_phasecurve_models": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+          },
+          "test_planetstarmodel.TestMethods.test_transit_models": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_secondaryparameters_exop": {
+      "source": "tests/unit_tests/test_secondaryparameters_exop.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_get_secondary_chains",
+          "line": 55,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_secondaryparameters_exop.TestMethods.test_get_secondary_chains": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_secondaryparameters_exop.py\", line 53, in setUp\n    self.model = GravGroup(name=\"WASP-76\", dataset_db=dataset_db, instmodel4dataset=None, l_instmod_fullnames=[], stars=1, planets=2, run_folder=None)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Core_Model.__init__() got an unexpected keyword argument 'dataset_db'\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \"",
+          "2026-12-10 22:05:22.745 | WARNING  | lisa.tools.default_folders_data_run:data_folder:140 - The data_folder has NOT been defined because the provided folder is None"
+        ]
+      }
+    },
+    "test_source_posterior_core_databasefunc": {
+      "source": "tests/unit_tests/test_source_posterior_core_databasefunc.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics_creation_DatabaseInstLvlDataset",
+          "line": 34,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_DatabaseInstLvlDataset_setgetitem",
+          "line": 37,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_basics_creation_DatabaseFunc",
+          "line": 43,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_DatabaseFunc_updateinstdb",
+          "line": 46,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 4,
+        "unittest_tests_run": 4,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_databasefunc.TestMethods.test_DatabaseFunc_updateinstdb": {
+            "status": "pass"
+          },
+          "test_source_posterior_core_databasefunc.TestMethods.test_DatabaseInstLvlDataset_setgetitem": {
+            "status": "failure",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_databasefunc.py\", line 41, in test_DatabaseInstLvlDataset_setgetitem\n    self.assertEqual(db[\"RV_K2-19_HARPS_0\"], \"bingo\")\nAssertionError: {} != 'bingo'\n"
+          },
+          "test_source_posterior_core_databasefunc.TestMethods.test_basics_creation_DatabaseFunc": {
+            "status": "pass"
+          },
+          "test_source_posterior_core_databasefunc.TestMethods.test_basics_creation_DatabaseInstLvlDataset": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_dataset": {
+      "source": "tests/unit_tests/test_source_posterior_core_dataset.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_manage_default_instrument_instance",
+          "line": 24,
+          "doc": "Resolve the default visit identity and expose native numerical columns."
+        },
+        {
+          "name": "TestMethods.test_missing_uncertainty_column",
+          "line": 38,
+          "doc": "Reject a light curve whose table omits the required error column."
+        },
+        {
+          "name": "TestMethods.test_store_loaded_table",
+          "line": 44,
+          "doc": "An explicit store request keeps the table available without rereading."
+        }
+      ],
+      "run": {
+        "loaded_slots": 3,
+        "unittest_tests_run": 3,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_dataset.TestMethods.test_manage_default_instrument_instance": {
+            "status": "pass"
+          },
+          "test_source_posterior_core_dataset.TestMethods.test_missing_uncertainty_column": {
+            "status": "pass"
+          },
+          "test_source_posterior_core_dataset.TestMethods.test_store_loaded_table": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_dataset.py\", line 47, in test_store_loaded_table\n    self.dataset.load_dataset_content(store=True)\n  File \"<repo>/lisa/posterior/core/dataset_and_instrument/dataset.py\", line 346, in load_dataset_content\n    self._set_data(pandas_df)\n    ^^^^^^^^^^^^^^\nAttributeError: 'LC_Dataset' object has no attribute '_set_data'\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_datasetinst_datasetdb": {
+      "source": "tests/unit_tests/test_source_posterior_core_datasetinst_datasetdb.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_Nesteddict_defgetitem",
+          "line": 29,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_datasetinst_datasetdb.TestMethods.test_Nesteddict_defgetitem": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \"",
+          "2026-12-10 22:05:26,881 - root - INFO - Db: {'RV': {'HARPS': {'0': 'dataset_RV_HARPS_0'}, 'SOPHIE': {'0': 'dataset_RV_SOPHIE_0'}}}"
+        ]
+      }
+    },
+    "test_source_posterior_core_datasetsfile_db": {
+      "source": "tests/unit_tests/test_source_posterior_core_datasetsfile_db.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_read_datafile",
+          "line": 37,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_source_posterior_core_datasetsfile_db\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_datasetsfile_db.py\", line 12, in <module>\n    import lisa.posterior.core.datasetsfile_db as dfdb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_source_posterior_core_datasetsfile_db": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_source_posterior_core_datasetsfile_db\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_datasetsfile_db.py\", line 12, in <module>\n    import lisa.posterior.core.datasetsfile_db as dfdb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_instmodel4dataset": {
+      "source": "tests/unit_tests/test_source_posterior_core_instmodel4dataset.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_copy",
+          "line": 34,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_instmodel4dataset.TestMethods.test_copy": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \"",
+          "i4d: OrderedDict([('dataset2', 'instmodel2'), ('dataset1', 'instmodel1')])",
+          "i4d_copy: OrderedDict([('dataset2', 'default'), ('dataset1', 'default')])",
+          "lock i4d: False",
+          "lock i4d_copy: False"
+        ]
+      }
+    },
+    "test_source_posterior_core_instrument": {
+      "source": "tests/unit_tests/test_source_posterior_core_instrument.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_instrument_and_default_instrument",
+          "line": 11,
+          "doc": "Preserve the short instrument name and its category-qualified identity."
+        },
+        {
+          "name": "TestMethods.test_default_instrument_full_category",
+          "line": 17,
+          "doc": "A default instrument exposes its supplied category through the public API."
+        },
+        {
+          "name": "TestMethods.test_create_model_instance_without_params",
+          "line": 22,
+          "doc": "Bind the model to its instrument and use a fully qualified identity."
+        },
+        {
+          "name": "TestMethods.test_create_model_instance_with_params",
+          "line": 30,
+          "doc": "Retain the model parameter's short name, qualified name and unit."
+        }
+      ],
+      "run": {
+        "loaded_slots": 4,
+        "unittest_tests_run": 4,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_instrument.TestMethods.test_create_model_instance_with_params": {
+            "status": "pass"
+          },
+          "test_source_posterior_core_instrument.TestMethods.test_create_model_instance_without_params": {
+            "status": "pass"
+          },
+          "test_source_posterior_core_instrument.TestMethods.test_default_instrument_full_category": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_instrument.py\", line 20, in test_default_instrument_full_category\n    self.assertEqual(instrument.full_category, \"LC\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/lisa/posterior/core/dataset_and_instrument/instrument.py\", line 342, in full_category\n    if self.has_subcategories:\n       ^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/lisa/posterior/core/dataset_and_instrument/instrument.py\", line 97, in _getmethod\n    return self.__class__.has_subcategories\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/lisa/posterior/core/dataset_and_instrument/instrument.py\", line 107, in has_subcategories\n    return cls.__sub_category__ is not None\n           ^^^^^^^^^^^^^^^^^^^^\nAttributeError: type object 'Default_Instrument' has no attribute '__sub_category__'\n"
+          },
+          "test_source_posterior_core_instrument.TestMethods.test_instrument_and_default_instrument": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_likelihood": {
+      "source": "tests/unit_tests/test_source_posterior_core_likelihood.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_create_lnlikelihood",
+          "line": 58,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_source_posterior_core_likelihood\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_likelihood.py\", line 11, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_source_posterior_core_likelihood": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_source_posterior_core_likelihood\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_likelihood.py\", line 11, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_manager_prior": {
+      "source": "tests/unit_tests/test_source_posterior_core_manager_prior.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_manage_priors_database",
+          "line": 13,
+          "doc": "Register and retrieve a prior class and reject an unknown category."
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_manager_prior.TestMethods.test_manage_priors_database": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_model_coremodel": {
+      "source": "tests/unit_tests/test_source_posterior_core_model_coremodel.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics",
+          "line": 28,
+          "doc": "Retain model category and name metadata as read-only attributes."
+        },
+        {
+          "name": "TestMethods.test_manage_paramcontainers",
+          "line": 38,
+          "doc": "Add and remove containers while retaining correct category counts."
+        }
+      ],
+      "run": {
+        "loaded_slots": 2,
+        "unittest_tests_run": 2,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_model_coremodel.TestMethods.test_basics": {
+            "status": "pass"
+          },
+          "test_source_posterior_core_model_coremodel.TestMethods.test_manage_paramcontainers": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_model_paramcontainer_database": {
+      "source": "tests/unit_tests/test_source_posterior_core_model_paramcontainer_database.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_operations_standardparamcontainers",
+          "line": 24,
+          "doc": "Register stars and planets, reject duplicate storage keys and remove a star."
+        },
+        {
+          "name": "TestMethods.test_operations_instrumentparamcontainers",
+          "line": 43,
+          "doc": "Keep same-named models of distinct RV instruments in separate entries."
+        }
+      ],
+      "run": {
+        "loaded_slots": 2,
+        "unittest_tests_run": 2,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_model_paramcontainer_database.TestMethods.test_operations_instrumentparamcontainers": {
+            "status": "pass"
+          },
+          "test_source_posterior_core_model_paramcontainer_database.TestMethods.test_operations_standardparamcontainers": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \"",
+          "2026-12-10 22:05:35.030 | WARNING  | lisa.posterior.core.model.paramcontainers_database:add_a_paramcontainer:79 - paramcontainer planets_b already exist in the model, it will be replaced."
+        ]
+      }
+    },
+    "test_source_posterior_core_posterior": {
+      "source": "tests/unit_tests/test_source_posterior_core_posterior.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_object_name",
+          "line": 56,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_datafolder_isset",
+          "line": 61,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_set_custom_datafolder_answer_yes",
+          "line": 65,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_set_custom_datafolder_answer_no",
+          "line": 72,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_set_custom_datafolder_alreadyexists",
+          "line": 77,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_set_default_datafolder_answer_yes",
+          "line": 85,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_set_default_datafolder_answer_no",
+          "line": 92,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_set_default_datafolder_alreadyexists",
+          "line": 96,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_manage_basic_operation_of_dataset_database",
+          "line": 103,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_add_a_dataset_from_path",
+          "line": 120,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_add_a_dataset_from_datasetsfile_and_get_instrument_categories",
+          "line": 134,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_model_operations",
+          "line": 169,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_source_posterior_core_posterior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_posterior.py\", line 22, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_source_posterior_core_posterior": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_source_posterior_core_posterior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_posterior.py\", line 22, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_prior": {
+      "source": "tests/unit_tests/test_source_posterior_core_prior.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_class_Name",
+          "line": 78,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_source_posterior_core_prior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_prior.py\", line 15, in <module>\n    from lisa.posterior.exoplanet.model.gravgroup import GravGroup\nImportError: cannot import name 'GravGroup' from 'lisa.posterior.exoplanet.model.gravgroup' (<repo>/lisa/posterior/exoplanet/model/gravgroup/__init__.py)\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_source_posterior_core_prior": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_source_posterior_core_prior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_prior.py\", line 15, in <module>\n    from lisa.posterior.exoplanet.model.gravgroup import GravGroup\nImportError: cannot import name 'GravGroup' from 'lisa.posterior.exoplanet.model.gravgroup' (<repo>/lisa/posterior/exoplanet/model/gravgroup/__init__.py)\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_exop_model": {
+      "source": "tests/unit_tests/test_source_posterior_exop_model.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics",
+          "line": 86,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_parametrisationfile",
+          "line": 127,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_creation_datasimulator",
+          "line": 161,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_source_posterior_exop_model\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_exop_model.py\", line 16, in <module>\n    import lisa.posterior.core.prior.manager_prior as mgrp\nModuleNotFoundError: No module named 'lisa.posterior.core.prior.manager_prior'\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_source_posterior_exop_model": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_source_posterior_exop_model\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_exop_model.py\", line 16, in <module>\n    import lisa.posterior.core.prior.manager_prior as mgrp\nModuleNotFoundError: No module named 'lisa.posterior.core.prior.manager_prior'\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_exop_model_celestialbody": {
+      "source": "tests/unit_tests/test_source_posterior_exop_model_celestialbody.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics",
+          "line": 29,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_exop_model_celestialbody.TestMethods.test_basics": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_tools_category": {
+      "source": "tests/unit_tests/test_source_tools_category.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics",
+          "line": 53,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_assertion_errors",
+          "line": 61,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_MandatoryReadOnlyAttr",
+          "line": 71,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_assertion_errors2",
+          "line": 82,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 4,
+        "unittest_tests_run": 4,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_category.TestMethods.test_MandatoryReadOnlyAttr": {
+            "status": "pass"
+          },
+          "test_source_tools_category.TestMethods.test_assertion_errors": {
+            "status": "pass"
+          },
+          "test_source_tools_category.TestMethods.test_assertion_errors2": {
+            "status": "pass"
+          },
+          "test_source_tools_category.TestMethods.test_basics": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_tools_database_with_instrument_level": {
+      "source": "tests/unit_tests/test_source_tools_database_with_instrument_level.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_add_rm_get_instcatlevel",
+          "line": 15,
+          "doc": "Enumerate and remove populated categories."
+        },
+        {
+          "name": "TestMethods.test_add_rm_get_instnamelevel",
+          "line": 23,
+          "doc": "Enumerate instrument names scoped to their categories."
+        },
+        {
+          "name": "TestMethods.test_add_rm_get_instmodellevel",
+          "line": 32,
+          "doc": "Scope model names and handle a missing instrument."
+        },
+        {
+          "name": "TestMethods.test_addget_object",
+          "line": 43,
+          "doc": "Keep the nested and fully qualified lookup paths equivalent."
+        },
+        {
+          "name": "TestMethods.test_hasatleast1instmod",
+          "line": 49,
+          "doc": "Distinguish instruments with models from empty or missing entries."
+        }
+      ],
+      "run": {
+        "loaded_slots": 5,
+        "unittest_tests_run": 5,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_database_with_instrument_level.TestMethods.test_add_rm_get_instcatlevel": {
+            "status": "pass"
+          },
+          "test_source_tools_database_with_instrument_level.TestMethods.test_add_rm_get_instmodellevel": {
+            "status": "pass"
+          },
+          "test_source_tools_database_with_instrument_level.TestMethods.test_add_rm_get_instnamelevel": {
+            "status": "pass"
+          },
+          "test_source_tools_database_with_instrument_level.TestMethods.test_addget_object": {
+            "status": "pass"
+          },
+          "test_source_tools_database_with_instrument_level.TestMethods.test_hasatleast1instmod": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_tools_default_folders_data_run": {
+      "source": "tests/unit_tests/test_source_tools_default_folders_data_run.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_RunFolder_basics",
+          "line": 29,
+          "doc": "Resolve existing files by both relative and absolute names."
+        },
+        {
+          "name": "TestMethods.test_run_folder_rejects_missing_path",
+          "line": 43,
+          "doc": "Reject a missing run directory without silently creating it."
+        },
+        {
+          "name": "TestMethods.test_run_folder_rejects_file",
+          "line": 50,
+          "doc": "An existing file cannot be used as a run directory."
+        },
+        {
+          "name": "TestMethods.test_run_folder_preserves_supplied_folder_object",
+          "line": 57,
+          "doc": "Consumers share the RunFolder object that carries path metadata."
+        },
+        {
+          "name": "TestMethods.test_DataFolder_basics",
+          "line": 66,
+          "doc": "Resolve existing data and report unset or missing paths."
+        },
+        {
+          "name": "TestMethods.test_def_absolute_datafolder_doesnt_exist_dont_create",
+          "line": 79,
+          "doc": "Declining creation with no alternative leaves the data root unset."
+        },
+        {
+          "name": "TestMethods.test_def_absolute_datafolder_doesnt_exist_create",
+          "line": 91,
+          "doc": "Accepting creation sets the requested absolute data root."
+        },
+        {
+          "name": "TestMethods.test_def_default_datafolder_doesnt_exist_create",
+          "line": 100,
+          "doc": "Create the target subfolder when the current default is accepted."
+        },
+        {
+          "name": "TestMethods.test_def_default_datafolder_doesnt_exist_dont_create",
+          "line": 111,
+          "doc": "Declining a missing default leaves the root undefined."
+        }
+      ],
+      "run": {
+        "loaded_slots": 9,
+        "unittest_tests_run": 9,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_default_folders_data_run.TestMethods.test_DataFolder_basics": {
+            "status": "pass"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_RunFolder_basics": {
+            "status": "pass"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_def_absolute_datafolder_doesnt_exist_create": {
+            "status": "pass"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_def_absolute_datafolder_doesnt_exist_dont_create": {
+            "status": "pass"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_def_default_datafolder_doesnt_exist_create": {
+            "status": "pass"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_def_default_datafolder_doesnt_exist_dont_create": {
+            "status": "pass"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_run_folder_preserves_supplied_folder_object": {
+            "status": "pass"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_run_folder_rejects_file": {
+            "status": "pass"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_run_folder_rejects_missing_path": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \"",
+          "2026-12-10 22:05:43.068 | WARNING  | lisa.tools.default_folders_data_run:data_folder:140 - The data_folder has NOT been defined because the provided folder is None",
+          "2026-12-10 22:05:43.070 | WARNING  | lisa.tools.miscellaneous:define_folder_withdefault:95 - folder has not been defined because provided folder doesn't exist and has not been created.",
+          "2026-12-10 22:05:43.071 | WARNING  | lisa.tools.miscellaneous:define_folder_withdefault:95 - folder has not been defined because provided folder doesn't exist and has not been created."
+        ]
+      }
+    },
+    "test_source_tools_dico_database": {
+      "source": "tests/unit_tests/test_source_tools_dico_database.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_Nesteddict_wlvl",
+          "line": 38,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_Nesteddict_wfixellvlnb",
+          "line": 43,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_Nesteddict_wfixellvlnb_get_lvl2_keys",
+          "line": 56,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_Nesteddict_wfixellvlnb_get_lvl2_values",
+          "line": 67,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_Nesteddict_wfixellvlnb_get_lvl3_keys",
+          "line": 79,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_Nesteddict_wfixellvlnb_get_lvl3_values",
+          "line": 127,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_lock",
+          "line": 203,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 7,
+        "unittest_tests_run": 7,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb": {
+            "status": "pass"
+          },
+          "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl2_keys": {
+            "status": "pass"
+          },
+          "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl2_values": {
+            "status": "pass"
+          },
+          "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl3_keys": {
+            "status": "pass"
+          },
+          "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl3_values": {
+            "status": "pass"
+          },
+          "test_source_tools_dico_database.TestMethods.test_Nesteddict_wlvl": {
+            "status": "pass"
+          },
+          "test_source_tools_dico_database.TestMethods.test_lock": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "expected: {'A': {'i': [1], 'ii': [2]}, 'B': {'ii': [2]}, 'C': {'iii': [3]}}",
+          "2026-12-10 22:05:47,050 - root - INFO - lvl1 = 'a' no sort:",
+          "res: [1, 2]",
+          "expected: [1, 2]",
+          "2026-12-10 22:05:47,050 - root - INFO - lvl1 = 'A' sort by lvl 1:",
+          "res: defaultdict(<class 'list'>, {'A': [1, 2]})",
+          "expected: {'A': [2, 2]}",
+          "2026-12-10 22:05:47,050 - root - INFO - lvl1 = 'A' sort by lvl 2 and lvl 3:",
+          "res: {'a': {'i': [1]}, 'b': {'ii': [2]}}",
+          "expected: {'a': {'i': [1]}, 'b': {'ii': [2]}}",
+          "2026-12-10 22:05:47,050 - root - INFO - lvl1 = 'A' sort by lvl 1 and lvl 2:",
+          "res: {'A': defaultdict(<class 'list'>, {'a': [1], 'b': [2]})}",
+          "expected: {'A': {'a': [1], 'b': [2]}}",
+          "2026-12-10 22:05:47,050 - root - INFO - lvl1 = 'A' sort by lvl 1 and lvl 3:",
+          "res: {'A': defaultdict(<class 'list'>, {'i': [1], 'ii': [2]})}",
+          "expected: {'A': {'i': [1], 'ii': [2]}}",
+          "2026-12-10 22:05:47,050 - root - INFO - lvl2 = 'b' no sort:",
+          "res: [2, 2]",
+          "expected: [2, 2]",
+          "2026-12-10 22:05:47,051 - root - INFO - lvl2 = 'ii' no sort:",
+          "res: [2]",
+          "expected: [2]",
+          "2026-12-10 22:05:47,051 - root - INFO - lvl2 = 'ii' no sort:",
+          "res: [1]",
+          "expected: [1]"
+        ]
+      }
+    },
+    "test_source_tools_function_w_doc": {
+      "source": "tests/unit_tests/test_source_tools_function_w_doc.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics",
+          "line": 11,
+          "doc": "Expose required/optional argument names and forward both forms."
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_function_w_doc.TestMethods.test_basics": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_tools_lockabledict": {
+      "source": "tests/unit_tests/test_source_tools_lockabledict.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics",
+          "line": 39,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_basics_lock",
+          "line": 48,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_basics_copy",
+          "line": 57,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 3,
+        "unittest_tests_run": 3,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_lockabledict.TestMethods.test_basics": {
+            "status": "pass"
+          },
+          "test_source_tools_lockabledict.TestMethods.test_basics_copy": {
+            "status": "pass"
+          },
+          "test_source_tools_lockabledict.TestMethods.test_basics_lock": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_tools_miscellaneous": {
+      "source": "tests/unit_tests/test_source_tools_miscellaneous.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_spacestring_like",
+          "line": 12,
+          "doc": "Return as many spaces as the input has characters."
+        },
+        {
+          "name": "TestMethods.test_get_filename_from_filepath",
+          "line": 16,
+          "doc": "Strip parent directories from a representative data path."
+        },
+        {
+          "name": "TestMethods.test_get_filename_woext_from_filename",
+          "line": 20,
+          "doc": "Remove the extension while preserving the name."
+        },
+        {
+          "name": "TestMethods.test_interpret_data_filename",
+          "line": 24,
+          "doc": "Parse category, instrument, target and explicit or implicit visit."
+        }
+      ],
+      "run": {
+        "loaded_slots": 4,
+        "unittest_tests_run": 4,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_miscellaneous.TestMethods.test_get_filename_from_filepath": {
+            "status": "pass"
+          },
+          "test_source_tools_miscellaneous.TestMethods.test_get_filename_woext_from_filename": {
+            "status": "pass"
+          },
+          "test_source_tools_miscellaneous.TestMethods.test_interpret_data_filename": {
+            "status": "pass"
+          },
+          "test_source_tools_miscellaneous.TestMethods.test_spacestring_like": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_tools_name": {
+      "source": "tests/unit_tests/test_source_tools_name.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_check_name_functions",
+          "line": 11,
+          "doc": "Preserve historical normalization of separators and prohibited characters."
+        },
+        {
+          "name": "TestMethods.test_class_Name",
+          "line": 20,
+          "doc": "Keep short, prefixed, recursive and code names distinct."
+        }
+      ],
+      "run": {
+        "loaded_slots": 2,
+        "unittest_tests_run": 2,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_name.TestMethods.test_check_name_functions": {
+            "status": "pass"
+          },
+          "test_source_tools_name.TestMethods.test_class_Name": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \"",
+          "2026-12-10 22:05:50.929 | WARNING  | lisa.tools.name:prefix:91 - The name prefix of the instance has already been defined.One should not redefined it so set command is ignored."
+        ]
+      }
+    }
+  }
+}

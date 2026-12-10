@@ -284,3 +284,31 @@ python -m unittest discover -s tests/architecture_refactoring -t .
 Of 82 declarations in 29 modules, discovery attempted 58 real tests. There were 23 passes, 6 assertion failures and 29 errors. Eight import failures represented 24 declarations that never ran. Unittest counts those eight placeholders separately, yielding 66 slots. Five of the 29 real errors were missing `expecto` during Kelp PHOENIX setup. The isolated result passed one additional case because the dataset registry had not been reset by another module. No runs timed out and no case was skipped by unittest. Twenty-three development scripts were inventoried from source and left as manual demonstrations. The existing refactoring suite passed all nine tests. [Case inventory, dispositions and scientific coverage gaps](LEGACY_TEST_INVENTORY.md)
 
 The dataset-alias defect reproduces with a fresh `DatabaseInstLvlDataset(object_stored="testfunc", database_name="test")`. Map `RV_K2-19_HARPS_0` to `default`, store `"bingo"` under `db["RV"]["HARPS"]["default"]`, and compare lookups. The canonical `RV_HARPS_default` returns the value while the dataset key returns an empty dictionary. The registry order failure reproduces by running `test_2_source_posterior_core_manager_inst_dataset` followed by `test_source_posterior_core_datasetinst_datasetdb` in one unittest process. [Known issues](KNOWN_ISSUES.md)
+
+
+## R04c focused legacy maintenance
+
+In the qualified R01 environment, repeat the R04a command with the same timeout and job settings.
+
+```sh
+python -m tests.architecture_refactoring.inventory_legacy --timeout 30 --jobs 3 > /tmp/lisa-legacy-r04c.json
+python -m unittest discover -s tests/architecture_refactoring -t .
+python -m tests.architecture_refactoring.legacy_reference
+```
+
+| Outcome | R04a discovery | R04c discovery and isolated modules |
+| --- | ---: | ---: |
+| Historical test modules | 29 | 29 |
+| Declared cases | 82 | 86 |
+| Attempted real cases | 58 | 67 |
+| Passes | 23 | 57 |
+| Assertion failures | 6 | 1 |
+| Test errors | 29 | 9 |
+| Import placeholders / cases blocked | 8 / 24 | 6 / 19 |
+| Skips / timeouts | 0 / 0 | 0 / 0 |
+
+R04c's per-case outcomes match between ordinary discovery and independently launched modules. A focused run of the 14 changed modules with the dataset database module had 38 passes and three errors. The three historical registry checks plus the formerly order-dependent dataset-database case passed in original and reverse order within one process, and the dataset test passed alone. Those order runs select the original three registry checks explicitly. The added category-without-instances test is an active production error in the full results.
+
+The one assertion failure remains the KI-13 dataset alias reproduction. The nine errors include five deferred PHOENIX cases, one deferred secondary-chain case, and the three new production issues in dataset storage, listing empty registered categories, and default instrument full-category metadata (KI-17–KI-19). Their tests assert the intended behaviors directly. The old test files that exercise unrelated science or split-file interfaces were retained.
+
+All nine refactoring tests passed. The HELIOS and WASP-151 qualified case records reproduced exactly, including their scientific results and metadata. No qualified environment change was required. [Original and refreshed per-case dispositions](LEGACY_TEST_INVENTORY.md#r04c-maintenance) · [Raw R04c inventory](../../tests/architecture_refactoring/legacy_inventory_r04c.json)

@@ -1,6 +1,6 @@
 # Refactoring handoff
 
-**Status.** Milestone A. **R01–R04a approved. R04c authorized and in progress.**
+**Status.** Milestone A. **R01–R04a approved. R04c complete. R04d awaits separate authorization.**
 
 **Git.** The legacy scientific baseline is `dc87843912c73f84aa440b71341e7a4c36fc6085` on `dev`. The approved decisions were consolidated in `e3982c6`. R01 staged its fixture runner and pinned inputs in `f6a6ae7`. R01 qualification is in `49ba3ac`. R02 committed the generic comparison core and issue register in `d7104c0`. R02 legacy validation landed in `85f49bd`. R03 staged the EulerCam fixture builders in `aa5ef16`. R03 validation is in `fa04354`. R04 smoke and runner checkpoint is `5475a12`. The final R04 measurements and qualification are in `5683dcd`.
 
@@ -9,7 +9,7 @@
 | What changed in the approved design? | [DECISIONS.md](DECISIONS.md) and [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md). Preserve executable Python and progressive authoring, deterministic per-engine metadata with named regression mappings, independent likelihood access, and serial/spawn on macOS ARM64, Linux x86-64 and SLURM/Deucalion. |
 | Where is the executable reference? | The [R01 runner](../../tests/architecture_refactoring/legacy_reference.py), [pinned inputs](../../tests/architecture_refactoring/reference_inputs.json) and [qualified report](../../tests/architecture_refactoring/qualified_reference.json). [Reproduction procedure](VALIDATION.md#reproduce-r01) |
 | What did R04a establish? | [Legacy inventory](LEGACY_TEST_INVENTORY.md) records 82 declarations, recovery of cases hidden by import errors, and proposed dispositions. [Commands and evidence](VALIDATION.md#r04a-legacy-test-suite-assessment) |
-| What work follows? | Finish R04c, then seek separate authorization for R04d, R04b and R04e, and for the independent R15a investigation. R05–R09 build the single-transit proof. R25–R26 immediately follow with spawn/emcee. Milestones B–D deliver operational photometry, complete the required migration and qualify release. Each task needs its own authorization. [Implementation plan](IMPLEMENTATION_PLAN.md) |
+| What work follows? | R04d is next. R04b, R04e and the independent R15a investigation follow with separate authorization before R05. R05–R09 build the single-transit proof. R25–R26 immediately follow with spawn/emcee. Milestones B–D deliver operational photometry, complete the required migration and qualify release. Each task needs its own authorization. [Implementation plan](IMPLEMENTATION_PLAN.md) |
 | What is deferred? | [FUTURE_DEVELOPMENTS.md](FUTURE_DEVELOPMENTS.md) records nested sampling, PyTransit, shared orbital state, explicit spline knots and later extensions. |
 
 ## Baseline and open work
@@ -34,4 +34,4 @@ Commit coherent, validated steps with their checkpoint updates where appropriate
 
 **R04a validation.** The inventory runner was committed in `6af8693`. Ordinary discovery attempted 58 actual cases (23 pass, 6 failures, 29 errors). Eight import errors blocked another 24 declarations. Isolated runs passed one more case. All nine refactoring tests passed. KI-13 and KI-14 track confirmed lookup/registry findings. Review the [recommended maintenance order](LEGACY_TEST_INVENTORY.md#scientific-coverage-gaps-and-maintenance-order) before authorizing a correction or beginning R05.
 
-**R04c intermediate checkpoint.** Refreshed 14 focused test modules and isolated the instrument and prior registries. The focused run had 38 passes and three errors exposing production behavior in table storage, default instrument category metadata and category-without-instances queries. Next verify full discovery, module isolation and the unchanged scientific references, then record the dispositions.
+**R04c validation.** The focused test refresh and registry isolation landed in `e4c14cb`. Ordinary discovery and independent runs agree on 57 passes, one assertion failure and nine errors, with another 19 declarations blocked at import. The former ordering failure passes in both orders. The nine refactoring tests passed and the R01 scientific references reproduce exactly. KI-13 and the production part of KI-14 remain open for R04d. KI-17–KI-19 are newly exposed divergences for separately approved follow-up. [Focused maintenance and results](VALIDATION.md#r04c-focused-legacy-maintenance)
