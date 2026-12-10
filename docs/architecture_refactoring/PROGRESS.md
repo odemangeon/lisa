@@ -1,6 +1,6 @@
 # Refactoring handoff
 
-**Status.** Milestone A. **R01–R04e approved. R15a complete. Owner review of KI-08 and separate R05 authorization pending.**
+**Status.** Milestone A. **R01–R04e and R15a approved. R15b correction checkpoint complete. Corrected reference qualification in progress.**
 
 **Git.** The legacy scientific baseline is `dc87843912c73f84aa440b71341e7a4c36fc6085` on `dev`. The approved decisions were consolidated in `e3982c6`. R01 staged its fixture runner and pinned inputs in `f6a6ae7`. R01 qualification is in `49ba3ac`. R02 committed the generic comparison core and issue register in `d7104c0`. R02 legacy validation landed in `85f49bd`. R03 staged the EulerCam fixture builders in `aa5ef16`. R03 validation is in `fa04354`. R04 smoke and runner checkpoint is `5475a12`. The final R04 measurements and qualification are in `5683dcd`.
 
@@ -45,3 +45,5 @@ Commit coherent, validated steps with their checkpoint updates where appropriate
 **R04e prediction checkpoint.** The bounded historical probe observed four empty batches with no cursor advancement. `Posterior.compute_model` now defaults to one GP prediction batch and validates explicit sizes. The three new tests passed on both pandas overlays along with the existing 12. The R01 records and ingestion comparisons remain exact. The code and tests landed in `31f3ceb`. KI-10 is closed, and the separate phase-folded caller issue is recorded as KI-20 for R24. R15a is next and awaits separate authorization. [Evidence and commands](VALIDATION.md#r04e-gp-prediction-batching)
 
 **R15a investigation checkpoint.** Independent Kepler bisection and direct library checks confirm that the generated RV path uses the swapped eccentricity-component angle. The hash-verified WASP-151 fixed point shows a 28.61 m/s maximum full-orbit RV difference under an isolated alternative. All 15 maintained tests passed and the candidate ingestion/reference record matched exactly. No production code changed. The harness landed in `00670c6`. KI-08 remains open for owner disposition, with correction during R15 recommended. KI-21 tracks the separate PyTransit source finding. [Convention report](RV_ORBITAL_CONVENTION.md)
+
+**R15b correction checkpoint.** The owner approved the targeted RadVel argument-order correction before R05. The shared emitter now passes cosine first and sine second. Corrected WASP-151 Keplerians for both RV instruments matched the independent bisection oracle with a maximum error of `7.40e-14 km/s`. The fixed-point densities exactly matched the isolated R15a experiment. Next, qualify the separately named corrected reference and maintained tests under both pandas overlays.

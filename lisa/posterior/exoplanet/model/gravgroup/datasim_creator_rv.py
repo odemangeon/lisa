@@ -795,7 +795,7 @@ def get_RV_keplerian(multi, l_inst_model, l_dataset, get_times_from_datasets, ke
                             function_builder.add_to_done_in_text(name=f"ecc_{planet_name}", function_shortname=func_shortname)
                         if not(function_builder.is_done_in_text(name=f"omega_{planet_name}", function_shortname=func_shortname)):
                             function_builder.add_variable_to_ldict(variable_name="getomega_fast", variable_content=getomega_fast, function_shortname=func_shortname, exist_ok=True)
-                            function_builder.add_to_body_text(text=f"{tab}omega_{planet_name} = getomega_fast({esinw}, {ecosw})\n", function_shortname=func_shortname)
+                            function_builder.add_to_body_text(text=f"{tab}omega_{planet_name} = getomega_fast({ecosw}, {esinw})\n", function_shortname=func_shortname)
                             function_builder.add_to_done_in_text(name=f"omega_{planet_name}", function_shortname=func_shortname)
                         if not(function_builder.is_done_in_text(name=f"tp_{planet_name}", function_shortname=func_shortname)):
                             function_builder.add_variable_to_ldict(variable_name="gettp_fast", variable_content=gettp_fast, function_shortname=func_shortname, exist_ok=True)
