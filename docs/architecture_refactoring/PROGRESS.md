@@ -1,0 +1,22 @@
+# Refactoring handoff
+
+**Status.** Documentation consolidation complete. D01–D06 are approved. The project is at **Milestone A**. **R01 is the next implementation task and awaits the owner's separate confirmation.** No implementation task has started.
+
+**Git.** The legacy scientific baseline is `dc87843912c73f84aa440b71341e7a4c36fc6085` on `dev`. The documentation checkpoint is the dedicated commit containing this version of PROGRESS.md.
+
+| Resume question | Read |
+| --- | --- |
+| What changed in the approved design? | [DECISIONS.md](DECISIONS.md) and [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md). Preserve executable Python and progressive authoring, deterministic per-engine metadata with named regression mappings, independent likelihood access, and serial/spawn on macOS ARM64, Linux x86-64 and SLURM/Deucalion. |
+| What is the next authorized scope once confirmed? | **R01** in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Qualify a reproducible legacy environment and current-syntax copies for HELIOS and WASP-151. Reproduce the two named vectors, verify public ingestion, run relevant tests and record data hashes, environment and results. |
+| What should R01 open in the repository? | [HELIOS config](../../examples/helios/config_file.py), [WASP-151 config](../../examples/WASP-151/config_file.py), [config ingestion](../../lisa/posterior/core/config_file.py), [public dataset reader](../../lisa/posterior/core/dataset_and_instrument/dataset.py), and only the relevant tests. [CURRENT_ARCHITECTURE.md](CURRENT_ARCHITECTURE.md) indexes the legacy paths. |
+| What work follows? | R02–R04 establish tests and performance baselines. R05–R09 build the single-transit proof. R25–R26 immediately follow with spawn/emcee. Milestones B–D deliver operational photometry, complete the required migration and qualify release. Each task needs its own authorization. [Implementation plan](IMPLEMENTATION_PLAN.md) |
+| What is deferred? | [FUTURE_DEVELOPMENTS.md](FUTURE_DEVELOPMENTS.md) records nested sampling, PyTransit, shared orbital state, explicit spline knots and later extensions. |
+
+## Baseline and open work
+
+- The planning probes used temporary adaptations and reproduced both all-posteriors at fixed vectors and after an A/B/A sequence. A macOS spawn pool reproduced the callback serialization failure. Pilot timings and a four-test sample (three passes, one obsolete constructor error) are recorded. The public ingestion baseline, full-suite status and qualified performance measurements are pending. [VALIDATION.md](VALIDATION.md)
+- R01 must address the pandas whitespace compatibility issue in a qualified reference environment or through a justified compatibility solution. Use adapted copies for the HELIOS paths and WASP-151 prior schema. The original examples and data are the provenance source.
+- Before RV migration, complete R15a's focused investigation of the argument-of-periastron convention. Characterize Baluev separately in R11a. Decisions about scientific corrections and Baluev's future are pending that evidence.
+- At the photometry milestone, request production CHEOPS/TESS configs for 55 Cancri e, HD 209458 b and LTT 9779 b. Request the real shared-spline case at R22/R23. No production RV/FWHM configuration is available. HELIOS covers the owner's previous shared-hyperparameter pattern. Establish final performance recommendations after measurement.
+
+Before each task verify its authorization, prerequisites, branch and working tree. Update this handoff with the task ID, commit, validation command and result, unresolved issues and next dependency. Record measured evidence in VALIDATION and owner decisions in DECISIONS.

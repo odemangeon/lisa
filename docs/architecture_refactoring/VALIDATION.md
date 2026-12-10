@@ -1,0 +1,150 @@
+# Scientific regression and performance
+
+## Results obtained during planning
+
+Reference commit `dc87843912c73f84aa440b71341e7a4c36fc6085`. macOS arm64 (Darwin 25.6), local lisa-dev conda environment, Python 3.11.11, NumPy 2.1.3, SciPy 1.17.1, pandas 3.0.0, george 0.4.4, celerite2 0.3.2, batman-package 2.5.3, RadVel 1.5.1, emcee 3.1.6. Both examples used the unmodified scientific functions and complete configured observational inputs. The following results used **adapted temporary copies**. They serve as reproduction points for the reference engine. Target parity, parallel speedup and cross-platform validation are pending.
+
+| Legacy run, one fixed vector | Free dimensions | ln prior | Joint ln likelihood | ln posterior | Sum of single-dataset ln likelihoods |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| HELIOS | 12 | −9.477295049018027 | −1617.960446495987 | −1627.437741545005 | −1617.960446495987 |
+| WASP-151 | 37 | 89.95919781449005 | −271337.034701194 | −271247.07550337946 | −293384.33393187926 |
+
+For HELIOS, the RV, Hα and CaHK log likelihoods were −133.14618591898085, −572.4942304258095 and −912.3200301511968. For WASP-151 the joint result exceeds the sum of separately evaluated dataset likelihoods by 22047.2992306853. Use the actual all-entry as the oracle. The values above are test points, not fitted estimates.
+
+**Reproduction recipe.** Copy the example directory to scratch and start the interpreter there, importing this checkout. For HELIOS, replace the two active tilde paths with the absolute scratch example and data directories. For WASP-151, split the legacy priors into `joint_priors = priors["joint_prior"]` (empty here) and `individual_priors` containing the remaining categories; remove only the null `joint_prior_ref` fields from the individual leaves. Preserve all categories, distribution arguments, units, ties and fixed values. An unadapted copy appends defaults and prompts for missing sections. HELIOS's unexpanded run_folder fails the existing directory check.
+
+In this environment `Core_Dataset.load_dataset_content()` raises `TypeError` on pandas' removed `delim_whitespace` keyword; `get_dataset_content()` catches the exception and may return None. For this probe only, after configuration we loaded the tables in memory with equivalent whitespace/comment handling and populated the existing dataset objects. This bypasses normal ingestion and its column checks. R01 must qualify a reference environment or a separately justified compatibility solution and verify normal public ingestion separately from fixture-specific loading. HELIOS `get_initial_values(..., nb_values=1)` also hit an inhomogeneous-array error here. The exact test vectors below avoid dependence on random initialization.
+
+```python
+p = lisa.Posterior()
+p.configure_posterior("config_file.py")
+for dataset in p.dataset_db.get_datasets():
+    table = pd.read_table(dataset.filepath, sep=r"\s+", comment="#")
+    if "inst_flag" not in table:
+        table["inst_flag"] = 0
+    dataset._set_dataset_content(table)  # temporary reference probe only
+p.create_allfunctions(with_blobs=True)
+entry = p.lnposteriors.dataset_db["all"]
+theta = np.array([values[name] for name in entry.param_model_names_list])
+result = entry.function(theta)
+```
+
+Project theta into each dataset entry's own `param_model_names_list` to reproduce the last column. A fresh process with PYTHONHASHSEED=77 reproduced both name lists and A results. For an A/B/A check we reduced only RV_A by 10% at B. The B posterior was −1628.276197352256 for HELIOS and −284004.82645843714 for WASP-151. Both returned to the recorded A value. This exercised two configurations, without establishing purity for every optional component.
+
+<details>
+<summary>Exact free coordinates, in observed order, for both reference runs</summary>
+
+HELIOS
+
+```text
+A_v0                        0.5
+IND-Ha_HELIOS_inst_C0       0.5
+IND-CaHK_HELIOS_inst_C0     0.5
+RV_HELIOS_inst_jitter       1e-05
+RV_A                        1.0
+RV_P                        25.0
+RV_tau                      50.0
+RV_gamma                    2.0
+IND-Ha_HELIOS_inst_jitter   1e-06
+Ha_A                        0.01
+IND-CaHK_HELIOS_inst_jitter 1e-06
+CaHK_A                      0.01
+```
+
+WASP-151
+
+```text
+A_LDKp_ldc1                 0.5473859234917486
+A_LDKp_ldc2                 0.12062808388948075
+b_Rrat                      0.09121399748031464
+b_P                         4.526119962269821
+b_tic                       57741.13544804652
+b_ecosw                     -0.03394430758110272
+b_esinw                     0.0745694813062144
+b_cosinc                    0.2205930082725455
+A_rho                       0.7502026948939439
+A_LDNG_ldc1                 0.4876484740093821
+A_LDNG_ldc2                 0.48413474887635494
+A_LDR_ldc1                  0.4753414625309522
+A_LDR_ldc2                  0.13538907857690163
+A_LDz_ldc1                  0.34101791066375475
+A_LDz_ldc2                  0.12590308445493067
+LC_K2_inst_contam           0.00425830290295828
+LC_EulerCam_inst0_DeltaF    0.046373121587929125
+LC_IAC80_inst0_DeltaF       2.8459158968110197e-05
+LC_IAC80_inst1_DeltaF       -0.00879536343009052
+LC_TRAPPIST_inst_DeltaF     -0.0008053665180656158
+b_K                         0.0866309157883366
+RV_CORALIE_inst_DeltaRV     0.05338589050999802
+A_v0                        0.8196182632968863
+LC_K2_inst_jitter           0.00012062866599032373
+LC_A                        0.006030601284109274
+LC_P                        34.27638337743084
+LC_tau                      42.28519889144546
+LC_gamma                    4.383511366886116
+RV_SOPHIE_inst_jitter       0.0033465689148113615
+RV_CORALIE_inst_jitter      0.0031245175104779995
+RV_A                        0.08423424376202573
+RV_tau                      76.60460130289049
+RV_gamma                    1.011403654864916
+LC_EulerCam_inst0_jitter    0.004785625830619356
+LC_IAC80_inst0_jitter       0.03136244860256344
+LC_IAC80_inst1_jitter       0.0008064603347508415
+LC_TRAPPIST_inst_jitter     0.027839259619714438
+```
+
+</details>
+
+**Multiprocessing experiment.** On each built example, `multiprocessing.reduction.ForkingPickler.dumps(entry.function)` raised AttributeError for the local `lnpost_withdataset` closure. The likelihood raised PicklingError resolving generated `lnlike` on `__main__` (its module is None); the prior raised AttributeError for local `joint_lnprior`. From a guarded script, a one-process `get_context("spawn").Pool(1)` mapped `abs` successfully, then `pool.map(entry.function, [theta])` failed with the same local-posterior error. This isolates task dispatch from scientific evaluation. emcee 3.1.6's EnsembleSampler.compute_log_prob maps its log-probability wrapper through pool.map. The experiment exercised the standard pool directly. No sampler chain was run.
+
+**Legacy test sample.** In an isolated working directory, with this checkout first on PYTHONPATH, `python -m unittest tests.unit_tests.test_source_tools_lockabledict tests.unit_tests.test_1_source_posterior_core_posterior` ran four tests. Three passed. The posterior construction test errored on the obsolete object_name keyword. The full suite was not run.
+
+## Definitive references for R01
+
+Generate reproducible current-syntax fixture copies and evaluate both examples noninteractively from a clean working directory. Preserve the checked-in examples and observations. Record the reference commit, exact dependency versions, platform and numerical-library settings, data hashes, each configuration adaptation and its justification, resolved options, ordered parameter identities and units, the named vectors and expected results. Compare the resulting values with the pilot above and explain any discrepancy. Dependency upgrades require justification and validation.
+
+Exercise the public ingestion path, including column/metadata handling, independently of any specialized reference loader. Record ingestion, initialization and relevant test failures with reproduction commands. HELIOS and WASP-151 suffice for this task. Request real multi-visit CHEOPS shared-spline data for R22/R23, and representative CHEOPS/TESS production phase-curve configurations for the operational milestone and later performance measurements.
+
+## Regression matrix for implementation
+
+| Input or fixture source | Cases, observables and independent checks |
+| --- | --- |
+| [WASP-151](../../examples/WASP-151/config_file.py) and its data | Derive one batman/Gaussian transit, then two visits with ties, then the joint LC/RV case. Preserve cadence, instrument assignment, LD law/coefficients, density-derived a/R, jitter forms, eccentricity convention and nuisance terms. Include transit center and both contacts, out-of-transit flux, varied supersampling and RV quadratures. Compare whole/per-planet/per-instrument outputs. Check Gaussian normalization against a direct residual/variance sum. |
+| [K2-19](../../examples/K2-19/datasets.txt) | Multi-instrument LC/RV and multiple planets in historical split-file configuration. Characterize which paths currently execute, then use a reviewed minimal configuration to cover multiple active planets, stellar density and shared orbital parameters. Keep the original files intact. |
+| [HELIOS](../../examples/helios/config_file.py) and [FWHM input files](../../tests/unit_tests/input_files/dataset_indicators.txt) | Independent named GPs with shared hyperparameters versus one scalar GP across visits. Perturb one amplitude/jitter, then a shared slot, and compare the affected terms. Make a tiny same-name, unequal-length, interleaved-time test and compare the log density to direct covariance/factorization using the same kernel and diagonal jitter. Test GP prediction at new times and transfer back to input order. Exercise supported QP/QPC, rotation, SHO and Matérn variants and log parameter options individually. FWHM as a regressor and as a scored observable are distinct fixtures. |
+| [CHEOPS decorrelation inputs](../../tests/unit_tests/input_files/dataset_decorrelation.txt) and [splinedec configuration](../../tests/dev_tests/splinedec/LC_param_file.py) | Use the checked-in visit 100 LC and matched indicators. Cover the linear scaling/edge interpolation, multiplicative then additive insertion, and configured ROLL spline followed by a bivariate X/Y fit. Compare raw means, residual vectors after each fit, fitted corrections and resulting ln likelihood. Add a small two-visit matched case to catch accidental per-visit fitting. |
+| [EDepthV](../../tests/dev_tests/EDepthV) and [TTV development cases](../../tests/dev_tests/TTV) | Blueprints for varying photometric depth/timing, occultation and phase curves. Some listed observations (e.g. CHEOPS visit 10) are absent from this checkout. Use a short existing time grid or a deterministic synthetic grid in the same units; record exactly which models are enabled. Capture primary, secondary, separate phase families, occultation masks, contamination, flux zero/reference, geometry rejection and supersampling. Require a working optional-library reference before claiming support. |
+| [Prior definitions](../../lisa/setup/prior.py) and [parameter/model tests](../../tests/unit_tests/test_planetstarmodel.py) | Catalog all active individual and joint categories. Fix free/frozen/aliased slots (including a joint input obtained via a constant where supported), exact bounds, just inside/outside, reciprocal/log/angle transforms, rho/eccentricity and transit constraints. Test an incomplete per-dataset joint prior and walker initialization separately from log-density evaluation. Compare prior normalization as implemented; random-draw tests do not establish an evidence transform. |
+| Cross-cutting | Evaluate deterministic named vectors in both engines, in both scalar/blob modes. Include valid but poor fits, invalid geometry, zero/nonfinite or rejected inputs as the reference permits, ill-conditioned covariance and unsupported configurations. Record whether each returns a value, a mask/sentinel or raises. A/B/A, B/A/B and invalid→valid sequences against a fresh instance expose mutable state. Test same dataset in two simultaneous analyses. Verify the input arrays and theta remain intact. Exercise independent scientific objects and independent worker processes. Compare partial diagnostic views and ensure unsupported configurations are reported explicitly. |
+
+Map the same physical values into each engine's own layout and align outputs by scientific identity and units. Compare bindings and derived quantities, component and complete predictions, residual vectors, intermediate spline corrections, fitted jitter and effective errors, individual and joint prior terms, individual and grouped likelihoods, totals, blobs and downstream predictions. Deliberately misbind a parameter, omit a normalizer or split a GP to verify that the harness detects these failures. Legacy behavior is the regression reference. Surprising formulas and results belong in separate characterization work, including the RV periastron and Baluev investigations.
+
+## Parameter metadata and exploration compatibility
+
+Rebuild equivalent configurations and require deterministic layouts within the same implementation. Check the metadata exposed by each callable against its actual positional inputs, including global/local projection, aliases, fixed values and derived/transformed dependencies. Exercise comparisons with different legacy and new parameter orders. Document any renamed identities and their units.
+
+Exercise the public workflow from Python configuration through emcee HDF5 and ordered JSON, configuration-based reconstruction, and model, component and GP predictions for analysis on arbitrary grids. Reopen HDF5 with the corresponding JSON and test compatible same-layout resume. Include reordered, missing or ambiguous names and incompatible identity or unit cases. Require a clear error before an incompatible layout can be interpreted. Historical ordering or file conversion may be addressed separately.
+
+## Approved provisional numerical thresholds (D06)
+
+- Require exact structural and copied quantities after alignment by the declared identities. Check shapes, dataset associations, group membership and matching permutations, fixed values, contractual exception types, finite masks, infinity signs and blob fields/None positions. Check names and order against each implementation’s own metadata. Repeated equivalent builds must reproduce their layout.
+- For float64, compare deterministic means/derived values elementwise with an initial rtol of 1e-11 and atol of 1e-12 in the fixture's stated units (e.g. normalized flux or the supplied RV unit). Near zero the absolute floor dominates. Compare phases/angles in the documented unit and on the same branch. Tighten to exact agreement for copies and index-only operations.
+- For finite marginal/joint prior terms and Gaussian log densities, start with absolute error 1e-10 + 1e-12 × abs(reference). For well-conditioned GP and spline likelihoods, start with 1e-8 + 1e-11 × abs(reference). Check each term and the summed posterior; also compare the log-probability difference between nearby vectors. Factorization, native math and reduction order amplify rounding more than scalar copies. These are review thresholds, not measured error estimates.
+- Detect ill-conditioned cases separately. Record data scales, jitter, kernel parameters and sensitivity across reference runs, alongside elementwise and absolute log errors. Keep numerical differences small compared with observational uncertainty and the log differences governing acceptance. A broad tolerance on a large negative posterior could hide a faulty component. Scientifically justify, document and obtain review for any tolerance relaxation.
+- Use fixed initial walkers/state and RNG for tiny emcee API/restart checks. Validate persistence, metadata and results at matched states. Roundoff can change subsequent sampling trajectories. Fixed-vector and component comparisons are the primary scientific release gates.
+
+## Benchmark protocol
+
+The planning timing probe used an already built blob posterior at the A vector, 5 batches of 20 calls, one-thread OMP/OPENBLAS/VECLIB settings, no disk backend. Median batch means were **333 µs/call for HELIOS** (331–342) and **3.18 ms/call for WASP-151** (2.92–3.37). Measurements include the database/function lookup in the probe, ran alongside the other example, and omit import/build costs. Treat them as pilot observations. R04 should establish controlled serial baselines.
+
+| Measurement | Reproducible procedure and outputs |
+| --- | --- |
+| Initialization | In new interpreters, measure import, config evaluation, ingestion, layout/build and first evaluation separately. Record file counts/bytes, rows per dataset/group, ndim, active kernels, hardware/CPU allocation and software versions. Separate cold imports from warm filesystem-cache runs. |
+| Serial hot path | Bind the callback outside the timer. Benchmark local gather/transforms alone, model per dataset, adjustment stage, prior, likelihood and posterior. Warm up each case, cycle through known finite vectors, report median plus spread over at least five batches long enough to exceed timer noise. Include the cheap one-LC case and both real joint cases. Test rejected vectors separately. |
+| Process throughput | Compare serial and spawn with one, two, four and eight workers within allocated cores and memory. Characterize scaling beyond eight experimentally. Use the same ordered batch of theta values and realistic walker half-ensemble sizes; time init separately from steady-state evaluations/s. Report speedup, efficiency, first-batch latency and calls needed to amortize pool startup at each workload. A small or fast case may favor serial. |
+| IPC and memory | Measure serialized initializer bytes/time, task and reply bytes for scalar/blob cases, and latency through an identity map using the same vector batches/chunks. Increase observations with fixed ndim and check that per-task traffic stays constant. Record parent and each worker's baseline, post-build and peak RSS during factorization. Report shared pages/PSS where available and limits of summing RSS. Native allocations require process-level measurements. |
+| Reproducibility and budget | Record BLAS implementation/threads, start method, batch size, dataset hashes, repetitions, worker count and local/HPC placement. Disable progress/file writes inside timed blocks. Alternate baseline and candidate runs on an idle host. Measure on macOS ARM64, Linux x86-64 and SLURM/Deucalion. Include a computationally expensive CHEOPS/TESS phase-curve configuration. Report wall time, process CPU time and allocated core-hours on HPC. |
+
+The provisional objectives are equal or better serial performance, with a repeatable slowdown below about 5% generally acceptable depending on workload. Investigate 5–10%, and profile and explicitly review a repeatable slowdown above 10% on an important configuration. For expensive evaluations, target roughly 80% efficiency at four workers and 70% at eight, calculated as speedup over serial divided by worker count. These targets guide measurement and review. Report cases where serial is faster, verify that per-evaluation traffic is independent of observation count, and use the measurements to recommend worker counts and memory budgets. Tie substantial optimization to profiling results.
+
+Current evidence remains limited to the planning probes above. Record qualification results here and link the implementing commits from [PROGRESS.md](PROGRESS.md).

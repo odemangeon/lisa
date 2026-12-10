@@ -1,0 +1,84 @@
+# Evaluation architecture
+
+D01–D06 are approved. Build configured scientific callables with importable in-package implementations and resolve model selection and parameter bindings at initialization. A serial sampler calls `posterior(theta)` with the free coordinates. Interface names and placement below illustrate the design. [Decision record](DECISIONS.md)
+
+## From Python configuration to scientific construction
+
+Keep the progressive authoring workflow. Dataset selections inform which model and parameter sections LISA generates. Ingest executable Python in the parent and preserve calculations such as reading observations to set prior bounds. Apply existing structural and scientific configuration checks and reuse model/configuration managers to derive requirements. Resolve paths, options, dataset relationships and parameter metadata into a normalized internal representation. Scientific factories consume that representation and perform supported-model construction. Theta-dependent checks, such as geometry constraints, run during evaluation.
+
+Authoring can prompt and generate sections. A complete configuration can enter the noninteractive ingestion path. Resolve any authored Python calculations before initializing workers. Future typed configuration can use this same boundary, including improved reporting for missing, obsolete and inconsistent entries. Typed interfaces, new syntax, a GUI, general adapters and automatic rewrites are separate projects. [Future developments](FUTURE_DEVELOPMENTS.md)
+
+## Build once
+
+| Proposed interface | Responsibilities and existing code to reuse |
+| --- | --- |
+| `resolve_run(config_path) -> RunSpec` | Adapt the current Python interface and Posterior/Core_Model checks. Resolve paths and computed values in the parent. Copy sections before consuming mutable configuration. Record the ordered dataset records, active models/options, parameters, uncertainty models and matches. A complete resolved spec supports construction without running the config or authoring procedure in a worker. |
+| Dataset records | Reuse registered loader classes and names in setup/dataset_inst. Each record supplies its identity, typed observable, native columns/units, read-only values, optional uncertainties, auxiliary columns and metadata. Time, exposure and time reference belong to records that use them. Load/check arrays once and preserve observation order, visit mapping and extra columns. Distinguish scored observables from data needed for matched regressors or joint residual fits. The same record can serve both roles. |
+| `ParameterLayout` and component bindings | Resolve canonical identities, ties and freezes using existing containers. Choose deterministic free slots for equivalent resolved configurations within the same implementation, independently of sampler. Use one authoritative layout for ordered metadata (identity, meaning and units), local projections and numeric mappings. Retain naming conventions where practical and document any identity changes. Bind fixed values and transform dependencies. Each scientific callable exposes its own ordered free inputs and uses prebound slots. Compose callables with precomputed projections from the posterior layout. |
+| Model factories | Start with in-package mappings keyed by role and existing category string, e.g. (transit, batman) or (GP, QPGeorge). A factory takes resolved options, ordered bindings and relevant records and returns an evaluator with the documented inputs, output shape, units, normalization and mutable-state ownership for that role. Reuse existing category lists/managers while migrating each factory. Missing dependencies fail at build with the selected model name. A new implementation of an existing role needs a factory/registration and contract tests. A new mathematical interaction needs an explicit change to its composer. |
+| Configured simulator | An LC, RV or IND composer binds its active evaluators once. It produces predictions with explicit dataset identities and a deterministic output order and can expose named components. Use the actual equations and normalization from [CURRENT_ARCHITECTURE.md](CURRENT_ARCHITECTURE.md). Bind observed-time batman models and independent buffers per configuration/worker when supported. A prediction at a new time grid can require new library state, exposure integration or an explicit time vector. Keep this analysis interface separate from the bound sampling path. |
+| Likelihood and residual adjustments | Build independent noise contributions, each with a tuple of scored dataset indices and any additional data it reads. Gaussian grouping initially follows instrument-model identity. Each GP name owns one ordered concatenation, permutation, jitter bindings and selected kernel implementation. Ordered spline/bispline operations upstream of scoring can require mean predictions for multiple groups. Compute the required predictions, run each shared adjustment once on fresh working arrays, then sum independent noise contributions. The group contract is defined by which observations it scores and reads. Kernel and covariance representation belong to the registered implementation, leaving room for S+LEAF and future multi-output groups with observable-specific responses. This preserves a coupled data-dependent calculation even where the final density is a sum. Avoid treating conditional per-dataset diagnostic functions as summands. |
+| `log_prior(theta)`, `log_likelihood(theta)`, `posterior(theta)` | Build marginal/joint prior terms from existing distributions, preserving joint-term argument order, frozen arguments, support and current constants. Include each term once. Posterior owns the prior check and existing invalid-value behavior. Bind a scalar or emcee-blob adapter at initialization. Preserve metadata-bearing views required by prior draws, chain readers, per-dataset posteriors when defined, component diagnostics and GP predictions. |
+| Sampling boundary | Expose log likelihood independently of prior or posterior. Keep prior definitions authoritative for log density, draws and future unit-cube transforms for marginal, joint and conditional distributions. Preserve and document the normalization conventions relevant to evidence. Keep emcee initialization, persistence, moves, blobs and convergence logic in the sampler layer. The same execution infrastructure can serve a future nested sampler. |
+
+Proposed placement: a small builder and parameter layout under `lisa/posterior/core/`, concrete configured evaluators beside their existing `gravgroup`, `indicator_model`, `prior` and `likelihood` implementations, and a process backend in a sampler-neutral `lisa/sampling/` module. Keep `Posterior` as a facade and retain `convert.py`, dataset registration, LD definitions and analysis utilities where parity permits. Adapt `DatabaseFunc`/DocFunc boundaries before switching callers. Introduce each module when its first vertical slice needs it. During migration, dispatch a whole run to a supported backend explicitly. Partial mixing of group semantics can produce a numerically plausible wrong result.
+
+For the first slice, the minimum runtime contracts could be expressed as follows. Factories run only at build time. A simulator can use its own slots directly. A group can gather residuals from several outputs.
+
+```python
+mean = transit_factories[key](options, bindings, observation)
+flux = mean(local_free_values)      # float array on this record’s bound time grid
+predictions = simulator(theta)      # tuple aligned with ordered modeled dataset IDs
+adjustments.apply(theta, predictions)  # per-call working arrays, in configured order
+term = group.log_likelihood(group_free_values, predictions)
+```
+
+The global likelihood owns this sequence. A composer supplies reference levels and insertion order. Each group consumes only the observation indices and parameter slots it declared at build time. Provide per-component and arbitrary-grid predictions through the facade as their scientific paths migrate.
+
+## Four evaluations, from configuration to result
+
+The following is interface pseudocode. Model names represent existing scientific choices. Names of the builders are proposals.
+
+```python
+spec = resolve_run(config_path)             # parent resolves the legacy configuration
+layout = bind_parameters(spec)              # canonical names, constants, local indices
+posterior = build_posterior(spec, layout)   # registries supply the selected implementations
+theta = vector_in_order(layout.names, named_test_values)
+logp = posterior(theta)
+```
+
+1. **One photometric transit.** Select one WASP-151 EulerCam visit, one batman transit, its LD law, exposure, contamination and offset settings, Gaussian jitter, and a closed set of priors. Bind the fixed orbital values and LD coefficients or their free slots. At a valid theta compute the geometry, integrated LC flux at this visit's times, then the Gaussian density with its normalization. Add the prior. At an invalid prior return before calling batman.
+2. **Two photometric visits.** Resolve EulerCam visits 0 and 1 and both instrument-model assignments. Bind shared orbital slots and the configured duplicate DeltaF to the same canonical slot. Visit-specific times, exposure, jitter and any independently configured coefficients retain their own bindings. Evaluate both means, then their configured Gaussian contributions and one system prior. For a case with a shared residual spline, fit it once across its matched residuals before scoring either visit. For a same-name LC GP, score the two concatenated curves in one GP call.
+3. **Photometry and RV.** The WASP-151 specification selects batman and RadVel against shared orbit parameters, with separate LD and RV amplitudes/offsets. Build means for each dataset. Score the configured photometric Gaussian terms, the K2 LC GP and the one RV GP covering CORALIE and SOPHIE. For the latter, concatenate both RV residuals, apply each jitter and the common time permutation, then evaluate the kernel. Sum these terms and one prior. Maintain the legacy angle convention in each library call.
+4. **RV with modeled indicators.** In HELIOS, instantiate the RV baseline and Hα/CaHK means, then three QPGeorge groups. Each reads the same slots for P, tau and gamma, its own amplitude/jitter, and only its own residual series. The tau/P joint prior contributes once. An IND-FWHM dataset configured like a modeled indicator would use that same mechanism. If FWHM is instead a matched raw regressor, bind its interpolation to the RV mean and omit an FWHM density unless explicitly modeled. A common GP name would request a single scalar process at all member times. A physical multi-output activity model with observable-specific responses would require a separately approved scientific implementation.
+
+A future transit-time observable would register an epoch/time/error record reader and its timing prediction factory, use the same named orbital slots as RV, and declare its likelihood membership. The sampler sees the same vector interface. Keep the existing high-level library interfaces during migration and leave room for a future model to consume precomputed orbital state. [Future developments](FUTURE_DEVELOPMENTS.md)
+
+## Serial and multiprocessing lifecycle (D04)
+
+```python
+# Module-scope functions in the execution backend
+def init_worker(spec):
+    global worker_posterior
+    worker_posterior = build_from_resolved_spec(spec)
+
+def evaluate_theta(theta):
+    return worker_posterior(theta)
+
+# Guard the executable entry point with if __name__ == "__main__".
+# Serial: pass parent_posterior (or its blob adapter) to EnsembleSampler.
+# Processes: create context.Pool(initializer=init_worker, initargs=(spec,))
+# and pass evaluate_theta and that pool to EnsembleSampler in the parent.
+```
+
+The proposed worker input contains only serializable specs, arrays or immutable data references, names and numeric configuration. Test round trips with standard pickle. Resolve in-package factories via importable identifiers and rebuild batman/Kelp/GP objects in each worker. Keep the process-local posterior alive across tasks. The parent owns HDF, logs, restart state and convergence checks. Worker results are scalars or the existing tuple of scalar blobs. Scope any mutable cache to one posterior in one worker, reset temporary buffers on every call and discard worker state when the pool closes. Serial builds use the same factory and avoid the transport round trip.
+
+Use an explicit spawn context, a guarded script and a configurable worker count on macOS ARM64, Linux x86-64 and single-node SLURM (particularly Deucalion). Never change the program-wide start method during import. Validate worker prerequisites in the parent. Report initialization failures to the parent with a bounded shutdown path (Pool can respawn a failing initializer). Close/join on success and terminate/join on error or interrupt. Multi-node execution is outside the proposed first backend. On a cluster respect the allocated CPUs/memory, scheduler affinity, ensemble batch size and the thread count used inside numerical libraries. Set BLAS/OpenMP/Accelerate thread limits in the launch environment before imports and record the actual settings. Passing arrays in the initializer costs roughly one transfer/copy per spawned worker. Start there, then measure startup, native allocation and page residency before considering file-backed read-only arrays. Files would require stable absolute paths and validation on each worker host. No thread backend or blanket native-library serialization assumption is needed.
+
+## Exploration results and release
+
+For new runs keep the HDF5 backend and its associated ordered JSON parameter names. Reconstruct the scientific callables from configuration and project saved values using the callable metadata. Associate the metadata with its HDF5 run and validate the recorded layout before interpreting results or resuming sampling. Compare ordered identifiers and dimension and retain enough run context to detect changes in their meaning or units. Two compatible implementations may use different vector orders. Reject incompatible or ambiguous layouts explicitly. Historical reordering/conversion can be handled separately using saved metadata.
+
+Keep model and component evaluation on arbitrary grids, GP predictions and parameter projections available to the existing analysis tools through the facade. Verify relevant dill-based consumers before changing public interfaces. Historical serialized scientific objects and downstream pickle formats are outside the primary migration scope. [Current persistence paths](CURRENT_ARCHITECTURE.md)
+
+Keep the reference backend available during migration and report supported features at configuration/build time. The operational photometry milestone can qualify a subset of configurations. The default switch requires separate owner approval after the release checks. [Implementation plan](IMPLEMENTATION_PLAN.md) · [Validation](VALIDATION.md)
