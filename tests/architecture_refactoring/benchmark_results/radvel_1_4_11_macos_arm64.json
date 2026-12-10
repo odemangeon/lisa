@@ -1,0 +1,108 @@
+{
+  "environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "python": "3.11.11",
+    "versions": {
+      "numpy": "2.1.3",
+      "scipy": "1.17.1",
+      "pandas": "2.3.3",
+      "george": "0.4.4",
+      "celerite2": "0.3.2",
+      "batman-package": "2.5.3",
+      "radvel": "1.4.11",
+      "emcee": "3.1.6",
+      "astropy": "7.2.0",
+      "loguru": "0.7.3",
+      "dill": "0.4.0",
+      "PyAstronomy": "0.24.0",
+      "PyTransit": "2.6.18",
+      "numba": "0.61.0",
+      "llvmlite": "0.44.0",
+      "ldtk": "1.8.5",
+      "kelp": "0.5.1.dev32+g219a92284",
+      "jax": "0.7.2",
+      "jaxlib": "0.7.2",
+      "arviz": "0.23.4",
+      "matplotlib": "3.10.8",
+      "h5py": "3.13.0"
+    },
+    "numerical_libraries": {
+      "numpy": {
+        "blas": {
+          "name": "accelerate",
+          "version": "unknown",
+          "openblas configuration": "unknown"
+        },
+        "lapack": {
+          "name": "accelerate",
+          "version": "unknown",
+          "openblas configuration": "unknown"
+        }
+      },
+      "scipy": {
+        "blas": {
+          "name": "Accelerate",
+          "version": "unknown",
+          "openblas configuration": "unknown"
+        },
+        "lapack": {
+          "name": "Accelerate",
+          "version": "unknown",
+          "openblas configuration": "unknown"
+        },
+        "pybind11": {
+          "name": "pybind11",
+          "version": "3.0.2"
+        }
+      }
+    },
+    "launch_settings": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "77"
+    }
+  },
+  "data_sha256": {
+    "RV_WASP-151_SOPHIE.txt": "f03afdac55576ac041dd1adc125ac5a02b21fb1b3f02cb2eebbca9e960a315a7",
+    "RV_WASP-151_CORALIE.txt": "6a360aaa4cda43b201c5823e761337eef4f09fc97ca7d5811628672be13db251"
+  },
+  "rows": 36,
+  "orbit": [
+    4.526119962269821,
+    57741.13544804652,
+    0.08193182262978388,
+    0.4,
+    0.0866309157883366
+  ],
+  "max_abs_difference_km_s": 2.444026092618401e-10,
+  "agrees_at_model_tolerance": false,
+  "numpy_first_ns": 69041,
+  "compiled_first_ns": 9458,
+  "numpy": {
+    "iterations": 8192,
+    "elapsed_ns": [
+      175540667,
+      175589500,
+      177325792,
+      177954416,
+      177440000,
+      175805291,
+      178331792
+    ]
+  },
+  "compiled": {
+    "iterations": 65536,
+    "elapsed_ns": [
+      191962583,
+      192539208,
+      192493042,
+      197079125,
+      191268625,
+      191780542,
+      193061292
+    ]
+  }
+}

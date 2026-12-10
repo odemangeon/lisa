@@ -218,4 +218,53 @@ The provisional objectives are equal or better serial performance, with a repeat
 
 The planning timings remain pilot measurements. Record controlled benchmark results here and link the implementing commits from [PROGRESS.md](PROGRESS.md).
 
-**R04 intermediate checkpoint.** [The legacy benchmark runner](../../tests/architecture_refactoring/benchmark_legacy.py) passed a short WASP-151 run with one initialization, one 5 ms minimum batch per operation and an importable spawn control. Full runs and solver comparison are pending.
+## R04 controlled reference measurements
+
+Use the [R01 reference environment](#reproduce-r01) from the checkout root. The runner sets the documented native-thread environment variables to 1 and uses hash seed 77 before scientific imports in each fresh child. For repeat measurements, minimize other CPU-bound activity and use the same interpreter, native libraries and cache conditions.
+
+```sh
+python -m tests.architecture_refactoring.benchmark_legacy \
+  --hardware 'Apple M3, 8 logical CPUs, 16 GiB RAM' > /tmp/lisa-r04.json
+```
+
+[Benchmark implementation](../../tests/architecture_refactoring/benchmark_legacy.py)
+
+- Initialization uses five fresh interpreters per fixture with existing local dependency and filesystem caches. Imports include the scientific stack and benchmark adapters, following the launcher’s standard-library imports. Fixture staging is separate. `configure` includes parameter setup and validation. Its nested config-read samples isolate execution of the original Python config through the reader. The public ingestion stage explicitly reads and checks each table. Legacy function construction still performs its normal reads, which are timed within the build stages and recorded separately in the raw report. The timing instrumentation is removed before evaluation.
+- The first blob posterior is measured after building. Hot timings prebind two finite float64 vectors per callable in its own order, with a 10% perturbation of additive jitter for EulerCam or `RV_A` for the GP cases. Each callback uses seven calibrated batches with a 100 ms minimum calibration target. There is no benchmark-side configuration access, dataset reading, name lookup or logging inside the timed callbacks. Timeit temporarily disables cyclic GC. The samples include Python dispatch and internal legacy costs, including RadVel's solver check.
+- The projection control is four indexed NumPy gathers. Orbital and GP transformations remain inside the generated functions, so the control is a mapping estimate and does not isolate those transformations. The model, prior, likelihood and posterior timings overlap by design. A likelihood includes model evaluation, and a posterior includes both prior and likelihood.
+- The spawn control uses an importable function on numeric vectors and a synthetic initializer payload of three float64 arrays' worth of bytes per observation. Initialization through the first map includes worker imports and startup. Steady map overhead includes transport, scheduling and a returning vector. Payload sizes are serialized-object sizes before pool framing. This measures transport only. Post-build child peak RSS in the report uses native `getrusage` units (bytes on macOS, KiB on Linux).
+### Results on Apple M3
+
+The primary baseline uses macOS ARM64, Python 3.11.11, pandas 2.3.3, RadVel 1.5.1 and Accelerate BLAS/LAPACK on an Apple M3 with 8 logical CPUs and 16 GiB RAM. The raw report records exact dependency versions, native-thread settings, active models, hashes, row counts, named vectors and timings. No cold filesystem cache or CPU isolation was imposed. [Raw baseline samples](../../tests/architecture_refactoring/benchmark_results/legacy_macos_arm64.json)
+
+Initialization medians in milliseconds. Config execution and build reads are nested in their respective parent columns. The full model, likelihood, prior and posterior build stages are separate in the raw report.
+
+| Case | Rows / ndim | Imports | Configure (config execution) | Explicit ingestion | Function build (nested reads) | First posterior |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| EulerCam, one visit | 148 / 11 | 2729 | 19.56 (6.05) | 1.18 | 13.50 (5.50) | 0.093 |
+| EulerCam, two visits | 325 / 11 | 2634 | 32.22 (6.96) | 1.78 | 24.86 (10.26) | 0.142 |
+| HELIOS | 111 / 12 | 2617 | 12.68 (8.05) | 1.75 | 19.30 (8.81) | 0.661 |
+| WASP-151 | 1701 / 37 | 2619 | 121.47 (23.02) | 4.74 | 129.65 (43.83) | 4.391 |
+
+Hot evaluations in microseconds per callback. The posterior column reports median and full batch range. The other columns report medians.
+
+| Case | Four projections | Model | Prior | Likelihood | Posterior, median [min–max] |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| EulerCam, one visit | 0.41 | 9.25 | 2.51 | 25.26 | 29.04 [28.74–29.22] |
+| EulerCam, two visits | 0.40 | 16.82 | 2.46 | 42.27 | 46.48 [46.00–47.27] |
+| HELIOS | 0.40 | 5.20 | 1.79 | 319.77 | 323.60 [319.93–324.84] |
+| WASP-151 | 0.45 | 145.96 | 6.54 | 3017.84 | 3047.13 [3008.39–3397.05] |
+
+The largest import sample was 5.13 s for EulerCam visit 0. Its likelihood batch range was 24.49–125.73 µs, while its posterior came in at 28.74–29.23 µs. HELIOS first-call latency ranged from 0.63 to 10.39 ms. All samples were retained. Peak RSS at the end of startup was about 440–449 MiB by case median and includes the scientific import stack. No worker scientific memory or performance is inferred from this baseline.
+
+**Multiprocessing control.** The standard multiprocessing pickler raised `AttributeError` on the local posterior closure for all four workloads. The one-worker spawn control reached its first successful map in a median of 74.26 ms (73.38–84.84). A steady map of 32 37-element vectors returning vectors took 0.198 ms per batch (0.197–0.200). Pickled sizes were 40,842 bytes for the initializer control, 447 for one vector, 21 for a scalar and 41 for a three-float tuple. Their median dump costs were 2.72, 3.96, 0.87 and 0.90 µs. These are control measurements only.
+
+### RadVel solver control (KI-11)
+
+The qualified RadVel 1.5.1 environment has no Python 3.11 ARM64 native solver. Its bundled `_kepler.cpython-39-x86_64-linux-gnu.so` is an x86-64 ELF shared object and cannot load in the macOS ARM64 interpreter. RadVel uses the NumPy fallback for the eccentric WASP-151 RV evaluations.
+
+A cached `radvel-1.4.11-cp311-cp311-macosx_11_0_arm64.whl` contains an importable ARM64 Mach-O solver. Its SHA-256 is `df13ffc9e6524e386cecbfaae18537c2c0aca806a4cc8e58af713525ffbd1d45`. For reproduction, extract this wheel into a separate temporary directory, prepend that directory to PYTHONPATH in the qualified environment, set the same one-thread environment variables as for the primary baseline, and run `python -m tests.architecture_refactoring.benchmark_radvel`.
+
+The isolated 1.4.11 solver control used the same eccentric orbit and the 36 original WASP-151 RV times for both calls. Compiled timings were 2.94 µs (2.92–3.01), versus 21.65 µs (21.43–21.77) for NumPy. The largest absolute prediction difference was 2.44e-10 km/s, outside the provisional model tolerance. These timings compare solvers within the older release on one test orbit. Qualifying a native solver for the reference version and assessing full posterior parity remain open. [Solver control implementation](../../tests/architecture_refactoring/benchmark_radvel.py) · [Raw solver samples](../../tests/architecture_refactoring/benchmark_results/radvel_1_4_11_macos_arm64.json)
+
+**Regression.** `python -m unittest discover -s tests/architecture_refactoring -t .` passed all nine refactoring tests. `python -m tests.architecture_refactoring.legacy_reference` reproduced the committed HELIOS and WASP-151 cases exactly. Existing legacy test failures remain tracked. [Known issues](KNOWN_ISSUES.md)

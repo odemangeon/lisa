@@ -1,0 +1,3633 @@
+{
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "logical_cpus": 8,
+  "hardware": "Apple M3, 8 logical CPUs, 16 GiB RAM",
+  "settings": {
+    "init_repeats": 5,
+    "batches": 7,
+    "min_batch_seconds": 0.1
+  },
+  "cases": {
+    "euler-cam-1": [
+      {
+        "startup_ns": {
+          "imports": 5133559500,
+          "fixture_staging": 5993750,
+          "configure": 20826542,
+          "public_ingestion": 2950833,
+          "build_models": 9380583,
+          "build_likelihoods": 3531792,
+          "build_priors": 292667,
+          "build_posteriors": 292833,
+          "first_posterior": 93333
+        },
+        "config_read_ns": [
+          469958,
+          415667,
+          399792,
+          391958,
+          393333,
+          398167,
+          451334,
+          445875,
+          460958,
+          413292,
+          397917,
+          474834,
+          374125,
+          357417,
+          353375,
+          344541
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            1099792
+          ],
+          "function_build": [
+            457583,
+            346667,
+            319000,
+            312875,
+            283791,
+            325583,
+            302708,
+            270916,
+            275208,
+            259666,
+            261333,
+            770541,
+            264541,
+            267584,
+            257833,
+            263042,
+            262125
+          ]
+        },
+        "peak_rss_native": 449232896,
+        "hot": {
+          "model": {
+            "iterations": 16384,
+            "elapsed_ns": [
+              151921208,
+              151480208,
+              151410875,
+              151011125,
+              151115833,
+              161383792,
+              162725167
+            ]
+          },
+          "prior": {
+            "iterations": 65536,
+            "elapsed_ns": [
+              164630500,
+              164782833,
+              162463333,
+              160852333,
+              163688208,
+              170722458,
+              172448041
+            ]
+          },
+          "likelihood": {
+            "iterations": 8192,
+            "elapsed_ns": [
+              201405500,
+              1030005875,
+              210654708,
+              200616000,
+              206917875,
+              206177417,
+              207751333
+            ]
+          },
+          "posterior": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              117731000,
+              119014375,
+              118954083,
+              119704792,
+              119440958,
+              118314500,
+              117886083
+            ]
+          },
+          "four_projections": {
+            "iterations": 262144,
+            "elapsed_ns": [
+              107925708,
+              107936584,
+              108378583,
+              107216958,
+              107956667,
+              107939334,
+              107921292
+            ]
+          }
+        },
+        "metadata": {
+          "environment": {
+            "platform": "macOS-26.7.3-arm64-arm-64bit",
+            "python": "3.11.11",
+            "versions": {
+              "numpy": "2.1.3",
+              "scipy": "1.17.1",
+              "pandas": "2.3.3",
+              "george": "0.4.4",
+              "celerite2": "0.3.2",
+              "batman-package": "2.5.3",
+              "radvel": "1.5.1",
+              "emcee": "3.1.6",
+              "astropy": "7.2.0",
+              "loguru": "0.7.3",
+              "dill": "0.4.0",
+              "PyAstronomy": "0.24.0",
+              "PyTransit": "2.6.18",
+              "numba": "0.61.0",
+              "llvmlite": "0.44.0",
+              "ldtk": "1.8.5",
+              "kelp": "0.5.1.dev32+g219a92284",
+              "jax": "0.7.2",
+              "jaxlib": "0.7.2",
+              "arviz": "0.23.4",
+              "matplotlib": "3.10.8",
+              "h5py": "3.13.0"
+            },
+            "numerical_libraries": {
+              "numpy": {
+                "blas": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                }
+              },
+              "scipy": {
+                "blas": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "pybind11": {
+                  "name": "pybind11",
+                  "version": "3.0.2"
+                }
+              }
+            },
+            "launch_settings": {
+              "OPENBLAS_NUM_THREADS": "1",
+              "OMP_NUM_THREADS": "1",
+              "VECLIB_MAXIMUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "NUMBA_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "77"
+            }
+          },
+          "datasets": {
+            "LC_WASP-151_EulerCam.txt": {
+              "dataset": "LC_WASP-151_EulerCam_0",
+              "instrument_category": "LC",
+              "rows": 148,
+              "columns": [
+                "time",
+                "flux",
+                "flux_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "flux",
+                "flux_err"
+              ]
+            }
+          },
+          "data_sha256": {
+            "LC_WASP-151_EulerCam.txt": "927bcf56b3b16c761924d6a07b8c7f442e6623a46b370bbb98c8ecf23095a648"
+          },
+          "dimension": 11,
+          "ordered_parameters": [
+            "A_LDNG_ldc1",
+            "A_LDNG_ldc2",
+            "b_Rrat",
+            "b_P",
+            "b_tic",
+            "b_ecosw",
+            "b_esinw",
+            "b_cosinc",
+            "A_rho",
+            "LC_EulerCam_inst0_DeltaF",
+            "LC_EulerCam_inst0_jitter"
+          ],
+          "named_points": [
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.00885442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09121399748031464,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.004785625830619356
+            },
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.00885442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09121399748031464,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.004307063247557421
+            }
+          ],
+          "first_blobs": [
+            -7036.938716187256,
+            -7066.8240034970295,
+            29.885287309773467
+          ],
+          "radvel_compiled": false,
+          "radvel_extension_files": [
+            "_kepler.cpython-39-x86_64-linux-gnu.so"
+          ],
+          "extension_suffixes": [
+            ".cpython-311-darwin.so",
+            ".abi3.so",
+            ".so"
+          ],
+          "components": {
+            "transit_model": {
+              "b": {
+                "do": true,
+                "model4instrument": {
+                  "LC_EulerCam_inst0": ""
+                },
+                "model_definitions": {
+                  "": {
+                    "category": "batman",
+                    "param_extensions": {
+                      "planet": {
+                        "Rrat": ""
+                      },
+                      "star": {}
+                    }
+                  }
+                }
+              }
+            },
+            "polynomial_model_LC": {
+              "A": {
+                "do": false,
+                "order": 0,
+                "tref": null
+              },
+              "LC_EulerCam_inst0": {
+                "do": true,
+                "order": 0,
+                "tref": null
+              }
+            },
+            "d_noise_model_def": {
+              "LC": {
+                "EulerCam": {
+                  "inst0": "gaussian"
+                }
+              }
+            }
+          },
+          "legacy_posterior_pickle": {
+            "error_type": "AttributeError",
+            "message": "Can't pickle local object 'Posterior.create_lnposteriors_perdataset.<locals>.lnpost_withdataset_creator.<locals>.lnpost_withdataset'"
+          }
+        }
+      },
+      {
+        "startup_ns": {
+          "imports": 3718437084,
+          "fixture_staging": 4395583,
+          "configure": 18812709,
+          "public_ingestion": 1092583,
+          "build_models": 9005667,
+          "build_likelihoods": 3679375,
+          "build_priors": 284250,
+          "build_posteriors": 294542,
+          "first_posterior": 84333
+        },
+        "config_read_ns": [
+          391083,
+          355167,
+          348000,
+          345666,
+          348791,
+          347958,
+          393375,
+          346541,
+          338834,
+          344083,
+          341375,
+          357208,
+          339375,
+          345292,
+          343333,
+          335792
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            855083
+          ],
+          "function_build": [
+            373916,
+            325417,
+            298458,
+            303417,
+            279958,
+            321000,
+            296834,
+            271792,
+            271583,
+            261167,
+            255708,
+            687667,
+            257792,
+            285917,
+            278000,
+            282625,
+            264042
+          ]
+        },
+        "peak_rss_native": 444956672
+      },
+      {
+        "startup_ns": {
+          "imports": 2729274750,
+          "fixture_staging": 4712333,
+          "configure": 20217583,
+          "public_ingestion": 1461792,
+          "build_models": 10487250,
+          "build_likelihoods": 4106958,
+          "build_priors": 342042,
+          "build_posteriors": 341291,
+          "first_posterior": 112000
+        },
+        "config_read_ns": [
+          448208,
+          374042,
+          360917,
+          356666,
+          361667,
+          368250,
+          451917,
+          379208,
+          371500,
+          377000,
+          380708,
+          490875,
+          370667,
+          359459,
+          356000,
+          347334
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            1170542
+          ],
+          "function_build": [
+            481750,
+            362250,
+            317166,
+            400250,
+            315084,
+            346334,
+            328125,
+            295291,
+            294375,
+            275375,
+            265917,
+            992833,
+            293375,
+            397125,
+            299042,
+            349083,
+            297084
+          ]
+        },
+        "peak_rss_native": 463273984
+      },
+      {
+        "startup_ns": {
+          "imports": 2619915833,
+          "fixture_staging": 4374417,
+          "configure": 18774334,
+          "public_ingestion": 1092417,
+          "build_models": 9193625,
+          "build_likelihoods": 3628083,
+          "build_priors": 308917,
+          "build_posteriors": 314500,
+          "first_posterior": 91625
+        },
+        "config_read_ns": [
+          394042,
+          356667,
+          348750,
+          346834,
+          346875,
+          349667,
+          392875,
+          342250,
+          341042,
+          343000,
+          337875,
+          373292,
+          355250,
+          340625,
+          340459,
+          334291
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            849417
+          ],
+          "function_build": [
+            372458,
+            328333,
+            299500,
+            310166,
+            284375,
+            323666,
+            301083,
+            272292,
+            272625,
+            267417,
+            256500,
+            753916,
+            281042,
+            270375,
+            255833,
+            282541,
+            278833
+          ]
+        },
+        "peak_rss_native": 462651392
+      },
+      {
+        "startup_ns": {
+          "imports": 2667954459,
+          "fixture_staging": 4434750,
+          "configure": 19564375,
+          "public_ingestion": 1180500,
+          "build_models": 9587458,
+          "build_likelihoods": 3840083,
+          "build_priors": 309167,
+          "build_posteriors": 320209,
+          "first_posterior": 92750
+        },
+        "config_read_ns": [
+          417625,
+          389917,
+          379333,
+          392500,
+          392500,
+          379959,
+          407583,
+          346708,
+          341834,
+          345666,
+          369584,
+          397959,
+          373667,
+          369125,
+          377209,
+          365417
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            930084
+          ],
+          "function_build": [
+            388834,
+            336417,
+            308166,
+            345792,
+            313709,
+            357375,
+            327541,
+            301917,
+            298875,
+            278417,
+            262833,
+            746334,
+            264208,
+            299125,
+            284208,
+            293792,
+            286250
+          ]
+        },
+        "peak_rss_native": 462438400
+      }
+    ],
+    "euler-cam-2": [
+      {
+        "startup_ns": {
+          "imports": 3081778750,
+          "fixture_staging": 5796917,
+          "configure": 32328375,
+          "public_ingestion": 1887458,
+          "build_models": 17753541,
+          "build_likelihoods": 7446708,
+          "build_priors": 456542,
+          "build_posteriors": 493791,
+          "first_posterior": 172000
+        },
+        "config_read_ns": [
+          479334,
+          437250,
+          406291,
+          396334,
+          397500,
+          411209,
+          418584,
+          395333,
+          429417,
+          407000,
+          395042,
+          561416,
+          483458,
+          469209,
+          447417,
+          427708
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            1074167,
+            423834
+          ],
+          "function_build": [
+            413416,
+            320958,
+            297834,
+            314042,
+            337417,
+            382708,
+            407959,
+            322959,
+            327541,
+            302375,
+            311500,
+            319334,
+            289792,
+            283750,
+            292625,
+            286542,
+            300375,
+            333000,
+            327541,
+            423334,
+            316625,
+            293250,
+            306875,
+            282333,
+            273208,
+            279875,
+            326834,
+            271792,
+            270917,
+            265625,
+            460334,
+            312334,
+            348042,
+            293250
+          ]
+        },
+        "peak_rss_native": 433061888,
+        "hot": {
+          "model": {
+            "iterations": 8192,
+            "elapsed_ns": [
+              154747334,
+              137812375,
+              138973625,
+              143501792,
+              137017375,
+              135558209,
+              137213083
+            ]
+          },
+          "prior": {
+            "iterations": 65536,
+            "elapsed_ns": [
+              162500708,
+              160984459,
+              160164750,
+              162475125,
+              161202000,
+              162649250,
+              161521500
+            ]
+          },
+          "likelihood": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              171227541,
+              173127709,
+              174162125,
+              171893500,
+              170885042,
+              175149042,
+              175183916
+            ]
+          },
+          "posterior": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              190362291,
+              188644959,
+              189471167,
+              193007042,
+              193638375,
+              188414542,
+              190862500
+            ]
+          },
+          "four_projections": {
+            "iterations": 262144,
+            "elapsed_ns": [
+              103756542,
+              104424500,
+              106497417,
+              104721958,
+              105476458,
+              104040209,
+              107477583
+            ]
+          }
+        },
+        "metadata": {
+          "environment": {
+            "platform": "macOS-26.7.3-arm64-arm-64bit",
+            "python": "3.11.11",
+            "versions": {
+              "numpy": "2.1.3",
+              "scipy": "1.17.1",
+              "pandas": "2.3.3",
+              "george": "0.4.4",
+              "celerite2": "0.3.2",
+              "batman-package": "2.5.3",
+              "radvel": "1.5.1",
+              "emcee": "3.1.6",
+              "astropy": "7.2.0",
+              "loguru": "0.7.3",
+              "dill": "0.4.0",
+              "PyAstronomy": "0.24.0",
+              "PyTransit": "2.6.18",
+              "numba": "0.61.0",
+              "llvmlite": "0.44.0",
+              "ldtk": "1.8.5",
+              "kelp": "0.5.1.dev32+g219a92284",
+              "jax": "0.7.2",
+              "jaxlib": "0.7.2",
+              "arviz": "0.23.4",
+              "matplotlib": "3.10.8",
+              "h5py": "3.13.0"
+            },
+            "numerical_libraries": {
+              "numpy": {
+                "blas": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                }
+              },
+              "scipy": {
+                "blas": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "pybind11": {
+                  "name": "pybind11",
+                  "version": "3.0.2"
+                }
+              }
+            },
+            "launch_settings": {
+              "OPENBLAS_NUM_THREADS": "1",
+              "OMP_NUM_THREADS": "1",
+              "VECLIB_MAXIMUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "NUMBA_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "77"
+            }
+          },
+          "datasets": {
+            "LC_WASP-151_EulerCam.txt": {
+              "dataset": "LC_WASP-151_EulerCam_0",
+              "instrument_category": "LC",
+              "rows": 148,
+              "columns": [
+                "time",
+                "flux",
+                "flux_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "flux",
+                "flux_err"
+              ]
+            },
+            "LC_WASP-151_EulerCam_1.txt": {
+              "dataset": "LC_WASP-151_EulerCam_1",
+              "instrument_category": "LC",
+              "rows": 177,
+              "columns": [
+                "time",
+                "flux",
+                "flux_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "flux",
+                "flux_err"
+              ]
+            }
+          },
+          "data_sha256": {
+            "LC_WASP-151_EulerCam.txt": "927bcf56b3b16c761924d6a07b8c7f442e6623a46b370bbb98c8ecf23095a648",
+            "LC_WASP-151_EulerCam_1.txt": "5b6998f4cd13ed23af419aa4215640f38daf214918360407683759ecdbaa5081"
+          },
+          "dimension": 11,
+          "ordered_parameters": [
+            "A_LDNG_ldc1",
+            "A_LDNG_ldc2",
+            "b_Rrat",
+            "b_P",
+            "b_tic",
+            "b_ecosw",
+            "b_esinw",
+            "b_cosinc",
+            "A_rho",
+            "LC_EulerCam_inst0_DeltaF",
+            "LC_EulerCam_inst0_jitter"
+          ],
+          "named_points": [
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.00885442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09121399748031464,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.004785625830619356
+            },
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.00885442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09121399748031464,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.004307063247557421
+            }
+          ],
+          "first_blobs": [
+            -15529.994868957669,
+            -15559.880156267442,
+            29.885287309773467
+          ],
+          "radvel_compiled": false,
+          "radvel_extension_files": [
+            "_kepler.cpython-39-x86_64-linux-gnu.so"
+          ],
+          "extension_suffixes": [
+            ".cpython-311-darwin.so",
+            ".abi3.so",
+            ".so"
+          ],
+          "components": {
+            "transit_model": {
+              "b": {
+                "do": true,
+                "model4instrument": {
+                  "LC_EulerCam_inst0": "",
+                  "LC_EulerCam_inst1": ""
+                },
+                "model_definitions": {
+                  "": {
+                    "category": "batman",
+                    "param_extensions": {
+                      "planet": {
+                        "Rrat": ""
+                      },
+                      "star": {}
+                    }
+                  }
+                }
+              }
+            },
+            "polynomial_model_LC": {
+              "A": {
+                "do": false,
+                "order": 0,
+                "tref": null
+              },
+              "LC_EulerCam_inst0": {
+                "do": true,
+                "order": 0,
+                "tref": null
+              },
+              "LC_EulerCam_inst1": {
+                "do": true,
+                "order": 0,
+                "tref": null
+              }
+            },
+            "d_noise_model_def": {
+              "LC": {
+                "EulerCam": {
+                  "inst0": "gaussian",
+                  "inst1": "gaussian"
+                }
+              }
+            }
+          },
+          "legacy_posterior_pickle": {
+            "error_type": "AttributeError",
+            "message": "Can't pickle local object 'Posterior.create_lnposteriors_perdataset.<locals>.lnpost_withdataset_creator.<locals>.lnpost_withdataset'"
+          }
+        }
+      },
+      {
+        "startup_ns": {
+          "imports": 2634094791,
+          "fixture_staging": 5322292,
+          "configure": 31884875,
+          "public_ingestion": 1713333,
+          "build_models": 16758042,
+          "build_likelihoods": 7034167,
+          "build_priors": 405000,
+          "build_posteriors": 471041,
+          "first_posterior": 141917
+        },
+        "config_read_ns": [
+          445750,
+          415500,
+          416208,
+          422917,
+          428583,
+          434542,
+          527459,
+          495083,
+          414875,
+          405542,
+          399625,
+          496625,
+          405292,
+          397458,
+          396208,
+          391875
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            925458,
+            412917
+          ],
+          "function_build": [
+            429750,
+            331000,
+            301750,
+            307500,
+            346084,
+            357708,
+            293417,
+            271750,
+            265833,
+            273333,
+            285917,
+            279958,
+            264541,
+            265042,
+            299042,
+            289875,
+            293500,
+            287083,
+            277667,
+            292209,
+            278167,
+            278875,
+            285958,
+            282792,
+            280292,
+            277709,
+            303417,
+            282333,
+            286792,
+            281708,
+            304958,
+            285750,
+            293292,
+            277000
+          ]
+        },
+        "peak_rss_native": 461635584
+      },
+      {
+        "startup_ns": {
+          "imports": 2595197708,
+          "fixture_staging": 4641625,
+          "configure": 32220416,
+          "public_ingestion": 2017500,
+          "build_models": 17007458,
+          "build_likelihoods": 6830292,
+          "build_priors": 373625,
+          "build_posteriors": 432416,
+          "first_posterior": 132875
+        },
+        "config_read_ns": [
+          512333,
+          442708,
+          444833,
+          438833,
+          431000,
+          433958,
+          441542,
+          427125,
+          417792,
+          422792,
+          422458,
+          432959,
+          433000,
+          424083,
+          422208,
+          419458
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            1170333,
+            431667
+          ],
+          "function_build": [
+            456291,
+            346000,
+            324833,
+            329958,
+            368375,
+            324542,
+            311917,
+            289583,
+            290792,
+            294125,
+            297375,
+            416208,
+            312333,
+            280000,
+            281541,
+            272542,
+            277000,
+            267167,
+            261500,
+            259292,
+            251625,
+            260083,
+            265084,
+            276667,
+            257500,
+            254417,
+            432708,
+            302250,
+            291708,
+            279834,
+            305000,
+            273875,
+            281959,
+            261542
+          ]
+        },
+        "peak_rss_native": 461717504
+      },
+      {
+        "startup_ns": {
+          "imports": 2582002417,
+          "fixture_staging": 4460834,
+          "configure": 31834542,
+          "public_ingestion": 1723208,
+          "build_models": 16962459,
+          "build_likelihoods": 7020334,
+          "build_priors": 411583,
+          "build_posteriors": 464333,
+          "first_posterior": 143375
+        },
+        "config_read_ns": [
+          460625,
+          423583,
+          402667,
+          444833,
+          430541,
+          438416,
+          440833,
+          429458,
+          423334,
+          425459,
+          420542,
+          523000,
+          432125,
+          411042,
+          406042,
+          397166
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            922083,
+            402666
+          ],
+          "function_build": [
+            432625,
+            322916,
+            339833,
+            306959,
+            341625,
+            307417,
+            314583,
+            291541,
+            288750,
+            300375,
+            297708,
+            279292,
+            271375,
+            267500,
+            290666,
+            289750,
+            290583,
+            286458,
+            277750,
+            282584,
+            277750,
+            283375,
+            290375,
+            282667,
+            280375,
+            281042,
+            311625,
+            294916,
+            290750,
+            293041,
+            311083,
+            281917,
+            293958,
+            283125
+          ]
+        },
+        "peak_rss_native": 460554240
+      },
+      {
+        "startup_ns": {
+          "imports": 2738111708,
+          "fixture_staging": 4601166,
+          "configure": 32739708,
+          "public_ingestion": 1782750,
+          "build_models": 17278166,
+          "build_likelihoods": 7082541,
+          "build_priors": 404458,
+          "build_posteriors": 464458,
+          "first_posterior": 140167
+        },
+        "config_read_ns": [
+          496666,
+          457458,
+          679750,
+          521416,
+          430750,
+          515708,
+          458500,
+          463042,
+          448083,
+          552750,
+          443125,
+          448875,
+          435333,
+          428708,
+          427333,
+          419375
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            989333,
+            411500
+          ],
+          "function_build": [
+            422458,
+            330375,
+            302834,
+            414334,
+            382125,
+            343750,
+            313042,
+            289542,
+            277208,
+            286584,
+            287000,
+            297500,
+            279500,
+            280708,
+            324500,
+            317458,
+            308167,
+            305000,
+            285500,
+            299125,
+            284291,
+            297375,
+            311292,
+            300333,
+            297916,
+            297375,
+            320917,
+            296209,
+            299000,
+            294208,
+            313334,
+            301792,
+            303333,
+            288709
+          ]
+        },
+        "peak_rss_native": 463044608
+      }
+    ],
+    "helios": [
+      {
+        "startup_ns": {
+          "imports": 2593193542,
+          "fixture_staging": 5724791,
+          "configure": 12615125,
+          "public_ingestion": 1657625,
+          "build_models": 8706500,
+          "build_likelihoods": 9199167,
+          "build_priors": 1037125,
+          "build_posteriors": 611875,
+          "first_posterior": 10394459
+        },
+        "config_read_ns": [
+          554042,
+          464792,
+          448458,
+          442959,
+          447833,
+          448333,
+          460083,
+          453250,
+          467416,
+          465250,
+          494875,
+          467792,
+          524000,
+          475500,
+          466042,
+          468833,
+          471042
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            512959,
+            349417,
+            292375
+          ],
+          "function_build": [
+            389125,
+            296583,
+            305916,
+            288417,
+            322916,
+            280583,
+            294833,
+            274292,
+            778208,
+            254000,
+            263209,
+            248333,
+            297667,
+            278125,
+            279000,
+            269416,
+            274250,
+            263250,
+            270583,
+            263875,
+            271542,
+            287875,
+            283417,
+            266208,
+            292208,
+            265042,
+            277334,
+            288875,
+            302500,
+            268709
+          ]
+        },
+        "peak_rss_native": 460963840,
+        "hot": {
+          "model": {
+            "iterations": 32768,
+            "elapsed_ns": [
+              168691916,
+              199125708,
+              172375250,
+              170409500,
+              170040625,
+              171912500,
+              169966959
+            ]
+          },
+          "prior": {
+            "iterations": 65536,
+            "elapsed_ns": [
+              118439792,
+              116893167,
+              117105959,
+              117883125,
+              116670625,
+              116862625,
+              117156541
+            ]
+          },
+          "likelihood": {
+            "iterations": 512,
+            "elapsed_ns": [
+              164103500,
+              163570833,
+              163685542,
+              163723458,
+              164446792,
+              166034167,
+              162786875
+            ]
+          },
+          "posterior": {
+            "iterations": 512,
+            "elapsed_ns": [
+              166013500,
+              165684834,
+              164063583,
+              166317459,
+              165735583,
+              163803917,
+              164810000
+            ]
+          },
+          "four_projections": {
+            "iterations": 262144,
+            "elapsed_ns": [
+              105486875,
+              104689500,
+              105057833,
+              104017500,
+              104137917,
+              103698042,
+              103449333
+            ]
+          }
+        },
+        "metadata": {
+          "environment": {
+            "platform": "macOS-26.7.3-arm64-arm-64bit",
+            "python": "3.11.11",
+            "versions": {
+              "numpy": "2.1.3",
+              "scipy": "1.17.1",
+              "pandas": "2.3.3",
+              "george": "0.4.4",
+              "celerite2": "0.3.2",
+              "batman-package": "2.5.3",
+              "radvel": "1.5.1",
+              "emcee": "3.1.6",
+              "astropy": "7.2.0",
+              "loguru": "0.7.3",
+              "dill": "0.4.0",
+              "PyAstronomy": "0.24.0",
+              "PyTransit": "2.6.18",
+              "numba": "0.61.0",
+              "llvmlite": "0.44.0",
+              "ldtk": "1.8.5",
+              "kelp": "0.5.1.dev32+g219a92284",
+              "jax": "0.7.2",
+              "jaxlib": "0.7.2",
+              "arviz": "0.23.4",
+              "matplotlib": "3.10.8",
+              "h5py": "3.13.0"
+            },
+            "numerical_libraries": {
+              "numpy": {
+                "blas": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                }
+              },
+              "scipy": {
+                "blas": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "pybind11": {
+                  "name": "pybind11",
+                  "version": "3.0.2"
+                }
+              }
+            },
+            "launch_settings": {
+              "OPENBLAS_NUM_THREADS": "1",
+              "OMP_NUM_THREADS": "1",
+              "VECLIB_MAXIMUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "NUMBA_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "77"
+            }
+          },
+          "datasets": {
+            "RV_Sun_HELIOS_0.txt": {
+              "dataset": "RV_Sun_HELIOS_0",
+              "instrument_category": "RV",
+              "rows": 37,
+              "columns": [
+                "time",
+                "RV",
+                "RV_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "RV",
+                "RV_err"
+              ]
+            },
+            "IND-Ha_Sun_HELIOS_0.txt": {
+              "dataset": "IND-Ha_Sun_HELIOS_0",
+              "instrument_category": "IND-Ha",
+              "rows": 37,
+              "columns": [
+                "time",
+                "Ha",
+                "Ha_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "Ha",
+                "Ha_err"
+              ]
+            },
+            "IND-CaHK_Sun_HELIOS_0.txt": {
+              "dataset": "IND-CaHK_Sun_HELIOS_0",
+              "instrument_category": "IND-CaHK",
+              "rows": 37,
+              "columns": [
+                "time",
+                "CaHK",
+                "CaHK_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "CaHK",
+                "CaHK_err"
+              ]
+            }
+          },
+          "data_sha256": {
+            "RV_Sun_HELIOS_0.txt": "46814e395a0fb36dfd0c7158b28599bc1c319c4b58a9dcabc338caac7fb9ca08",
+            "IND-Ha_Sun_HELIOS_0.txt": "7868ed2d7de4afb64596d6d9fd1a4ffe347e3785026eb89d2769f0b6e0598888",
+            "IND-CaHK_Sun_HELIOS_0.txt": "cec4cbff0063feb94ea85af723eefb85fec5772c6da98ae0a9ffda056a3af275"
+          },
+          "dimension": 12,
+          "ordered_parameters": [
+            "A_v0",
+            "IND-Ha_HELIOS_inst_C0",
+            "IND-CaHK_HELIOS_inst_C0",
+            "RV_HELIOS_inst_jitter",
+            "RV_A",
+            "RV_P",
+            "RV_tau",
+            "RV_gamma",
+            "IND-Ha_HELIOS_inst_jitter",
+            "Ha_A",
+            "IND-CaHK_HELIOS_inst_jitter",
+            "CaHK_A"
+          ],
+          "named_points": [
+            {
+              "A_v0": 0.5,
+              "IND-Ha_HELIOS_inst_C0": 0.5,
+              "IND-CaHK_HELIOS_inst_C0": 0.5,
+              "RV_HELIOS_inst_jitter": 1e-05,
+              "RV_A": 1.0,
+              "RV_P": 25.0,
+              "RV_tau": 50.0,
+              "RV_gamma": 2.0,
+              "IND-Ha_HELIOS_inst_jitter": 1e-06,
+              "Ha_A": 0.01,
+              "IND-CaHK_HELIOS_inst_jitter": 1e-06,
+              "CaHK_A": 0.01
+            },
+            {
+              "A_v0": 0.5,
+              "IND-Ha_HELIOS_inst_C0": 0.5,
+              "IND-CaHK_HELIOS_inst_C0": 0.5,
+              "RV_HELIOS_inst_jitter": 1e-05,
+              "RV_A": 0.9,
+              "RV_P": 25.0,
+              "RV_tau": 50.0,
+              "RV_gamma": 2.0,
+              "IND-Ha_HELIOS_inst_jitter": 1e-06,
+              "Ha_A": 0.01,
+              "IND-CaHK_HELIOS_inst_jitter": 1e-06,
+              "CaHK_A": 0.01
+            }
+          ],
+          "first_blobs": [
+            -1627.437741545005,
+            -1617.960446495987,
+            -9.477295049018027
+          ],
+          "radvel_compiled": false,
+          "radvel_extension_files": [
+            "_kepler.cpython-39-x86_64-linux-gnu.so"
+          ],
+          "extension_suffixes": [
+            ".cpython-311-darwin.so",
+            ".abi3.so",
+            ".so"
+          ],
+          "components": {
+            "keplerian_rv_model": {},
+            "polynomial_model_RV": {
+              "A": {
+                "do": true,
+                "order": 0,
+                "tref": null
+              },
+              "RV_HELIOS_inst": {
+                "do": false,
+                "order": 0,
+                "tref": null
+              }
+            },
+            "d_noise_model_def": {
+              "IND-CaHK": {
+                "HELIOS": {
+                  "inst": "GP1D"
+                }
+              },
+              "IND-Ha": {
+                "HELIOS": {
+                  "inst": "GP1D"
+                }
+              },
+              "RV": {
+                "HELIOS": {
+                  "inst": "GP1D"
+                }
+              }
+            },
+            "GP1D_models": {
+              "GPmodel4instrument": {
+                "IND-CaHK_HELIOS_inst": "CaHK",
+                "IND-Ha_HELIOS_inst": "Ha",
+                "RV_HELIOS_inst": "RV"
+              },
+              "GPmodel_definitions": {
+                "CaHK": {
+                  "category": "QPGeorge",
+                  "param_extensions": {
+                    "GP": {
+                      "A": "",
+                      "P": "",
+                      "gamma": "",
+                      "tau": ""
+                    }
+                  },
+                  "parametrisation": {
+                    "log10": {
+                      "A": false,
+                      "P": false,
+                      "gamma": false,
+                      "tau": false
+                    }
+                  }
+                },
+                "Ha": {
+                  "category": "QPGeorge",
+                  "param_extensions": {
+                    "GP": {
+                      "A": "",
+                      "P": "",
+                      "gamma": "",
+                      "tau": ""
+                    }
+                  },
+                  "parametrisation": {
+                    "log10": {
+                      "A": false,
+                      "P": false,
+                      "gamma": false,
+                      "tau": false
+                    }
+                  }
+                },
+                "RV": {
+                  "category": "QPGeorge",
+                  "param_extensions": {
+                    "GP": {
+                      "A": "",
+                      "P": "",
+                      "gamma": "",
+                      "tau": ""
+                    }
+                  },
+                  "parametrisation": {
+                    "log10": {
+                      "A": false,
+                      "P": false,
+                      "gamma": false,
+                      "tau": false
+                    }
+                  }
+                }
+              },
+              "jittermodel_definitions": {
+                "IND-CaHK_HELIOS_inst": {
+                  "args": {
+                    "jitter_type": "additive"
+                  },
+                  "param_extensions": {
+                    "instrument": {
+                      "jitter": ""
+                    }
+                  },
+                  "parametrisation": {
+                    "log10": false,
+                    "use_Baluevfactor": false
+                  }
+                },
+                "IND-Ha_HELIOS_inst": {
+                  "args": {
+                    "jitter_type": "additive"
+                  },
+                  "param_extensions": {
+                    "instrument": {
+                      "jitter": ""
+                    }
+                  },
+                  "parametrisation": {
+                    "log10": false,
+                    "use_Baluevfactor": false
+                  }
+                },
+                "RV_HELIOS_inst": {
+                  "args": {
+                    "jitter_type": "additive"
+                  },
+                  "param_extensions": {
+                    "instrument": {
+                      "jitter": ""
+                    }
+                  },
+                  "parametrisation": {
+                    "log10": false,
+                    "use_Baluevfactor": false
+                  }
+                }
+              }
+            }
+          },
+          "legacy_posterior_pickle": {
+            "error_type": "AttributeError",
+            "message": "Can't pickle local object 'Posterior.create_lnposteriors_perdataset.<locals>.lnpost_withdataset_creator.<locals>.lnpost_withdataset'"
+          }
+        }
+      },
+      {
+        "startup_ns": {
+          "imports": 2636612416,
+          "fixture_staging": 4665500,
+          "configure": 12652041,
+          "public_ingestion": 1745000,
+          "build_models": 8789750,
+          "build_likelihoods": 9040541,
+          "build_priors": 1034250,
+          "build_posteriors": 606417,
+          "first_posterior": 657250
+        },
+        "config_read_ns": [
+          521208,
+          480042,
+          479250,
+          478750,
+          485833,
+          601416,
+          500250,
+          458875,
+          436208,
+          438167,
+          437042,
+          439792,
+          444583,
+          443291,
+          436542,
+          448084,
+          490875
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            581042,
+            350833,
+            305541
+          ],
+          "function_build": [
+            390958,
+            301459,
+            301083,
+            287167,
+            310791,
+            277875,
+            284542,
+            271750,
+            834708,
+            257750,
+            255416,
+            251375,
+            281125,
+            269541,
+            263250,
+            269916,
+            258917,
+            262958,
+            263625,
+            265625,
+            261458,
+            281792,
+            270750,
+            279792,
+            280958,
+            269542,
+            268792,
+            274542,
+            262750,
+            264542
+          ]
+        },
+        "peak_rss_native": 463110144
+      },
+      {
+        "startup_ns": {
+          "imports": 2707389417,
+          "fixture_staging": 3487042,
+          "configure": 12677958,
+          "public_ingestion": 1756500,
+          "build_models": 8881875,
+          "build_likelihoods": 8762833,
+          "build_priors": 1026000,
+          "build_posteriors": 606791,
+          "first_posterior": 660709
+        },
+        "config_read_ns": [
+          499000,
+          453375,
+          486833,
+          597250,
+          562292,
+          496208,
+          457542,
+          436416,
+          429542,
+          428625,
+          430167,
+          434250,
+          443583,
+          472042,
+          480875,
+          462333,
+          475833
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            641958,
+            344833,
+            295625
+          ],
+          "function_build": [
+            378041,
+            291750,
+            290875,
+            280250,
+            448750,
+            323458,
+            290041,
+            267333,
+            782041,
+            262375,
+            259916,
+            255791,
+            264000,
+            253250,
+            250375,
+            261583,
+            245250,
+            242625,
+            245167,
+            241250,
+            242167,
+            270708,
+            275708,
+            268667,
+            279459,
+            264166,
+            269417,
+            279875,
+            265583,
+            262291
+          ]
+        },
+        "peak_rss_native": 461422592
+      },
+      {
+        "startup_ns": {
+          "imports": 2616500375,
+          "fixture_staging": 3558584,
+          "configure": 12840375,
+          "public_ingestion": 1743125,
+          "build_models": 8746417,
+          "build_likelihoods": 8942833,
+          "build_priors": 1024667,
+          "build_posteriors": 584666,
+          "first_posterior": 628833
+        },
+        "config_read_ns": [
+          533708,
+          484917,
+          478291,
+          471833,
+          488667,
+          494208,
+          480500,
+          461834,
+          459416,
+          460958,
+          471791,
+          463875,
+          471292,
+          493625,
+          474625,
+          481667,
+          478542
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            568208,
+            367375,
+            307333
+          ],
+          "function_build": [
+            372541,
+            290667,
+            308334,
+            281250,
+            312625,
+            274959,
+            311084,
+            285583,
+            782541,
+            248625,
+            254875,
+            245959,
+            279333,
+            263250,
+            263500,
+            263917,
+            263500,
+            271291,
+            260958,
+            257458,
+            258084,
+            286792,
+            273208,
+            262042,
+            277250,
+            266125,
+            264584,
+            270416,
+            267292,
+            274667
+          ]
+        },
+        "peak_rss_native": 461127680
+      },
+      {
+        "startup_ns": {
+          "imports": 2610934458,
+          "fixture_staging": 3509042,
+          "configure": 12881541,
+          "public_ingestion": 1806583,
+          "build_models": 8729500,
+          "build_likelihoods": 8779292,
+          "build_priors": 1037500,
+          "build_posteriors": 653125,
+          "first_posterior": 680791
+        },
+        "config_read_ns": [
+          604959,
+          551291,
+          459250,
+          448375,
+          451416,
+          456417,
+          496625,
+          441541,
+          457375,
+          460709,
+          453959,
+          467916,
+          474041,
+          474500,
+          477708,
+          470125,
+          483834
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            589250,
+            366292,
+            332417
+          ],
+          "function_build": [
+            427958,
+            373208,
+            291167,
+            287583,
+            301625,
+            257750,
+            260083,
+            255417,
+            743875,
+            255584,
+            251792,
+            245292,
+            267750,
+            263000,
+            257334,
+            269416,
+            350833,
+            285125,
+            260083,
+            256084,
+            247750,
+            270583,
+            260500,
+            253209,
+            263167,
+            252292,
+            254041,
+            265917,
+            256708,
+            246166
+          ]
+        },
+        "peak_rss_native": 462372864
+      }
+    ],
+    "wasp-151": [
+      {
+        "startup_ns": {
+          "imports": 2626010917,
+          "fixture_staging": 6369584,
+          "configure": 123638250,
+          "public_ingestion": 4752458,
+          "build_models": 61549750,
+          "build_likelihoods": 66156209,
+          "build_priors": 1116833,
+          "build_posteriors": 1309208,
+          "first_posterior": 7538833
+        },
+        "config_read_ns": [
+          1307959,
+          1126083,
+          1071250,
+          1052750,
+          1096250,
+          1133083,
+          1186542,
+          1114125,
+          1110375,
+          1117250,
+          1129208,
+          1104958,
+          1143375,
+          1110750,
+          1106917,
+          1282084,
+          1154417,
+          1125958,
+          1221583,
+          1132750
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            1069375,
+            485875,
+            421834,
+            352541,
+            323458,
+            392917,
+            350334,
+            284875
+          ],
+          "function_build": [
+            394125,
+            347917,
+            336500,
+            327250,
+            307333,
+            296833,
+            408333,
+            324250,
+            293000,
+            408708,
+            368625,
+            360208,
+            313750,
+            289084,
+            289625,
+            303125,
+            294584,
+            289875,
+            420750,
+            395334,
+            371958,
+            377500,
+            382500,
+            300167,
+            294083,
+            285375,
+            287166,
+            283792,
+            313000,
+            292875,
+            283375,
+            305625,
+            287875,
+            303375,
+            297333,
+            296167,
+            301000,
+            296750,
+            304416,
+            296208,
+            293333,
+            310875,
+            299334,
+            345584,
+            349334,
+            348416,
+            357750,
+            407500,
+            274792,
+            258500,
+            252125,
+            272541,
+            256250,
+            267583,
+            250583,
+            262125,
+            265042,
+            391125,
+            280250,
+            265917,
+            363416,
+            283458,
+            285583,
+            286916,
+            285292,
+            348959,
+            355375,
+            266708,
+            276708,
+            286292,
+            279834,
+            344042,
+            350417,
+            278041,
+            276917,
+            281583,
+            281125,
+            340333,
+            424125,
+            291208,
+            305416,
+            312042,
+            303375,
+            349208,
+            399709,
+            294042,
+            303833,
+            288875,
+            299917,
+            356167,
+            310125,
+            251167,
+            245917,
+            237042,
+            241958,
+            238666,
+            267125,
+            254833,
+            266125,
+            252459,
+            259833,
+            256125,
+            259416,
+            251750,
+            400584,
+            383625,
+            362917,
+            289542,
+            278000,
+            290625,
+            284375,
+            294584,
+            293666,
+            303333,
+            292209,
+            347167,
+            372209,
+            275167,
+            265125,
+            263875,
+            260000,
+            253542,
+            254584,
+            393375,
+            382625,
+            362083,
+            319750,
+            299584,
+            317417,
+            299333,
+            350833,
+            265458,
+            265750,
+            271042,
+            240875,
+            237708,
+            373625,
+            375000,
+            327041,
+            283875,
+            287042,
+            284709
+          ]
+        },
+        "peak_rss_native": 470548480,
+        "hot": {
+          "model": {
+            "iterations": 1024,
+            "elapsed_ns": [
+              149462000,
+              148331292,
+              149638583,
+              149454541,
+              149373542,
+              149742916,
+              150253042
+            ]
+          },
+          "prior": {
+            "iterations": 16384,
+            "elapsed_ns": [
+              107148083,
+              106661667,
+              108103834,
+              107594333,
+              107098708,
+              107062583,
+              106881000
+            ]
+          },
+          "likelihood": {
+            "iterations": 64,
+            "elapsed_ns": [
+              193498250,
+              192457084,
+              194184500,
+              193141542,
+              192858584,
+              190716250,
+              203452459
+            ]
+          },
+          "posterior": {
+            "iterations": 64,
+            "elapsed_ns": [
+              192536958,
+              217411125,
+              198733083,
+              195016125,
+              197837000,
+              194452459,
+              193939666
+            ]
+          },
+          "four_projections": {
+            "iterations": 262144,
+            "elapsed_ns": [
+              118120000,
+              118794125,
+              117511833,
+              117164166,
+              121253583,
+              119631334,
+              118245583
+            ]
+          }
+        },
+        "metadata": {
+          "environment": {
+            "platform": "macOS-26.7.3-arm64-arm-64bit",
+            "python": "3.11.11",
+            "versions": {
+              "numpy": "2.1.3",
+              "scipy": "1.17.1",
+              "pandas": "2.3.3",
+              "george": "0.4.4",
+              "celerite2": "0.3.2",
+              "batman-package": "2.5.3",
+              "radvel": "1.5.1",
+              "emcee": "3.1.6",
+              "astropy": "7.2.0",
+              "loguru": "0.7.3",
+              "dill": "0.4.0",
+              "PyAstronomy": "0.24.0",
+              "PyTransit": "2.6.18",
+              "numba": "0.61.0",
+              "llvmlite": "0.44.0",
+              "ldtk": "1.8.5",
+              "kelp": "0.5.1.dev32+g219a92284",
+              "jax": "0.7.2",
+              "jaxlib": "0.7.2",
+              "arviz": "0.23.4",
+              "matplotlib": "3.10.8",
+              "h5py": "3.13.0"
+            },
+            "numerical_libraries": {
+              "numpy": {
+                "blas": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                }
+              },
+              "scipy": {
+                "blas": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "pybind11": {
+                  "name": "pybind11",
+                  "version": "3.0.2"
+                }
+              }
+            },
+            "launch_settings": {
+              "OPENBLAS_NUM_THREADS": "1",
+              "OMP_NUM_THREADS": "1",
+              "VECLIB_MAXIMUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "NUMBA_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "77"
+            }
+          },
+          "datasets": {
+            "LC_WASP-151_K2.txt": {
+              "dataset": "LC_WASP-151_K2_0",
+              "instrument_category": "LC",
+              "rows": 499,
+              "columns": [
+                "time",
+                "flux",
+                "flux_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "flux",
+                "flux_err"
+              ]
+            },
+            "LC_WASP-151_EulerCam.txt": {
+              "dataset": "LC_WASP-151_EulerCam_0",
+              "instrument_category": "LC",
+              "rows": 148,
+              "columns": [
+                "time",
+                "flux",
+                "flux_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "flux",
+                "flux_err"
+              ]
+            },
+            "LC_WASP-151_EulerCam_1.txt": {
+              "dataset": "LC_WASP-151_EulerCam_1",
+              "instrument_category": "LC",
+              "rows": 177,
+              "columns": [
+                "time",
+                "flux",
+                "flux_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "flux",
+                "flux_err"
+              ]
+            },
+            "LC_WASP-151_IAC80.txt": {
+              "dataset": "LC_WASP-151_IAC80_0",
+              "instrument_category": "LC",
+              "rows": 176,
+              "columns": [
+                "time",
+                "flux",
+                "flux_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "flux",
+                "flux_err"
+              ]
+            },
+            "LC_WASP-151_IAC80_1.txt": {
+              "dataset": "LC_WASP-151_IAC80_1",
+              "instrument_category": "LC",
+              "rows": 192,
+              "columns": [
+                "time",
+                "flux",
+                "flux_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "flux",
+                "flux_err"
+              ]
+            },
+            "LC_WASP-151_TRAPPIST.txt": {
+              "dataset": "LC_WASP-151_TRAPPIST_0",
+              "instrument_category": "LC",
+              "rows": 473,
+              "columns": [
+                "time",
+                "flux",
+                "flux_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "flux",
+                "flux_err"
+              ]
+            },
+            "RV_WASP-151_SOPHIE.txt": {
+              "dataset": "RV_WASP-151_SOPHIE_0",
+              "instrument_category": "RV",
+              "rows": 29,
+              "columns": [
+                "time",
+                "RV",
+                "RV_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "RV",
+                "RV_err"
+              ]
+            },
+            "RV_WASP-151_CORALIE.txt": {
+              "dataset": "RV_WASP-151_CORALIE_0",
+              "instrument_category": "RV",
+              "rows": 7,
+              "columns": [
+                "time",
+                "RV",
+                "RV_err",
+                "inst_flag"
+              ],
+              "observation_columns": [
+                "time",
+                "RV",
+                "RV_err"
+              ]
+            }
+          },
+          "data_sha256": {
+            "LC_WASP-151_K2.txt": "9c852b4ed6eece112d51cfa36398ff35111b2b319737aaeb054b95ebd0003506",
+            "LC_WASP-151_EulerCam.txt": "927bcf56b3b16c761924d6a07b8c7f442e6623a46b370bbb98c8ecf23095a648",
+            "LC_WASP-151_EulerCam_1.txt": "5b6998f4cd13ed23af419aa4215640f38daf214918360407683759ecdbaa5081",
+            "LC_WASP-151_IAC80.txt": "006ca0cf7d39fac6a8258053dfe5a1e3015ee07d4f3147335dd7df5933c53360",
+            "LC_WASP-151_IAC80_1.txt": "4d73cf70d9120ba81e52fb874268e8da1571e76f9171317ab712536d1463dabd",
+            "LC_WASP-151_TRAPPIST.txt": "af73028da3c9e727e4a328022b9be9063042badd6d761821468977ff530bc728",
+            "RV_WASP-151_SOPHIE.txt": "f03afdac55576ac041dd1adc125ac5a02b21fb1b3f02cb2eebbca9e960a315a7",
+            "RV_WASP-151_CORALIE.txt": "6a360aaa4cda43b201c5823e761337eef4f09fc97ca7d5811628672be13db251"
+          },
+          "dimension": 37,
+          "ordered_parameters": [
+            "A_LDKp_ldc1",
+            "A_LDKp_ldc2",
+            "b_Rrat",
+            "b_P",
+            "b_tic",
+            "b_ecosw",
+            "b_esinw",
+            "b_cosinc",
+            "A_rho",
+            "A_LDNG_ldc1",
+            "A_LDNG_ldc2",
+            "A_LDR_ldc1",
+            "A_LDR_ldc2",
+            "A_LDz_ldc1",
+            "A_LDz_ldc2",
+            "LC_K2_inst_contam",
+            "LC_EulerCam_inst0_DeltaF",
+            "LC_IAC80_inst0_DeltaF",
+            "LC_IAC80_inst1_DeltaF",
+            "LC_TRAPPIST_inst_DeltaF",
+            "b_K",
+            "RV_CORALIE_inst_DeltaRV",
+            "A_v0",
+            "LC_K2_inst_jitter",
+            "LC_A",
+            "LC_P",
+            "LC_tau",
+            "LC_gamma",
+            "RV_SOPHIE_inst_jitter",
+            "RV_CORALIE_inst_jitter",
+            "RV_A",
+            "RV_tau",
+            "RV_gamma",
+            "LC_EulerCam_inst0_jitter",
+            "LC_IAC80_inst0_jitter",
+            "LC_IAC80_inst1_jitter",
+            "LC_TRAPPIST_inst_jitter"
+          ],
+          "named_points": [
+            {
+              "A_LDKp_ldc1": 0.5473859234917486,
+              "A_LDKp_ldc2": 0.12062808388948075,
+              "b_Rrat": 0.09121399748031464,
+              "b_P": 4.526119962269821,
+              "b_tic": 57741.13544804652,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.2205930082725455,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "A_LDR_ldc1": 0.4753414625309522,
+              "A_LDR_ldc2": 0.13538907857690163,
+              "A_LDz_ldc1": 0.34101791066375475,
+              "A_LDz_ldc2": 0.12590308445493067,
+              "LC_K2_inst_contam": 0.00425830290295828,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_IAC80_inst0_DeltaF": 2.8459158968110197e-05,
+              "LC_IAC80_inst1_DeltaF": -0.00879536343009052,
+              "LC_TRAPPIST_inst_DeltaF": -0.0008053665180656158,
+              "b_K": 0.0866309157883366,
+              "RV_CORALIE_inst_DeltaRV": 0.05338589050999802,
+              "A_v0": 0.8196182632968863,
+              "LC_K2_inst_jitter": 0.00012062866599032373,
+              "LC_A": 0.006030601284109274,
+              "LC_P": 34.27638337743084,
+              "LC_tau": 42.28519889144546,
+              "LC_gamma": 4.383511366886116,
+              "RV_SOPHIE_inst_jitter": 0.0033465689148113615,
+              "RV_CORALIE_inst_jitter": 0.0031245175104779995,
+              "RV_A": 0.08423424376202573,
+              "RV_tau": 76.60460130289049,
+              "RV_gamma": 1.011403654864916,
+              "LC_EulerCam_inst0_jitter": 0.004785625830619356,
+              "LC_IAC80_inst0_jitter": 0.03136244860256344,
+              "LC_IAC80_inst1_jitter": 0.0008064603347508415,
+              "LC_TRAPPIST_inst_jitter": 0.027839259619714438
+            },
+            {
+              "A_LDKp_ldc1": 0.5473859234917486,
+              "A_LDKp_ldc2": 0.12062808388948075,
+              "b_Rrat": 0.09121399748031464,
+              "b_P": 4.526119962269821,
+              "b_tic": 57741.13544804652,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.2205930082725455,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "A_LDR_ldc1": 0.4753414625309522,
+              "A_LDR_ldc2": 0.13538907857690163,
+              "A_LDz_ldc1": 0.34101791066375475,
+              "A_LDz_ldc2": 0.12590308445493067,
+              "LC_K2_inst_contam": 0.00425830290295828,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_IAC80_inst0_DeltaF": 2.8459158968110197e-05,
+              "LC_IAC80_inst1_DeltaF": -0.00879536343009052,
+              "LC_TRAPPIST_inst_DeltaF": -0.0008053665180656158,
+              "b_K": 0.0866309157883366,
+              "RV_CORALIE_inst_DeltaRV": 0.05338589050999802,
+              "A_v0": 0.8196182632968863,
+              "LC_K2_inst_jitter": 0.00012062866599032373,
+              "LC_A": 0.006030601284109274,
+              "LC_P": 34.27638337743084,
+              "LC_tau": 42.28519889144546,
+              "LC_gamma": 4.383511366886116,
+              "RV_SOPHIE_inst_jitter": 0.0033465689148113615,
+              "RV_CORALIE_inst_jitter": 0.0031245175104779995,
+              "RV_A": 0.07581081938582317,
+              "RV_tau": 76.60460130289049,
+              "RV_gamma": 1.011403654864916,
+              "LC_EulerCam_inst0_jitter": 0.004785625830619356,
+              "LC_IAC80_inst0_jitter": 0.03136244860256344,
+              "LC_IAC80_inst1_jitter": 0.0008064603347508415,
+              "LC_TRAPPIST_inst_jitter": 0.027839259619714438
+            }
+          ],
+          "first_blobs": [
+            -271247.07550337946,
+            -271337.034701194,
+            89.95919781449005
+          ],
+          "radvel_compiled": false,
+          "radvel_extension_files": [
+            "_kepler.cpython-39-x86_64-linux-gnu.so"
+          ],
+          "extension_suffixes": [
+            ".cpython-311-darwin.so",
+            ".abi3.so",
+            ".so"
+          ],
+          "components": {
+            "transit_model": {
+              "b": {
+                "do": true,
+                "model4instrument": {
+                  "LC_EulerCam_inst0": "",
+                  "LC_EulerCam_inst1": "",
+                  "LC_IAC80_inst0": "",
+                  "LC_IAC80_inst1": "",
+                  "LC_K2_inst": "",
+                  "LC_TRAPPIST_inst": ""
+                },
+                "model_definitions": {
+                  "": {
+                    "category": "batman",
+                    "param_extensions": {
+                      "planet": {
+                        "Rrat": ""
+                      },
+                      "star": {}
+                    }
+                  }
+                }
+              }
+            },
+            "keplerian_rv_model": {
+              "b": {
+                "do": true,
+                "model": {
+                  "category": "radvel",
+                  "param_extensions": {
+                    "planet": {
+                      "K": ""
+                    },
+                    "star": {}
+                  }
+                }
+              }
+            },
+            "polynomial_model_LC": {
+              "A": {
+                "do": false,
+                "order": 0,
+                "tref": null
+              },
+              "LC_EulerCam_inst0": {
+                "do": true,
+                "order": 0,
+                "tref": null
+              },
+              "LC_EulerCam_inst1": {
+                "do": true,
+                "order": 0,
+                "tref": null
+              },
+              "LC_IAC80_inst0": {
+                "do": true,
+                "order": 0,
+                "tref": null
+              },
+              "LC_IAC80_inst1": {
+                "do": true,
+                "order": 0,
+                "tref": null
+              },
+              "LC_K2_inst": {
+                "do": true,
+                "order": 0,
+                "tref": null
+              },
+              "LC_TRAPPIST_inst": {
+                "do": true,
+                "order": 0,
+                "tref": null
+              }
+            },
+            "polynomial_model_RV": {
+              "A": {
+                "do": true,
+                "order": 0,
+                "tref": null
+              },
+              "RV_CORALIE_inst": {
+                "do": true,
+                "order": 0,
+                "tref": null
+              },
+              "RV_SOPHIE_inst": {
+                "do": false,
+                "order": 0,
+                "tref": null
+              }
+            },
+            "d_noise_model_def": {
+              "LC": {
+                "EulerCam": {
+                  "inst0": "gaussian",
+                  "inst1": "gaussian"
+                },
+                "IAC80": {
+                  "inst0": "gaussian",
+                  "inst1": "gaussian"
+                },
+                "K2": {
+                  "inst": "GP1D"
+                },
+                "TRAPPIST": {
+                  "inst": "gaussian"
+                }
+              },
+              "RV": {
+                "CORALIE": {
+                  "inst": "GP1D"
+                },
+                "SOPHIE": {
+                  "inst": "GP1D"
+                }
+              }
+            },
+            "GP1D_models": {
+              "GPmodel4instrument": {
+                "LC_K2_inst": "LC",
+                "RV_CORALIE_inst": "RV",
+                "RV_SOPHIE_inst": "RV"
+              },
+              "GPmodel_definitions": {
+                "LC": {
+                  "category": "QPGeorge",
+                  "param_extensions": {
+                    "GP": {
+                      "A": "",
+                      "P": "",
+                      "gamma": "",
+                      "tau": ""
+                    }
+                  },
+                  "parametrisation": {
+                    "log10": {
+                      "A": false,
+                      "P": false,
+                      "gamma": false,
+                      "tau": false
+                    }
+                  }
+                },
+                "RV": {
+                  "category": "QPGeorge",
+                  "param_extensions": {
+                    "GP": {
+                      "A": "",
+                      "P": "",
+                      "gamma": "",
+                      "tau": ""
+                    }
+                  },
+                  "parametrisation": {
+                    "log10": {
+                      "A": false,
+                      "P": false,
+                      "gamma": false,
+                      "tau": false
+                    }
+                  }
+                }
+              },
+              "jittermodel_definitions": {
+                "LC_K2_inst": {
+                  "args": {
+                    "jitter_type": "additive"
+                  },
+                  "param_extensions": {
+                    "instrument": {
+                      "jitter": ""
+                    }
+                  },
+                  "parametrisation": {
+                    "log10": false,
+                    "use_Baluevfactor": false
+                  }
+                },
+                "RV_CORALIE_inst": {
+                  "args": {
+                    "jitter_type": "additive"
+                  },
+                  "param_extensions": {
+                    "instrument": {
+                      "jitter": ""
+                    }
+                  },
+                  "parametrisation": {
+                    "log10": false,
+                    "use_Baluevfactor": false
+                  }
+                },
+                "RV_SOPHIE_inst": {
+                  "args": {
+                    "jitter_type": "additive"
+                  },
+                  "param_extensions": {
+                    "instrument": {
+                      "jitter": ""
+                    }
+                  },
+                  "parametrisation": {
+                    "log10": false,
+                    "use_Baluevfactor": false
+                  }
+                }
+              }
+            }
+          },
+          "legacy_posterior_pickle": {
+            "error_type": "AttributeError",
+            "message": "Can't pickle local object 'Posterior.create_lnposteriors_perdataset.<locals>.lnpost_withdataset_creator.<locals>.lnpost_withdataset'"
+          }
+        }
+      },
+      {
+        "startup_ns": {
+          "imports": 2697132959,
+          "fixture_staging": 5597667,
+          "configure": 120536417,
+          "public_ingestion": 4733041,
+          "build_models": 62178458,
+          "build_likelihoods": 65295250,
+          "build_priors": 1123917,
+          "build_posteriors": 1293250,
+          "first_posterior": 4364584
+        },
+        "config_read_ns": [
+          1209833,
+          1191250,
+          1164833,
+          1139583,
+          1136833,
+          1153500,
+          1195875,
+          1119708,
+          1116041,
+          1136542,
+          1119500,
+          1117625,
+          1114208,
+          1272458,
+          1128459,
+          1121833,
+          1146166,
+          1091084,
+          1183542,
+          1158625
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            1087166,
+            436834,
+            364125,
+            338583,
+            318000,
+            387542,
+            383458,
+            311583
+          ],
+          "function_build": [
+            427959,
+            590750,
+            399458,
+            328500,
+            303459,
+            291084,
+            301417,
+            289250,
+            288042,
+            515375,
+            410250,
+            365416,
+            313417,
+            294458,
+            272292,
+            304083,
+            292708,
+            301625,
+            419791,
+            367166,
+            482125,
+            478667,
+            442125,
+            316166,
+            303000,
+            277667,
+            285167,
+            273792,
+            296625,
+            285208,
+            279916,
+            311541,
+            307875,
+            330541,
+            327000,
+            317791,
+            315084,
+            302333,
+            314417,
+            309375,
+            305083,
+            314917,
+            312500,
+            398833,
+            359750,
+            358083,
+            417708,
+            473125,
+            268875,
+            249708,
+            250709,
+            246166,
+            249042,
+            246292,
+            243750,
+            239041,
+            247875,
+            236000,
+            238791,
+            235417,
+            366458,
+            267459,
+            269500,
+            275708,
+            276750,
+            337500,
+            356791,
+            293792,
+            307625,
+            302000,
+            303542,
+            356583,
+            363375,
+            274875,
+            283750,
+            289875,
+            293875,
+            363375,
+            385750,
+            284166,
+            287375,
+            369291,
+            312792,
+            337042,
+            373708,
+            274041,
+            271625,
+            279083,
+            276667,
+            336917,
+            278250,
+            282125,
+            285417,
+            259042,
+            358708,
+            248167,
+            267542,
+            251125,
+            278792,
+            269916,
+            273292,
+            267708,
+            287917,
+            272500,
+            484917,
+            392292,
+            347709,
+            287458,
+            275458,
+            279667,
+            271917,
+            294250,
+            436959,
+            328542,
+            282083,
+            334833,
+            330000,
+            254291,
+            248208,
+            244916,
+            242000,
+            238000,
+            251333,
+            379417,
+            365166,
+            352750,
+            350583,
+            318208,
+            309333,
+            296625,
+            331375,
+            243375,
+            244875,
+            272041,
+            256459,
+            253958,
+            380125,
+            353042,
+            311542,
+            281875,
+            337666,
+            297292
+          ]
+        },
+        "peak_rss_native": 470122496
+      },
+      {
+        "startup_ns": {
+          "imports": 2610633584,
+          "fixture_staging": 4571500,
+          "configure": 120922250,
+          "public_ingestion": 4741500,
+          "build_models": 61401667,
+          "build_likelihoods": 65812792,
+          "build_priors": 1108667,
+          "build_posteriors": 1331250,
+          "first_posterior": 4442292
+        },
+        "config_read_ns": [
+          1222125,
+          1084958,
+          1088708,
+          1137792,
+          1144333,
+          1179041,
+          1178541,
+          1131542,
+          1119958,
+          1138458,
+          1113917,
+          1188583,
+          1071750,
+          1058250,
+          1039375,
+          1175709,
+          1134000,
+          1119917,
+          1088000,
+          1069000
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            1051791,
+            409750,
+            350375,
+            328125,
+            309834,
+            497709,
+            418792,
+            314667
+          ],
+          "function_build": [
+            399334,
+            373750,
+            360667,
+            311458,
+            296167,
+            283042,
+            323292,
+            306292,
+            308667,
+            397500,
+            379375,
+            373542,
+            314875,
+            298917,
+            293209,
+            305500,
+            303459,
+            290959,
+            409167,
+            384375,
+            365250,
+            382417,
+            402875,
+            295333,
+            290333,
+            285250,
+            286791,
+            282958,
+            309917,
+            303042,
+            301167,
+            293792,
+            286542,
+            304000,
+            294708,
+            293334,
+            300917,
+            295792,
+            317209,
+            293000,
+            296666,
+            299208,
+            297500,
+            458000,
+            382250,
+            363458,
+            360125,
+            402625,
+            268875,
+            241542,
+            250167,
+            245333,
+            246875,
+            255875,
+            258084,
+            238458,
+            250417,
+            233291,
+            241958,
+            234916,
+            407167,
+            296334,
+            295084,
+            294709,
+            296291,
+            368375,
+            367750,
+            276209,
+            292167,
+            288666,
+            298959,
+            369000,
+            363000,
+            277583,
+            285458,
+            293458,
+            289416,
+            358583,
+            554750,
+            329250,
+            298333,
+            292917,
+            298333,
+            345375,
+            348750,
+            275084,
+            269708,
+            275208,
+            279875,
+            332083,
+            299292,
+            270292,
+            270875,
+            286708,
+            309084,
+            278875,
+            251542,
+            245917,
+            245833,
+            239166,
+            252042,
+            250917,
+            240791,
+            241000,
+            403000,
+            391334,
+            396541,
+            320458,
+            289875,
+            286333,
+            289500,
+            290750,
+            294917,
+            291958,
+            299167,
+            362708,
+            362209,
+            268500,
+            267208,
+            266667,
+            262750,
+            257167,
+            262958,
+            462834,
+            408042,
+            381291,
+            326625,
+            307209,
+            354125,
+            312708,
+            358500,
+            272625,
+            266458,
+            279666,
+            263208,
+            262792,
+            391708,
+            368500,
+            308375,
+            287834,
+            296000,
+            286750
+          ]
+        },
+        "peak_rss_native": 470843392
+      },
+      {
+        "startup_ns": {
+          "imports": 2613972250,
+          "fixture_staging": 4736000,
+          "configure": 121920083,
+          "public_ingestion": 4601167,
+          "build_models": 60859917,
+          "build_likelihoods": 66245875,
+          "build_priors": 1140833,
+          "build_posteriors": 1343958,
+          "first_posterior": 4391042
+        },
+        "config_read_ns": [
+          1214250,
+          1093167,
+          1099500,
+          1140125,
+          1188625,
+          1148959,
+          1209292,
+          1122708,
+          1141750,
+          1138292,
+          1306959,
+          1092750,
+          1078500,
+          1068834,
+          1062125,
+          1273542,
+          1236042,
+          1194583,
+          1280041,
+          1090541
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            1114125,
+            440000,
+            346292,
+            324167,
+            314541,
+            363958,
+            347833,
+            287750
+          ],
+          "function_build": [
+            411333,
+            392917,
+            386291,
+            325333,
+            420000,
+            411500,
+            339583,
+            310125,
+            299417,
+            426416,
+            420125,
+            387208,
+            328917,
+            303458,
+            298292,
+            305250,
+            294459,
+            300167,
+            429500,
+            384583,
+            379750,
+            402291,
+            373791,
+            309917,
+            293625,
+            282708,
+            283125,
+            279875,
+            294084,
+            288500,
+            282625,
+            286292,
+            284958,
+            299417,
+            294125,
+            287917,
+            298667,
+            288458,
+            300959,
+            286459,
+            291917,
+            293417,
+            290375,
+            360459,
+            354083,
+            352375,
+            365583,
+            411208,
+            276375,
+            265708,
+            257833,
+            266583,
+            259917,
+            314916,
+            262834,
+            273208,
+            270958,
+            242208,
+            233583,
+            240625,
+            341292,
+            269375,
+            268750,
+            267417,
+            273125,
+            328125,
+            331042,
+            257209,
+            263625,
+            266084,
+            311625,
+            329250,
+            338833,
+            257708,
+            263083,
+            261792,
+            268000,
+            332250,
+            409209,
+            276708,
+            290708,
+            297459,
+            295917,
+            368875,
+            346583,
+            277458,
+            287959,
+            294084,
+            299292,
+            364375,
+            264375,
+            244625,
+            243958,
+            239292,
+            237000,
+            237875,
+            246000,
+            238666,
+            242292,
+            235458,
+            240334,
+            233292,
+            240000,
+            237167,
+            428916,
+            351792,
+            368458,
+            292208,
+            288125,
+            288875,
+            288334,
+            295208,
+            294750,
+            296708,
+            297125,
+            385584,
+            373875,
+            258459,
+            277334,
+            257125,
+            262833,
+            254583,
+            260500,
+            406125,
+            406084,
+            365083,
+            321458,
+            307083,
+            344000,
+            305334,
+            376958,
+            260708,
+            264584,
+            380833,
+            287875,
+            264500,
+            425166,
+            418583,
+            335625,
+            315375,
+            353000,
+            295833
+          ]
+        },
+        "peak_rss_native": 471449600
+      },
+      {
+        "startup_ns": {
+          "imports": 2618883792,
+          "fixture_staging": 4783917,
+          "configure": 121466667,
+          "public_ingestion": 4916125,
+          "build_models": 61022708,
+          "build_likelihoods": 65935417,
+          "build_priors": 1136417,
+          "build_posteriors": 1284917,
+          "first_posterior": 4321041
+        },
+        "config_read_ns": [
+          1233958,
+          1096041,
+          1269459,
+          1170917,
+          1258750,
+          1162708,
+          1138500,
+          1130334,
+          1138041,
+          1188583,
+          1128000,
+          1053167,
+          1071167,
+          1060667,
+          1207834,
+          1191375,
+          1134334,
+          1131125,
+          1237875,
+          1124250
+        ],
+        "dataset_read_ns": {
+          "configure": [],
+          "public_check": [
+            1088292,
+            514458,
+            459292,
+            362333,
+            326125,
+            395084,
+            347000,
+            282333
+          ],
+          "function_build": [
+            399042,
+            354416,
+            346917,
+            292958,
+            316917,
+            432459,
+            334500,
+            300583,
+            288625,
+            427458,
+            390125,
+            365833,
+            347625,
+            315917,
+            293125,
+            302208,
+            285542,
+            288458,
+            417959,
+            370292,
+            364792,
+            398584,
+            366292,
+            328583,
+            330833,
+            282291,
+            269042,
+            261667,
+            272584,
+            260291,
+            267042,
+            285167,
+            281833,
+            297625,
+            289292,
+            285541,
+            292625,
+            289375,
+            308416,
+            294041,
+            287250,
+            295375,
+            297500,
+            353208,
+            355125,
+            350375,
+            357125,
+            402750,
+            276666,
+            263334,
+            256334,
+            266209,
+            257625,
+            261625,
+            338208,
+            374500,
+            286917,
+            273167,
+            259292,
+            259958,
+            379417,
+            293791,
+            284625,
+            282375,
+            287042,
+            348334,
+            376500,
+            268708,
+            284708,
+            274458,
+            281292,
+            341583,
+            358667,
+            268709,
+            272209,
+            277125,
+            277166,
+            406666,
+            393084,
+            284000,
+            294917,
+            290458,
+            292459,
+            350334,
+            364375,
+            273042,
+            289666,
+            286667,
+            290916,
+            343875,
+            282833,
+            256250,
+            258500,
+            250458,
+            254250,
+            249083,
+            269417,
+            253500,
+            259542,
+            249792,
+            254250,
+            251625,
+            256000,
+            246333,
+            441042,
+            382583,
+            385750,
+            289709,
+            298375,
+            292292,
+            281750,
+            303041,
+            292750,
+            300875,
+            302166,
+            360500,
+            377667,
+            269208,
+            266000,
+            269750,
+            259500,
+            263958,
+            259333,
+            401416,
+            390333,
+            378625,
+            318375,
+            304750,
+            318667,
+            308959,
+            356208,
+            268250,
+            273500,
+            266666,
+            239625,
+            232750,
+            392333,
+            349125,
+            297625,
+            280917,
+            291750,
+            276541
+          ]
+        },
+        "peak_rss_native": 471367680
+      }
+    ]
+  },
+  "spawn_control": {
+    "rows": 1701,
+    "dimension": 37,
+    "batch_vectors": 32,
+    "pickle": {
+      "initializer": {
+        "bytes": 40842,
+        "dump": {
+          "iterations": 65536,
+          "elapsed_ns": [
+            182892458,
+            177750375,
+            179002875,
+            177490334,
+            180275833,
+            178067209,
+            176334916
+          ]
+        }
+      },
+      "vector": {
+        "bytes": 447,
+        "dump": {
+          "iterations": 32768,
+          "elapsed_ns": [
+            128988084,
+            129729542,
+            129747500,
+            129205917,
+            129303208,
+            131695125,
+            131271667
+          ]
+        }
+      },
+      "scalar": {
+        "bytes": 21,
+        "dump": {
+          "iterations": 131072,
+          "elapsed_ns": [
+            114841041,
+            113559584,
+            114483500,
+            114557667,
+            112892625,
+            113849833,
+            114288292
+          ]
+        }
+      },
+      "blobs": {
+        "bytes": 41,
+        "dump": {
+          "iterations": 131072,
+          "elapsed_ns": [
+            117465959,
+            118838250,
+            117392333,
+            117552667,
+            116637125,
+            121049542,
+            118396334
+          ]
+        }
+      }
+    },
+    "startup_through_first_map_ns": [
+      84841292,
+      75570875,
+      73810167,
+      75890125,
+      74254708,
+      73378750,
+      73931208
+    ],
+    "steady_map": {
+      "iterations": 512,
+      "elapsed_ns": [
+        101452708,
+        102014833,
+        101698625,
+        101240583,
+        101033625,
+        101581292,
+        102607334
+      ]
+    }
+  }
+}
