@@ -2,7 +2,7 @@
 
 **Status.** Documentation consolidation complete. D01–D06 are approved. The project is at **Milestone A**. **R01 is the next implementation task and awaits the owner's separate confirmation.** No implementation task has started.
 
-**Git.** The legacy scientific baseline is `dc87843912c73f84aa440b71341e7a4c36fc6085` on `dev`. The documentation checkpoint is the dedicated commit containing this version of PROGRESS.md.
+**Git.** The legacy scientific baseline is `dc87843912c73f84aa440b71341e7a4c36fc6085` on `dev`. The approved decisions were consolidated in `e3982c6`.
 
 | Resume question | Read |
 | --- | --- |
@@ -19,4 +19,8 @@
 - Before RV migration, complete R15a's focused investigation of the argument-of-periastron convention. Characterize Baluev separately in R11a. Decisions about scientific corrections and Baluev's future are pending that evidence.
 - At the photometry milestone, request production CHEOPS/TESS configs for 55 Cancri e, HD 209458 b and LTT 9779 b. Request the real shared-spline case at R22/R23. No production RV/FWHM configuration is available. HELIOS covers the owner's previous shared-hyperparameter pattern. Establish final performance recommendations after measurement.
 
-Before each task verify its authorization, prerequisites, branch and working tree. Update this handoff with the task ID, commit, validation command and result, unresolved issues and next dependency. Record measured evidence in VALIDATION and owner decisions in DECISIONS.
+## Checkpoint procedure
+
+Before each task verify its authorization, prerequisites, branch and working tree. Break the task into small, independently verifiable steps. At each meaningful checkpoint, update this handoff with the task ID, completed work and relevant paths, test commands and results, unresolved failures, remaining steps and the exact next action. Include the commit reference when available. Put measured evidence in VALIDATION and owner decisions in DECISIONS.
+
+Commit coherent, validated steps with their checkpoint updates where appropriate. If the remaining budget is too small for the next substantial step, use it to verify the current step and leave a resumable checkpoint. Identify any unfinished changes and checks still pending so the next session can resume from the recorded state.

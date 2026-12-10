@@ -1,6 +1,6 @@
 # Incremental implementation plan
 
-R01 is the next implementation task and awaits explicit confirmation. Before each task, check its prerequisites, branch and working tree. Work on one authorized task at a time and record the scoped commit and validation results in [PROGRESS.md](PROGRESS.md). The scientific reference is dc87843. [Decisions](DECISIONS.md) · [Source index](CURRENT_ARCHITECTURE.md) · [Validation](VALIDATION.md)
+R01 is the next implementation task and awaits explicit confirmation. Work on one authorized task at a time. Split each task into independently verifiable steps, with meaningful intermediate validation, handoff updates and scoped commits as described in the [checkpoint procedure](PROGRESS.md#checkpoint-procedure). The scientific reference is dc87843. [Decisions](DECISIONS.md) · [Source index](CURRENT_ARCHITECTURE.md) · [Validation](VALIDATION.md)
 
 | Milestone | Sequence and completion |
 | --- | --- |
