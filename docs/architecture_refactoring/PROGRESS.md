@@ -1,6 +1,6 @@
 # Refactoring handoff
 
-**Status.** Milestone A. **R01 and R02 approved. R03 complete. R04 is next and awaits separate authorization.**
+**Status.** Milestone A. **R01–R03 approved. R04 authorized and in progress.**
 
 **Git.** The legacy scientific baseline is `dc87843912c73f84aa440b71341e7a4c36fc6085` on `dev`. The approved decisions were consolidated in `e3982c6`. R01 staged its fixture runner and pinned inputs in `f6a6ae7`. R01 qualification is in `49ba3ac`. R02 committed the generic comparison core and issue register in `d7104c0`. R02 legacy validation landed in `85f49bd`. R03 staged the EulerCam fixture builders in `aa5ef16`. The follow-up checkpoint records R03 scientific validation.
 
@@ -29,3 +29,5 @@ Use [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for stable issue IDs, evidence, workaroun
 Before each task verify its authorization, prerequisites, branch and working tree. Break the task into small, independently verifiable steps. At each meaningful checkpoint, update this handoff with the task ID, completed work and relevant paths, test commands and results, unresolved failures, remaining steps and the exact next action. Include the commit reference when available. Put measured evidence in VALIDATION and owner decisions in DECISIONS.
 
 Commit coherent, validated steps with their checkpoint updates where appropriate. If the remaining budget is too small for the next substantial step, use it to verify the current step and leave a resumable checkpoint. Identify any unfinished changes and checks still pending so the next session can resume from the recorded state.
+
+**R04 intermediate checkpoint.** The benchmark runner completed a WASP-151 smoke pass, including the spawn control and legacy serialization check. Next qualify all four full runs, record raw samples and test the locally cached ARM64 RadVel wheel in a separate overlay.
