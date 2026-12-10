@@ -277,7 +277,8 @@ class Core_Dataset(object, metaclass=MandatoryReadOnlyAttr):
             store            : bool, (default: False),
                 If True, the data are stored in this LC_Dataset instance
             delim_whitespace : bool, (default: True),
-                if True, white spaces are used as delimiters of columns
+                If True, split columns on whitespace. Set False to use the
+                pandas tab default or pass an explicit separator.
             skip_rows         : int, (default: 1),
                 Number of rows to skip (after comment have been removed)
             comment           : string, (default: "#"),
@@ -307,10 +308,11 @@ class Core_Dataset(object, metaclass=MandatoryReadOnlyAttr):
         else:
             names = None
         # 2.
-        # we can also read the header from the file with
-        # lc = pd.read_table('cuttransits.txt', delim_whitespace=True, header=0, index_col=0)
+        if delim_whitespace:
+            if "sep" in kargs or kargs.get("delimiter") is not None:
+                raise ValueError("Whitespace parsing and an explicit separator are mutually exclusive.")
+            kargs["sep"] = r"\s+"
         pandas_df = read_table(self.filepath,
-                               delim_whitespace=delim_whitespace,
                                names=names,
                                index_col=index_col,
                                skiprows=skip_rows,

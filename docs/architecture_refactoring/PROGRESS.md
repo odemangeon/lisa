@@ -1,6 +1,6 @@
 # Refactoring handoff
 
-**Status.** Milestone A. **R01–R04a and R04c approved. R04d complete. R04b awaits separate authorization.**
+**Status.** Milestone A. **R01–R04a, R04c and R04d approved. R04b reader correction and validation complete. Evidence consolidation in progress.**
 
 **Git.** The legacy scientific baseline is `dc87843912c73f84aa440b71341e7a4c36fc6085` on `dev`. The approved decisions were consolidated in `e3982c6`. R01 staged its fixture runner and pinned inputs in `f6a6ae7`. R01 qualification is in `49ba3ac`. R02 committed the generic comparison core and issue register in `d7104c0`. R02 legacy validation landed in `85f49bd`. R03 staged the EulerCam fixture builders in `aa5ef16`. R03 validation is in `fa04354`. R04 smoke and runner checkpoint is `5475a12`. The final R04 measurements and qualification are in `5683dcd`.
 
@@ -39,3 +39,5 @@ Commit coherent, validated steps with their checkpoint updates where appropriate
 **Post-R04c review.** Historical tests are evidence of earlier behavior. Use their current relevance and coverage to decide their disposition. The owner approved this review and closed the general legacy test maintenance phase. Address outstanding tests with their migrations. Historical split-file compatibility is outside scope. Check KI-18 during R05 loader qualification. Defer KI-17 and KI-19 pending evidence of a supported caller. The review used existing test outcomes and a focused caller check. [Test dispositions](LEGACY_TEST_INVENTORY.md#post-r04c-relevance-review) · [Issue relevance](KNOWN_ISSUES.md#post-r04c-relevance-review)
 
 **R04d validation.** The supported lookup and setup paths justified deferring KI-13 to R24 diagnostic qualification and KI-14 to R05 resolver qualification. No production or test change was needed. All nine refactoring tests passed and the HELIOS and WASP-151 R01 records matched exactly. KI-17 and KI-19 remain deferred pending supported callers. KI-18 stays with R05 loader qualification. R04b is the next task and awaits separate authorization. [Evidence and commands](VALIDATION.md#r04d-lookup-and-registry-contract-review)
+
+**R04b reader checkpoint.** `Core_Dataset.load_dataset_content` passes a whitespace separator to pandas and retains the public toggle for tab or explicit-separator parsing. All 12 refactoring and parser tests passed with pandas 2.3.3 and 3.0.0. Both candidate reports matched the original reader's pandas 2.3.3 output byte for byte. The historical R01 command also reproduced its committed cases on the pre-change checkout. Remaining checkpoint work is to record the reproduction commands and close KI-01.
