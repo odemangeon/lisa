@@ -130,9 +130,24 @@ The runner calls `load_dataset_content()` directly, checking observable/time/err
 - After configuring the HELIOS fixture, `p.model.get_initial_values(list_paramnames=names, nb_values=1)` still raises NumPy's inhomogeneous-shape `ValueError`. With `output_dico=True`, the joint-prior entries `RV_tau` and `RV_P` have shape `(1,)` while the marginal entries are scalars. The same probe at `nb_values=2` returned a finite `(12, 2)` array. The reference evaluates the stored named vector directly.
 - The legacy function builder logs repeated registrations for time arrays `t` and `l_t` and some shared parameters during construction. These diagnostics were reproducible in both processes, and construction and evaluation completed with the recorded results. pandas 2.3.3 also warns that the whitespace keyword is deprecated.
 
-## Regression matrix for implementation
+## R02 comparison harness
 
-**R02 intermediate checkpoint.** `python -m unittest tests.architecture_refactoring.test_comparison` passed four tests. The backend-independent harness accepts a correctly declared reordering and detects swapped bindings, unit mismatches, wrong shapes and blobs, nonfinite mismatches, changed tolerance policy, and reused mutable buffers. Legacy integration and deliberate likelihood mutations remain to be verified.
+In the R01 reference environment, run from the checkout root.
+
+```sh
+PYTHONHASHSEED=77 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+VECLIB_MAXIMUM_THREADS=1 LOGURU_LEVEL=WARNING \
+python -m unittest discover -s tests/architecture_refactoring -t .
+```
+
+[comparison.py](../../tests/architecture_refactoring/comparison.py) takes a mapping of stable output labels to `Probe` objects. Each probe declares its own ordered free-parameter identities, units and tolerance policy. `capture(probes, point)` projects canonical named values into each local vector and copies returned values. `assert_matches(reference, actual)` compares owned snapshots, checking identities and units, output labels, shapes, missing blob fields, NaN and signed infinity masks, then finite values at the approved tolerances. An adapter for the new backend can expose the same diagnostics without importing the legacy implementation. [Legacy adapter](../../tests/architecture_refactoring/legacy_probes.py)
+
+- **Positive cases.** HELIOS and WASP-151 matched independently built legacy callables, including an evaluation adapter with the input layouts reversed. The tests compared observed-grid models and residuals, component and GP predictions on seven-point analysis grids, marginal and joint prior terms, grouped and dataset likelihoods, totals, scalar and blob posteriors, and log changes between nearby vectors. Saved R01 results matched again. The GP membership check distinguishes the three HELIOS groups with shared hyperparameters from the single WASP-151 RV group containing CORALIE and SOPHIE.
+- **State and boundaries.** A/B/A and B/A/B sequences exercise changes in RV GP amplitude and, for WASP-151, transit radius ratio. HELIOS `RV_tau=-1` and WASP-151 `b_Rrat=-1` exercise rejection to `(-inf, None, None)` followed by a valid evaluation. Low stellar density drives the WASP-151 K2 transit component's geometry guard and reproduces the signed-infinity array before valid recovery. The legacy period prior in that fixture is an unbounded normal, so the prior rejection test uses the bounded radius ratio.
+- **Deliberate failures.** Tests confirm that swapped bindings fail with correctly named inputs, alongside wrong units, shapes, blob fields, nonfinite masks and mutated inputs or state. For the actual WASP-151 likelihood, removing the EulerCam Gaussian `-N/2 log(2π)` constant fails the Gaussian comparison. Summing the two independent RV likelihoods fails the shared-GP comparison because it drops the cross-dataset covariance.
+- **Result and scope.** Six tests passed in the qualified environment. The R01 command still reproduces its committed case report. R01's old-suite failures remain tracked. The GP display probes explicitly choose one prediction batch (KI-10), and the installed RadVel uses its Python/NumPy fallback (KI-11). These fixtures do not cover spline adjustments, occultations, phase curves, every prior family or other GP libraries. Extend coverage as those paths are migrated. [Known issues](KNOWN_ISSUES.md)
+
+## Regression matrix for implementation
 
 | Input or fixture source | Cases, observables and independent checks |
 | --- | --- |
@@ -174,4 +189,4 @@ The planning timing probe used an already built blob posterior at the A vector, 
 
 The provisional objectives are equal or better serial performance, with a repeatable slowdown below about 5% generally acceptable depending on workload. Investigate 5–10%, and profile and explicitly review a repeatable slowdown above 10% on an important configuration. For expensive evaluations, target roughly 80% efficiency at four workers and 70% at eight, calculated as speedup over serial divided by worker count. These targets guide measurement and review. Report cases where serial is faster, verify that per-evaluation traffic is independent of observation count, and use the measurements to recommend worker counts and memory budgets. Tie substantial optimization to profiling results.
 
-Current evidence remains limited to the planning probes above. Record qualification results here and link the implementing commits from [PROGRESS.md](PROGRESS.md).
+The planning timings remain pilot measurements. Record controlled benchmark results here and link the implementing commits from [PROGRESS.md](PROGRESS.md).

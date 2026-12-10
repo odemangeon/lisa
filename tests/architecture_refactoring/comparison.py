@@ -150,6 +150,7 @@ def _assert_value(reference: object, actual: object, tolerance: Tolerance, path:
         expected = np.asarray(reference)
         candidate = np.asarray(actual)
         assert candidate.shape == expected.shape, f"{path}: expected shape {expected.shape}, got {candidate.shape}"
+        assert expected.dtype.kind in "biuf" and candidate.dtype.kind in "biuf", f"{path}: expected real numeric output"
         for mask in (np.isnan, np.isposinf, np.isneginf):
             np.testing.assert_array_equal(mask(candidate), mask(expected), err_msg=f"{path}: {mask.__name__} mask")
         finite = np.isfinite(expected)

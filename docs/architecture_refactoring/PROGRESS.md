@@ -1,15 +1,15 @@
 # Refactoring handoff
 
-**Status.** Milestone A. **R01 approved. R02 authorized and in progress.** The active task builds a comparison harness and tracks existing issues. R03 awaits separate approval.
+**Status.** Milestone A. **R01 approved and R02 complete. R03 is next and awaits separate authorization.**
 
-**Git.** The legacy scientific baseline is `dc87843912c73f84aa440b71341e7a4c36fc6085` on `dev`. The approved decisions were consolidated in `e3982c6`. R01 staged its fixture runner and pinned inputs in `f6a6ae7`. The follow-up checkpoint records qualified results and test status.
+**Git.** The legacy scientific baseline is `dc87843912c73f84aa440b71341e7a4c36fc6085` on `dev`. The approved decisions were consolidated in `e3982c6`. R01 staged its fixture runner and pinned inputs in `f6a6ae7`. R01 qualification is in `49ba3ac`. R02 committed the generic comparison core and issue register in `d7104c0`. The follow-up checkpoint records legacy probe coverage and test results.
 
 | Resume question | Read |
 | --- | --- |
 | What changed in the approved design? | [DECISIONS.md](DECISIONS.md) and [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md). Preserve executable Python and progressive authoring, deterministic per-engine metadata with named regression mappings, independent likelihood access, and serial/spawn on macOS ARM64, Linux x86-64 and SLURM/Deucalion. |
 | Where is the executable reference? | The [R01 runner](../../tests/architecture_refactoring/legacy_reference.py), [pinned inputs](../../tests/architecture_refactoring/reference_inputs.json) and [qualified report](../../tests/architecture_refactoring/qualified_reference.json). [Reproduction procedure](VALIDATION.md#reproduce-r01) |
-| What is the active R02 scope? | Start with the R01 references above, R02 in the [implementation plan](IMPLEMENTATION_PLAN.md), and the [regression matrix and tolerances](VALIDATION.md#regression-matrix-for-implementation). The source index locates Posterior.create_allfunctions and the DocFunc metadata. [CURRENT_ARCHITECTURE.md](CURRENT_ARCHITECTURE.md) |
-| What work follows? | R02–R04 establish tests and performance baselines. R05–R09 build the single-transit proof. R25–R26 immediately follow with spawn/emcee. Milestones B–D deliver operational photometry, complete the required migration and qualify release. Each task needs its own authorization. [Implementation plan](IMPLEMENTATION_PLAN.md) |
+| What should R03 open once authorized? | Start with R03 in the [implementation plan](IMPLEMENTATION_PLAN.md), the [R01 runner](../../tests/architecture_refactoring/legacy_reference.py), the checked-in [WASP-151 configuration](../../examples/WASP-151/config_file.py) and the [R02 harness and test command](VALIDATION.md#r02-comparison-harness). Derive the single and shared-orbit two-visit transit cases. |
+| What work follows? | R03 adds the transit fixtures and R04 establishes performance baselines. R04a inventories the legacy test suite before R05. R05–R09 build the single-transit proof. R25–R26 immediately follow with spawn/emcee. Milestones B–D deliver operational photometry, complete the required migration and qualify release. Each task needs its own authorization. [Implementation plan](IMPLEMENTATION_PLAN.md) |
 | What is deferred? | [FUTURE_DEVELOPMENTS.md](FUTURE_DEVELOPMENTS.md) records nested sampling, PyTransit, shared orbital state, explicit spline knots and later extensions. |
 
 ## Baseline and open work
@@ -20,7 +20,7 @@
 
 Use [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for stable issue IDs, evidence, workarounds and scheduled investigations. Follow [AGENTS.md](../../AGENTS.md) for the documentation contract for new code.
 
-**R02 intermediate checkpoint.** The backend-independent comparator and four focused unit tests pass. Next attach the legacy scientific probes to the R01 fixtures, verify them with independent evaluator builds, and test the deliberate normalization and GP-grouping failures. The separately scheduled issue investigations remain pending.
+**R02 validation.** Six tests pass, covering the generic comparator and both legacy scientific cases. Correctly reordered metadata passes. Wrong bindings, normalization and covariance grouping are detected. R01 reports still reproduce after reusing the fixture builder. The newly tracked GP prediction default and RadVel solver availability are KI-10 and KI-11. The scheduled investigations remain pending. [Test results](VALIDATION.md#r02-comparison-harness)
 
 ## Checkpoint procedure
 

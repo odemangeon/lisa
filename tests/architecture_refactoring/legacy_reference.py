@@ -1,7 +1,8 @@
 """Reproduce the two R01 legacy posteriors through the public LISA reader."""
 
 import argparse
-from contextlib import chdir
+from collections.abc import Iterator
+from contextlib import chdir, contextmanager
 from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, version
 import json
@@ -99,18 +100,83 @@ def check_ingestion(posterior, expected_files):
     return observed
 
 
-def evaluate(case, fixture):
-    with TemporaryDirectory(prefix=f"lisa-r01-{case}-") as directory, chdir(directory):
-        scratch = Path(directory)
+@contextmanager
+def open_reference(
+    case: str, fixture: dict, *, with_blobs: bool = True
+) -> Iterator[tuple[Posterior, dict, dict]]:
+    """Build a legacy posterior and keep its verified scratch data alive.
+
+    Parameters
+    ----------
+    case : str
+        Key of the R01 fixture.
+    fixture : dict
+        Configuration path, hashes, named free values and expected densities
+        from reference_inputs.json.
+    with_blobs : bool, optional
+        Select the legacy posterior return convention.
+
+    Yields
+    ------
+    posterior : Posterior
+        Configured evaluators with their own mutable state.
+    options : dict
+        Resolved configuration, with absolute temporary paths.
+    ingestion : dict
+        Public-reader observations by input filename.
+
+    Raises
+    ------
+    ValueError
+        If provenance, ingestion metadata or configuration integrity differs.
+    RuntimeError
+        If configuration attempts to prompt.
+
+    Notes
+    -----
+    Changes the process working directory for the context and restores it
+    on exit. Use in serial or in separate processes.
+    """
+    with TemporaryDirectory(prefix=f"lisa-{case}-") as directory, chdir(directory):
+        # macOS may report the same temporary path through /var or /private/var.
+        scratch = Path(directory).resolve()
         config, options = prepare_config(case, fixture, scratch)
         original_config = config.read_bytes()
         with patch("builtins.input", side_effect=RuntimeError("Reference config attempted to prompt")):
             posterior = Posterior()
             posterior.configure_posterior(str(config))
             ingestion = check_ingestion(posterior, fixture["data_sha256"])
-            posterior.create_allfunctions(with_blobs=True)
+            posterior.create_allfunctions(with_blobs=with_blobs)
         if config.read_bytes() != original_config:
             raise ValueError("LISA modified the staged configuration")
+        yield posterior, options, ingestion
+
+
+def evaluate(case: str, fixture: dict) -> dict:
+    """Return the R01 report for one case and enforce its planning references.
+
+    Parameters
+    ----------
+    case : str
+        Fixture key.
+    fixture : dict
+        Verified input manifest fields for this case.
+
+    Returns
+    -------
+    dict
+        Configuration, ingestion metadata, ordered unit-bearing parameters
+        and natural-log densities at the stored named vector.
+
+    Raises
+    ------
+    ValueError
+        If the input provenance or active free-parameter layout changed.
+    AssertionError
+        If reference densities exceed the approved tolerances.
+    """
+    with open_reference(case, fixture) as (posterior, options, ingestion):
+        scratch = Path.cwd()
 
         named_values = fixture["named_vector"]
         entry = posterior.lnposteriors.dataset_db["all"]
