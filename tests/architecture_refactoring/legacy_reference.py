@@ -5,6 +5,7 @@ from contextlib import chdir
 from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, version
 import json
+from math import fsum
 import os
 from pathlib import Path
 import platform
@@ -26,26 +27,25 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 
 
-def verify_hash(path, expected):
-    actual = sha256(path.read_bytes()).hexdigest()
+def read_verified(path, expected):
+    content = path.read_bytes()
+    actual = sha256(content).hexdigest()
     if actual != expected:
         raise ValueError(f"{path}: expected SHA-256 {expected}, found {actual}")
+    return content
 
 
 def prepare_config(case, fixture, scratch):
     """Make a current-syntax configuration from a verified example in scratch."""
     example = REPO / fixture["example"]
-    original = example / "config_file.py"
-    verify_hash(original, fixture["config_sha256"])
     data = scratch / "data"
     data.mkdir()
     for filename, digest in fixture["data_sha256"].items():
         source = example / "data" / filename
-        verify_hash(source, digest)
-        (data / filename).write_bytes(source.read_bytes())
+        (data / filename).write_bytes(read_verified(source, digest))
 
     source_config = scratch / "example_config.py"
-    source_config.write_bytes(original.read_bytes())
+    source_config.write_bytes(read_verified(example / "config_file.py", fixture["config_sha256"]))
     # HELIOS computes data-dependent prior bounds relative to its working directory.
     options = runpy.run_path(str(source_config))
     helpers = {"pd", "np", "os", "dico_df", "datatype", "file_name", "path_data_folder"}
@@ -123,14 +123,14 @@ def evaluate(case, fixture):
             label: float(callable_entry.function(
                 np.array([named_values[name] for name in callable_entry.param_model_names_list])
             ))
-            for label, callable_entry in posterior.lnlikelihoods.dataset_db.items()
+            for label, callable_entry in sorted(posterior.lnlikelihoods.dataset_db.items())
             if label != "all"
         }
         results = {
             "posterior": float(logp),
             "likelihood": float(loglike),
             "prior": float(logprior),
-            "sum_of_dataset_likelihoods": sum(per_dataset.values()),
+            "sum_of_dataset_likelihoods": fsum(per_dataset.values()),
         }
         for key, reference in fixture["planning_results"].items():
             atol = 1e-10 if key == "prior" else 1e-8

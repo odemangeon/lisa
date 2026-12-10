@@ -101,13 +101,34 @@ LC_TRAPPIST_inst_jitter     0.027839259619714438
 
 ## Definitive references for R01
 
-**Fixture checkpoint.** The [reference runner](../../tests/architecture_refactoring/legacy_reference.py) verifies the original configuration and observational SHA-256 values in [reference_inputs.json](../../tests/architecture_refactoring/reference_inputs.json). It stages the selected data in scratch, resolves HELIOS's data-dependent prior arguments, supplies absolute scratch paths, and generates a current-syntax WASP-151 prior configuration. It rejects interactive prompts and uses the public reader for ingestion and evaluator construction.
+R01 qualified both legacy cases on macOS ARM64 with Python 3.11.11, pandas 2.3.3, NumPy 2.1.3, SciPy 1.17.1 and Accelerate BLAS/LAPACK. [Reference inputs](../../tests/architecture_refactoring/reference_inputs.json) contains the scientific commit, original configuration/data SHA-256 values, named vectors and planning results. [Qualified report](../../tests/architecture_refactoring/qualified_reference.json) contains the exact dependency versions, platform and thread settings, resolved configuration values, public ingestion metadata, ordered names and legacy units (including unset units), and observed results by case.
 
-The first run with Python 3.11.11 and pandas 2.3.3 matched both planning posterior, likelihood and prior values. All 11 tables loaded with their declared observation columns. The pandas pin preserves the reader's existing whitespace argument. No package or source changes to the development checkout are needed. Reproduce from the repository root with the usual LISA environment and pandas 2.3.3, using `python -m tests.architecture_refactoring.legacy_reference` to print the qualification report. A repeat and the targeted legacy test sample are pending at this checkpoint.
+| Case | Public ingestion | ln prior | Joint ln likelihood | ln posterior |
+| --- | --- | ---: | ---: | ---: |
+| HELIOS | 111 rows across 3 files | −9.477295049018027 | −1617.960446495987 | −1627.437741545005 |
+| WASP-151 | 1701 rows across 8 files | 89.95919781449005 | −271337.034701194 | −271247.07550337946 |
 
-Generate reproducible current-syntax fixture copies and evaluate both examples noninteractively from a clean working directory. Preserve the checked-in examples and observations. Record the reference commit, exact dependency versions, platform and numerical-library settings, data hashes, each configuration adaptation and its justification, resolved options, ordered parameter identities and units, the named vectors and expected results. Compare the resulting values with the pilot above and explain any discrepancy. Dependency upgrades require justification and validation.
+All six prior, likelihood and posterior results exactly reproduce the planning values at the named vectors. Observed dataset metadata, resolved options, ordered parameter metadata, individual likelihoods and totals match across fresh runs with hash seeds 77 and 17. The qualified WASP-151 sum of single-dataset likelihoods differs from the planning value by about 5.8e-11 because the report uses an order-independent diagnostic sum. The joint likelihood is unchanged.
 
-Exercise the public ingestion path, including column/metadata handling, independently of any specialized reference loader. Record ingestion, initialization and relevant test failures with reproduction commands. HELIOS and WASP-151 suffice for this task. Request real multi-visit CHEOPS shared-spline data for R22/R23, and representative CHEOPS/TESS production phase-curve configurations for the operational milestone and later performance measurements.
+### Reproduce R01
+
+Use the R01 checkpoint or a checkout with the baseline scientific files and the R01 fixtures. Use [the existing LISA environment](../../environment.yml) with the versions in the qualified report. Use pandas 2.3.3 for this legacy reference because it still accepts the public reader's `delim_whitespace` argument. The qualification used the existing local `lisa-dev` interpreter with the cached macOS ARM64 conda build `pandas-2.3.3-py311h3f644e9_1` on PYTHONPATH. A dedicated environment with pandas 2.3.3 can omit that overlay. The command below assumes the repository root and that the reference interpreter is active.
+
+```sh
+PYTHONHASHSEED=77 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1 \
+python -m tests.architecture_refactoring.legacy_reference > /tmp/lisa-r01-reference.json
+```
+
+The [runner](../../tests/architecture_refactoring/legacy_reference.py) verifies the source hashes before copying only the selected observations and configuration into temporary directories. HELIOS computes the same data-dependent prior limits in scratch and receives absolute scratch paths. For WASP-151 the adapter splits the legacy priors into current `joint_priors` and `individual_priors`, dropping only null `joint_prior_ref` fields. The generated inputs keep all enabled models, fixed values and parameter ties. Missing configuration sections fail on any attempt to prompt. The report represents scratch folders as relative paths so its case payloads can be compared across processes.
+
+The runner calls `load_dataset_content()` directly, checking observable/time/error columns, finite data and instrument flag metadata, then constructs the real evaluators with their normal data access path. Source and data hashes matched the baseline, and `git diff dc87843 -- lisa examples environment.yml` remained empty. The pinned pandas path exercises public ingestion. The pandas 3 planning workaround is historical evidence only.
+
+### Existing failures and diagnostics
+
+- In the qualified environment, `python -m unittest tests.unit_tests.test_source_tools_lockabledict tests.unit_tests.test_1_source_posterior_core_posterior tests.unit_tests.test_source_posterior_core_dataset tests.unit_tests.test_3_source_posterior_exoplanet_indicator` ran six tests. Three passed. The posterior and indicator tests pass the obsolete `object_name` constructor argument, and the dataset test refers to the removed `dataset.Dataset` class. These errors occur before the old test bodies can exercise the reader. The full suite remains unqualified.
+- After configuring the HELIOS fixture, `p.model.get_initial_values(list_paramnames=names, nb_values=1)` still raises NumPy's inhomogeneous-shape `ValueError`. With `output_dico=True`, the joint-prior entries `RV_tau` and `RV_P` have shape `(1,)` while the marginal entries are scalars. The same probe at `nb_values=2` returned a finite `(12, 2)` array. The reference evaluates the stored named vector directly.
+- The legacy function builder logs repeated registrations for time arrays `t` and `l_t` and some shared parameters during construction. These diagnostics were reproducible in both processes, and construction and evaluation completed with the recorded results. pandas 2.3.3 also warns that the whitespace keyword is deprecated.
 
 ## Regression matrix for implementation
 

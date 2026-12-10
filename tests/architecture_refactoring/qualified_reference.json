@@ -1,0 +1,1926 @@
+{
+  "reference_commit": "dc87843912c73f84aa440b71341e7a4c36fc6085",
+  "environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "python": "3.11.11",
+    "versions": {
+      "numpy": "2.1.3",
+      "scipy": "1.17.1",
+      "pandas": "2.3.3",
+      "george": "0.4.4",
+      "celerite2": "0.3.2",
+      "batman-package": "2.5.3",
+      "radvel": "1.5.1",
+      "emcee": "3.1.6",
+      "astropy": "7.2.0",
+      "loguru": "0.7.3",
+      "dill": "0.4.0",
+      "PyAstronomy": "0.24.0",
+      "PyTransit": "2.6.18",
+      "numba": "0.61.0",
+      "llvmlite": "0.44.0",
+      "ldtk": "1.8.5",
+      "kelp": "0.5.1.dev32+g219a92284",
+      "jax": "0.7.2",
+      "jaxlib": "0.7.2",
+      "arviz": "0.23.4",
+      "matplotlib": "3.10.8",
+      "h5py": "3.13.0"
+    },
+    "numerical_libraries": {
+      "numpy": {
+        "blas": {
+          "name": "accelerate",
+          "version": "unknown",
+          "openblas configuration": "unknown"
+        },
+        "lapack": {
+          "name": "accelerate",
+          "version": "unknown",
+          "openblas configuration": "unknown"
+        }
+      },
+      "scipy": {
+        "blas": {
+          "name": "Accelerate",
+          "version": "unknown",
+          "openblas configuration": "unknown"
+        },
+        "lapack": {
+          "name": "Accelerate",
+          "version": "unknown",
+          "openblas configuration": "unknown"
+        },
+        "pybind11": {
+          "name": "pybind11",
+          "version": "3.0.2"
+        }
+      }
+    },
+    "launch_settings": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "77"
+    }
+  },
+  "cases": {
+    "helios": {
+      "configuration": {
+        "object_name": "Sun",
+        "run_folder": ".",
+        "data_folder": "data",
+        "l_dataset": [
+          "RV_Sun_HELIOS_0.txt",
+          "IND-Ha_Sun_HELIOS_0.txt",
+          "IND-CaHK_Sun_HELIOS_0.txt"
+        ],
+        "d_inst_model_def": {
+          "IND-CaHK": {
+            "HELIOS": {
+              "0": "inst"
+            }
+          },
+          "IND-Ha": {
+            "HELIOS": {
+              "0": "inst"
+            }
+          },
+          "RV": {
+            "HELIOS": {
+              "0": "inst"
+            }
+          }
+        },
+        "model_category": "GravitionalGroups",
+        "stars": 1,
+        "planets": 0,
+        "orbital_model": {},
+        "CaHK": {
+          "IND-CaHK_HELIOS_inst": {
+            "polynomial": {
+              "do": true,
+              "order": 0,
+              "tref": null
+            }
+          },
+          "all": {
+            "polynomial": {
+              "do": false,
+              "order": 0,
+              "tref": null
+            }
+          }
+        },
+        "Ha": {
+          "IND-Ha_HELIOS_inst": {
+            "polynomial": {
+              "do": true,
+              "order": 0,
+              "tref": null
+            }
+          },
+          "all": {
+            "polynomial": {
+              "do": false,
+              "order": 0,
+              "tref": null
+            }
+          }
+        },
+        "decorrelation_model_RV": {
+          "RV_HELIOS_inst": {
+            "do": false,
+            "what to decorrelate": {
+              "add_2_totalrv": {
+                "linear": {}
+              },
+              "multiply_2_totalrv": {
+                "linear": {}
+              }
+            }
+          }
+        },
+        "decorrelation_likelihood_RV": {
+          "do": false,
+          "model_definitions": {},
+          "order_models": []
+        },
+        "keplerian_rv_model": {},
+        "polynomial_model_RV": {
+          "A": {
+            "do": true,
+            "order": 0,
+            "tref": null
+          },
+          "RV_HELIOS_inst": {
+            "do": false,
+            "order": 0,
+            "tref": null
+          }
+        },
+        "d_noise_model_def": {
+          "IND-CaHK": {
+            "HELIOS": {
+              "inst": "GP1D"
+            }
+          },
+          "IND-Ha": {
+            "HELIOS": {
+              "inst": "GP1D"
+            }
+          },
+          "RV": {
+            "HELIOS": {
+              "inst": "GP1D"
+            }
+          }
+        },
+        "GP1D_models": {
+          "GPmodel4instrument": {
+            "IND-CaHK_HELIOS_inst": "CaHK",
+            "IND-Ha_HELIOS_inst": "Ha",
+            "RV_HELIOS_inst": "RV"
+          },
+          "GPmodel_definitions": {
+            "CaHK": {
+              "category": "QPGeorge",
+              "param_extensions": {
+                "GP": {
+                  "A": "",
+                  "P": "",
+                  "gamma": "",
+                  "tau": ""
+                }
+              },
+              "parametrisation": {
+                "log10": {
+                  "A": false,
+                  "P": false,
+                  "gamma": false,
+                  "tau": false
+                }
+              }
+            },
+            "Ha": {
+              "category": "QPGeorge",
+              "param_extensions": {
+                "GP": {
+                  "A": "",
+                  "P": "",
+                  "gamma": "",
+                  "tau": ""
+                }
+              },
+              "parametrisation": {
+                "log10": {
+                  "A": false,
+                  "P": false,
+                  "gamma": false,
+                  "tau": false
+                }
+              }
+            },
+            "RV": {
+              "category": "QPGeorge",
+              "param_extensions": {
+                "GP": {
+                  "A": "",
+                  "P": "",
+                  "gamma": "",
+                  "tau": ""
+                }
+              },
+              "parametrisation": {
+                "log10": {
+                  "A": false,
+                  "P": false,
+                  "gamma": false,
+                  "tau": false
+                }
+              }
+            }
+          },
+          "jittermodel_definitions": {
+            "IND-CaHK_HELIOS_inst": {
+              "args": {
+                "jitter_type": "additive"
+              },
+              "param_extensions": {
+                "instrument": {
+                  "jitter": ""
+                }
+              },
+              "parametrisation": {
+                "log10": false,
+                "use_Baluevfactor": false
+              }
+            },
+            "IND-Ha_HELIOS_inst": {
+              "args": {
+                "jitter_type": "additive"
+              },
+              "param_extensions": {
+                "instrument": {
+                  "jitter": ""
+                }
+              },
+              "parametrisation": {
+                "log10": false,
+                "use_Baluevfactor": false
+              }
+            },
+            "RV_HELIOS_inst": {
+              "args": {
+                "jitter_type": "additive"
+              },
+              "param_extensions": {
+                "instrument": {
+                  "jitter": ""
+                }
+              },
+              "parametrisation": {
+                "log10": false,
+                "use_Baluevfactor": false
+              }
+            }
+          }
+        },
+        "duplicates": {
+          "RV_P": [
+            "CaHK_P",
+            "Ha_P"
+          ],
+          "RV_gamma": [
+            "CaHK_gamma",
+            "Ha_gamma"
+          ],
+          "RV_tau": [
+            "CaHK_tau",
+            "Ha_tau"
+          ]
+        },
+        "frozens": [
+          "RV_HELIOS_inst_DeltaRV"
+        ],
+        "frozen_values": {
+          "RV_HELIOS_inst_DeltaRV": {
+            "unit": "[RV data unit]",
+            "value": 0.0
+          }
+        },
+        "joint_priors": {
+          "tauP": {
+            "category": "supinf",
+            "args": {
+              "k": 1,
+              "sup_prior": {
+                "category": "uniform",
+                "args": {
+                  "vmin": 10,
+                  "vmax": 100
+                }
+              },
+              "inf_prior": {
+                "category": "uniform",
+                "args": {
+                  "vmin": 10,
+                  "vmax": 100
+                }
+              }
+            },
+            "params": {
+              "sup": "RV_tau",
+              "inf": "RV_P"
+            }
+          }
+        },
+        "individual_priors": {
+          "GP1D": {
+            "CaHK": {
+              "A": {
+                "args": {
+                  "vmax": 100,
+                  "vmin": 0.0
+                },
+                "category": "uniform",
+                "unit": null
+              }
+            },
+            "Ha": {
+              "A": {
+                "args": {
+                  "vmax": 100,
+                  "vmin": 0.0
+                },
+                "category": "uniform",
+                "unit": null
+              }
+            },
+            "RV": {
+              "A": {
+                "args": {
+                  "vmax": 8.0,
+                  "vmin": 0.0
+                },
+                "category": "uniform",
+                "unit": null
+              },
+              "gamma": {
+                "args": {
+                  "vmax": 100.0,
+                  "vmin": 0.1
+                },
+                "category": "uniform",
+                "unit": null
+              }
+            }
+          },
+          "instruments": {
+            "IND-CaHK": {
+              "HELIOS": {
+                "inst": {
+                  "C0": {
+                    "args": {
+                      "vmax": 1.0,
+                      "vmin": 0.0
+                    },
+                    "category": "uniform",
+                    "unit": "[CaHK data unit]"
+                  },
+                  "jitter": {
+                    "args": {
+                      "vmax": 0.0024390649292975,
+                      "vmin": 0.0
+                    },
+                    "category": "uniform",
+                    "unit": null
+                  }
+                }
+              }
+            },
+            "IND-Ha": {
+              "HELIOS": {
+                "inst": {
+                  "C0": {
+                    "args": {
+                      "vmax": 1.0,
+                      "vmin": 0.0
+                    },
+                    "category": "uniform",
+                    "unit": "[Ha data unit]"
+                  },
+                  "jitter": {
+                    "args": {
+                      "vmax": 0.0001052650276375,
+                      "vmin": 0.0
+                    },
+                    "category": "uniform",
+                    "unit": null
+                  }
+                }
+              }
+            },
+            "RV": {
+              "HELIOS": {
+                "inst": {
+                  "jitter": {
+                    "args": {
+                      "vmax": 0.785758302566004,
+                      "vmin": 0.0
+                    },
+                    "category": "uniform",
+                    "unit": null
+                  }
+                }
+              }
+            }
+          },
+          "planets": {},
+          "stars": {
+            "A": {
+              "v0": {
+                "args": {
+                  "vmax": 1.0,
+                  "vmin": 0.0
+                },
+                "category": "uniform",
+                "unit": null
+              }
+            }
+          },
+          "sys_Sun": {}
+        }
+      },
+      "public_ingestion": {
+        "RV_Sun_HELIOS_0.txt": {
+          "dataset": "RV_Sun_HELIOS_0",
+          "instrument_category": "RV",
+          "rows": 37,
+          "columns": [
+            "time",
+            "RV",
+            "RV_err",
+            "inst_flag"
+          ],
+          "observation_columns": [
+            "time",
+            "RV",
+            "RV_err"
+          ]
+        },
+        "IND-Ha_Sun_HELIOS_0.txt": {
+          "dataset": "IND-Ha_Sun_HELIOS_0",
+          "instrument_category": "IND-Ha",
+          "rows": 37,
+          "columns": [
+            "time",
+            "Ha",
+            "Ha_err",
+            "inst_flag"
+          ],
+          "observation_columns": [
+            "time",
+            "Ha",
+            "Ha_err"
+          ]
+        },
+        "IND-CaHK_Sun_HELIOS_0.txt": {
+          "dataset": "IND-CaHK_Sun_HELIOS_0",
+          "instrument_category": "IND-CaHK",
+          "rows": 37,
+          "columns": [
+            "time",
+            "CaHK",
+            "CaHK_err",
+            "inst_flag"
+          ],
+          "observation_columns": [
+            "time",
+            "CaHK",
+            "CaHK_err"
+          ]
+        }
+      },
+      "ordered_parameters": [
+        {
+          "name": "A_v0",
+          "unit": null,
+          "value": 0.5
+        },
+        {
+          "name": "IND-Ha_HELIOS_inst_C0",
+          "unit": "[Ha data unit]",
+          "value": 0.5
+        },
+        {
+          "name": "IND-CaHK_HELIOS_inst_C0",
+          "unit": "[CaHK data unit]",
+          "value": 0.5
+        },
+        {
+          "name": "RV_HELIOS_inst_jitter",
+          "unit": null,
+          "value": 1e-05
+        },
+        {
+          "name": "RV_A",
+          "unit": null,
+          "value": 1.0
+        },
+        {
+          "name": "RV_P",
+          "unit": null,
+          "value": 25.0
+        },
+        {
+          "name": "RV_tau",
+          "unit": null,
+          "value": 50.0
+        },
+        {
+          "name": "RV_gamma",
+          "unit": null,
+          "value": 2.0
+        },
+        {
+          "name": "IND-Ha_HELIOS_inst_jitter",
+          "unit": null,
+          "value": 1e-06
+        },
+        {
+          "name": "Ha_A",
+          "unit": null,
+          "value": 0.01
+        },
+        {
+          "name": "IND-CaHK_HELIOS_inst_jitter",
+          "unit": null,
+          "value": 1e-06
+        },
+        {
+          "name": "CaHK_A",
+          "unit": null,
+          "value": 0.01
+        }
+      ],
+      "results": {
+        "posterior": -1627.437741545005,
+        "likelihood": -1617.960446495987,
+        "prior": -9.477295049018027,
+        "sum_of_dataset_likelihoods": -1617.960446495987
+      },
+      "dataset_log_likelihoods": {
+        "IND-CaHK_Sun_HELIOS_0": -912.3200301511968,
+        "IND-Ha_Sun_HELIOS_0": -572.4942304258095,
+        "RV_Sun_HELIOS_0": -133.14618591898085
+      }
+    },
+    "wasp-151": {
+      "configuration": {
+        "object_name": "WASP-151",
+        "run_folder": ".",
+        "data_folder": "data",
+        "l_dataset": [
+          "LC_WASP-151_K2.txt",
+          "LC_WASP-151_EulerCam.txt",
+          "LC_WASP-151_EulerCam_1.txt",
+          "LC_WASP-151_IAC80.txt",
+          "LC_WASP-151_IAC80_1.txt",
+          "LC_WASP-151_TRAPPIST.txt",
+          "RV_WASP-151_SOPHIE.txt",
+          "RV_WASP-151_CORALIE.txt"
+        ],
+        "d_inst_model_def": {
+          "LC": {
+            "EulerCam": {
+              "0": "inst0",
+              "1": "inst1"
+            },
+            "IAC80": {
+              "0": "inst0",
+              "1": "inst1"
+            },
+            "K2": {
+              "0": "inst"
+            },
+            "TRAPPIST": {
+              "0": "inst"
+            }
+          },
+          "RV": {
+            "CORALIE": {
+              "0": "inst"
+            },
+            "SOPHIE": {
+              "0": "inst"
+            }
+          }
+        },
+        "model_category": "GravitionalGroups",
+        "stars": 1,
+        "planets": 1,
+        "orbital_model": {
+          "b": {
+            "do": true,
+            "model4instrument": {
+              "LC_EulerCam_inst0": "",
+              "LC_EulerCam_inst1": "",
+              "LC_IAC80_inst0": "",
+              "LC_IAC80_inst1": "",
+              "LC_K2_inst": "",
+              "LC_TRAPPIST_inst": "",
+              "RV_CORALIE_inst": "",
+              "RV_SOPHIE_inst": ""
+            },
+            "model_definitions": {
+              "": {
+                "category": "batman",
+                "param_extensions": {
+                  "planet": {
+                    "P": "",
+                    "cosinc": "",
+                    "ecosw": "",
+                    "esinw": "",
+                    "tic": ""
+                  },
+                  "star": {
+                    "rho": ""
+                  }
+                },
+                "parametrisation": {
+                  "ew_format": "ecosw-esinw",
+                  "inc_format": "cosinc",
+                  "use_aR": false,
+                  "use_tic": true
+                }
+              }
+            }
+          }
+        },
+        "decorrelation_model_LC": {
+          "LC_EulerCam_inst0": {
+            "do": false,
+            "what to decorrelate": {
+              "add_2_totalflux": {
+                "linear": {}
+              },
+              "multiply_2_totalflux": {
+                "linear": {}
+              }
+            }
+          },
+          "LC_EulerCam_inst1": {
+            "do": false,
+            "what to decorrelate": {
+              "add_2_totalflux": {
+                "linear": {}
+              },
+              "multiply_2_totalflux": {
+                "linear": {}
+              }
+            }
+          },
+          "LC_IAC80_inst0": {
+            "do": false,
+            "what to decorrelate": {
+              "add_2_totalflux": {
+                "linear": {}
+              },
+              "multiply_2_totalflux": {
+                "linear": {}
+              }
+            }
+          },
+          "LC_IAC80_inst1": {
+            "do": false,
+            "what to decorrelate": {
+              "add_2_totalflux": {
+                "linear": {}
+              },
+              "multiply_2_totalflux": {
+                "linear": {}
+              }
+            }
+          },
+          "LC_K2_inst": {
+            "do": false,
+            "what to decorrelate": {
+              "add_2_totalflux": {
+                "linear": {}
+              },
+              "multiply_2_totalflux": {
+                "linear": {}
+              }
+            }
+          },
+          "LC_TRAPPIST_inst": {
+            "do": false,
+            "what to decorrelate": {
+              "add_2_totalflux": {
+                "linear": {}
+              },
+              "multiply_2_totalflux": {
+                "linear": {}
+              }
+            }
+          }
+        },
+        "decorrelation_likelihood_LC": {
+          "do": false,
+          "model_definitions": {},
+          "order_models": []
+        },
+        "transit_model": {
+          "b": {
+            "do": true,
+            "model4instrument": {
+              "LC_EulerCam_inst0": "",
+              "LC_EulerCam_inst1": "",
+              "LC_IAC80_inst0": "",
+              "LC_IAC80_inst1": "",
+              "LC_K2_inst": "",
+              "LC_TRAPPIST_inst": ""
+            },
+            "model_definitions": {
+              "": {
+                "category": "batman",
+                "param_extensions": {
+                  "planet": {
+                    "Rrat": ""
+                  },
+                  "star": {}
+                }
+              }
+            }
+          }
+        },
+        "LDs": {
+          "A": {
+            "LC_K2_inst": "LDKp",
+            "LC_EulerCam_inst0": "LDNG",
+            "LC_EulerCam_inst1": "LDNG",
+            "LC_TRAPPIST_inst": "LDz",
+            "LC_IAC80_inst1": "LDR",
+            "LC_IAC80_inst0": "LDR",
+            "LD_models": {
+              "LDKp": "quadratic",
+              "LDNG": "quadratic",
+              "LDR": "quadratic",
+              "LDz": "quadratic"
+            }
+          }
+        },
+        "phasecurve_model": {
+          "b": {
+            "do": false,
+            "model4instrument": {
+              "LC_EulerCam_inst0": [
+                ""
+              ],
+              "LC_EulerCam_inst1": [
+                ""
+              ],
+              "LC_IAC80_inst0": [
+                ""
+              ],
+              "LC_IAC80_inst1": [
+                ""
+              ],
+              "LC_K2_inst": [
+                ""
+              ],
+              "LC_TRAPPIST_inst": [
+                ""
+              ]
+            },
+            "model_definitions": {
+              "": {
+                "args": {
+                  "factor_period": 1,
+                  "flux_offset": "param",
+                  "occultation": true,
+                  "phase_offset": "param",
+                  "sincos": "cos"
+                },
+                "category": "sincos",
+                "param_extensions": {
+                  "planet": {
+                    "A": "",
+                    "Foffset": "",
+                    "Phi": "",
+                    "Rrat": ""
+                  },
+                  "star": {}
+                }
+              }
+            }
+          }
+        },
+        "occultation_model": {
+          "b": {
+            "do": false,
+            "model4instrument": {
+              "LC_EulerCam_inst0": "",
+              "LC_EulerCam_inst1": "",
+              "LC_IAC80_inst0": "",
+              "LC_IAC80_inst1": "",
+              "LC_K2_inst": "",
+              "LC_TRAPPIST_inst": ""
+            },
+            "model_definitions": {
+              "": {
+                "category": "batman",
+                "param_extensions": {
+                  "planet": {
+                    "Frat": "",
+                    "Rrat": ""
+                  },
+                  "star": {}
+                }
+              }
+            }
+          }
+        },
+        "SuperSamps_LC": {
+          "LC_K2_inst": {
+            "supersamp": 10,
+            "exptime": 0.02043402778
+          },
+          "LC_TRAPPIST_inst": {
+            "supersamp": 1,
+            "exptime": 0.02043402778
+          },
+          "LC_EulerCam_inst1": {
+            "supersamp": 1,
+            "exptime": 0.02043402778
+          },
+          "LC_EulerCam_inst0": {
+            "supersamp": 1,
+            "exptime": 0.02043402778
+          },
+          "LC_IAC80_inst1": {
+            "supersamp": 1,
+            "exptime": 0.02043402778
+          },
+          "LC_IAC80_inst0": {
+            "supersamp": 1,
+            "exptime": 0.02043402778
+          }
+        },
+        "polynomial_model_LC": {
+          "A": {
+            "do": false,
+            "order": 0,
+            "tref": null
+          },
+          "LC_EulerCam_inst0": {
+            "do": true,
+            "order": 0,
+            "tref": null
+          },
+          "LC_EulerCam_inst1": {
+            "do": true,
+            "order": 0,
+            "tref": null
+          },
+          "LC_IAC80_inst0": {
+            "do": true,
+            "order": 0,
+            "tref": null
+          },
+          "LC_IAC80_inst1": {
+            "do": true,
+            "order": 0,
+            "tref": null
+          },
+          "LC_K2_inst": {
+            "do": true,
+            "order": 0,
+            "tref": null
+          },
+          "LC_TRAPPIST_inst": {
+            "do": true,
+            "order": 0,
+            "tref": null
+          }
+        },
+        "decorrelation_model_RV": {
+          "RV_CORALIE_inst": {
+            "do": false,
+            "what to decorrelate": {
+              "add_2_totalrv": {
+                "linear": {}
+              },
+              "multiply_2_totalrv": {
+                "linear": {}
+              }
+            }
+          },
+          "RV_SOPHIE_inst": {
+            "do": false,
+            "what to decorrelate": {
+              "add_2_totalrv": {
+                "linear": {}
+              },
+              "multiply_2_totalrv": {
+                "linear": {}
+              }
+            }
+          }
+        },
+        "decorrelation_likelihood_RV": {
+          "do": false,
+          "model_definitions": {},
+          "order_models": []
+        },
+        "keplerian_rv_model": {
+          "b": {
+            "do": true,
+            "model": {
+              "category": "radvel",
+              "param_extensions": {
+                "planet": {
+                  "K": ""
+                },
+                "star": {}
+              }
+            }
+          }
+        },
+        "polynomial_model_RV": {
+          "A": {
+            "do": true,
+            "order": 0,
+            "tref": null
+          },
+          "RV_CORALIE_inst": {
+            "do": true,
+            "order": 0,
+            "tref": null
+          },
+          "RV_SOPHIE_inst": {
+            "do": false,
+            "order": 0,
+            "tref": null
+          }
+        },
+        "d_noise_model_def": {
+          "LC": {
+            "EulerCam": {
+              "inst0": "gaussian",
+              "inst1": "gaussian"
+            },
+            "IAC80": {
+              "inst0": "gaussian",
+              "inst1": "gaussian"
+            },
+            "K2": {
+              "inst": "GP1D"
+            },
+            "TRAPPIST": {
+              "inst": "gaussian"
+            }
+          },
+          "RV": {
+            "CORALIE": {
+              "inst": "GP1D"
+            },
+            "SOPHIE": {
+              "inst": "GP1D"
+            }
+          }
+        },
+        "gaussian_models": {
+          "LC_EulerCam_inst0": {
+            "args": {
+              "jitter_type": "additive"
+            },
+            "param_extensions": {
+              "instrument": {
+                "jitter": ""
+              }
+            },
+            "parametrisation": {
+              "log10": false,
+              "use_Baluevfactor": false
+            }
+          },
+          "LC_EulerCam_inst1": {
+            "args": {
+              "jitter_type": "additive"
+            },
+            "param_extensions": {
+              "instrument": {
+                "jitter": ""
+              }
+            },
+            "parametrisation": {
+              "log10": false,
+              "use_Baluevfactor": false
+            }
+          },
+          "LC_IAC80_inst0": {
+            "args": {
+              "jitter_type": "additive"
+            },
+            "param_extensions": {
+              "instrument": {
+                "jitter": ""
+              }
+            },
+            "parametrisation": {
+              "log10": false,
+              "use_Baluevfactor": false
+            }
+          },
+          "LC_IAC80_inst1": {
+            "args": {
+              "jitter_type": "additive"
+            },
+            "param_extensions": {
+              "instrument": {
+                "jitter": ""
+              }
+            },
+            "parametrisation": {
+              "log10": false,
+              "use_Baluevfactor": false
+            }
+          },
+          "LC_TRAPPIST_inst": {
+            "args": {
+              "jitter_type": "multiplicative"
+            },
+            "param_extensions": {
+              "instrument": {
+                "jitter": ""
+              }
+            },
+            "parametrisation": {
+              "log10": false,
+              "use_Baluevfactor": false
+            }
+          }
+        },
+        "GP1D_models": {
+          "GPmodel4instrument": {
+            "LC_K2_inst": "LC",
+            "RV_CORALIE_inst": "RV",
+            "RV_SOPHIE_inst": "RV"
+          },
+          "GPmodel_definitions": {
+            "LC": {
+              "category": "QPGeorge",
+              "param_extensions": {
+                "GP": {
+                  "A": "",
+                  "P": "",
+                  "gamma": "",
+                  "tau": ""
+                }
+              },
+              "parametrisation": {
+                "log10": {
+                  "A": false,
+                  "P": false,
+                  "gamma": false,
+                  "tau": false
+                }
+              }
+            },
+            "RV": {
+              "category": "QPGeorge",
+              "param_extensions": {
+                "GP": {
+                  "A": "",
+                  "P": "",
+                  "gamma": "",
+                  "tau": ""
+                }
+              },
+              "parametrisation": {
+                "log10": {
+                  "A": false,
+                  "P": false,
+                  "gamma": false,
+                  "tau": false
+                }
+              }
+            }
+          },
+          "jittermodel_definitions": {
+            "LC_K2_inst": {
+              "args": {
+                "jitter_type": "additive"
+              },
+              "param_extensions": {
+                "instrument": {
+                  "jitter": ""
+                }
+              },
+              "parametrisation": {
+                "log10": false,
+                "use_Baluevfactor": false
+              }
+            },
+            "RV_CORALIE_inst": {
+              "args": {
+                "jitter_type": "additive"
+              },
+              "param_extensions": {
+                "instrument": {
+                  "jitter": ""
+                }
+              },
+              "parametrisation": {
+                "log10": false,
+                "use_Baluevfactor": false
+              }
+            },
+            "RV_SOPHIE_inst": {
+              "args": {
+                "jitter_type": "additive"
+              },
+              "param_extensions": {
+                "instrument": {
+                  "jitter": ""
+                }
+              },
+              "parametrisation": {
+                "log10": false,
+                "use_Baluevfactor": false
+              }
+            }
+          }
+        },
+        "duplicates": {
+          "LC_EulerCam_inst0_DeltaF": [
+            "LC_EulerCam_inst1_DeltaF"
+          ],
+          "LC_EulerCam_inst0_jitter": [
+            "LC_EulerCam_inst1_jitter"
+          ],
+          "LC_P": [
+            "RV_P"
+          ]
+        },
+        "frozens": [
+          "RV_SOPHIE_inst_DeltaRV",
+          "LC_TRAPPIST_inst_contam",
+          "LC_IAC80_inst0_contam",
+          "LC_EulerCam_inst1_contam",
+          "LC_EulerCam_inst0_contam",
+          "LC_IAC80_inst1_contam",
+          "LC_K2_inst_DeltaF"
+        ],
+        "frozen_values": {
+          "LC_EulerCam_inst0_contam": {
+            "unit": "wo unit",
+            "value": 0
+          },
+          "LC_EulerCam_inst1_contam": {
+            "unit": "wo unit",
+            "value": 0
+          },
+          "LC_IAC80_inst0_contam": {
+            "unit": "wo unit",
+            "value": 0
+          },
+          "LC_IAC80_inst1_contam": {
+            "unit": "wo unit",
+            "value": 0
+          },
+          "LC_K2_inst_DeltaF": {
+            "unit": "wo unit",
+            "value": 0.0
+          },
+          "LC_TRAPPIST_inst_contam": {
+            "unit": "wo unit",
+            "value": 0
+          },
+          "RV_SOPHIE_inst_DeltaRV": {
+            "unit": "[RV data unit]",
+            "value": 0.0
+          }
+        },
+        "joint_priors": {},
+        "individual_priors": {
+          "GP1D": {
+            "LC": {
+              "A": {
+                "args": {
+                  "vmax": 0.01,
+                  "vmin": 0.0
+                },
+                "category": "uniform",
+                "unit": null
+              },
+              "P": {
+                "args": {
+                  "vmax": 100.0,
+                  "vmin": 0.0
+                },
+                "category": "uniform",
+                "unit": null
+              },
+              "gamma": {
+                "args": {
+                  "vmax": 5.0,
+                  "vmin": 0.05
+                },
+                "category": "uniform",
+                "unit": null
+              },
+              "tau": {
+                "args": {
+                  "vmax": 100.0,
+                  "vmin": 1.0
+                },
+                "category": "uniform",
+                "unit": null
+              }
+            },
+            "RV": {
+              "A": {
+                "args": {
+                  "vmax": 0.1,
+                  "vmin": 0.0
+                },
+                "category": "uniform",
+                "unit": null
+              },
+              "gamma": {
+                "args": {
+                  "vmax": 5.0,
+                  "vmin": 0.05
+                },
+                "category": "uniform",
+                "unit": null
+              },
+              "tau": {
+                "args": {
+                  "vmax": 100.0,
+                  "vmin": 1.0
+                },
+                "category": "uniform",
+                "unit": null
+              }
+            }
+          },
+          "LDs": {
+            "A_LDKp": {
+              "ldc1": {
+                "args": {
+                  "mu": 0.5501,
+                  "sigma": 0.0025
+                },
+                "category": "normal",
+                "unit": null
+              },
+              "ldc2": {
+                "args": {
+                  "mu": 0.1191,
+                  "sigma": 0.0054
+                },
+                "category": "normal",
+                "unit": null
+              }
+            },
+            "A_LDNG": {
+              "ldc1": {
+                "args": {
+                  "mu": 0.4861,
+                  "sigma": 0.0021
+                },
+                "category": "normal",
+                "unit": null
+              },
+              "ldc2": {
+                "args": {
+                  "mu": 0.4861,
+                  "sigma": 0.0021
+                },
+                "category": "normal",
+                "unit": null
+              }
+            },
+            "A_LDR": {
+              "ldc1": {
+                "args": {
+                  "mu": 0.4781,
+                  "sigma": 0.0022
+                },
+                "category": "normal",
+                "unit": null
+              },
+              "ldc2": {
+                "args": {
+                  "mu": 0.1304,
+                  "sigma": 0.0055
+                },
+                "category": "normal",
+                "unit": null
+              }
+            },
+            "A_LDz": {
+              "ldc1": {
+                "args": {
+                  "mu": 0.3412,
+                  "sigma": 0.0013
+                },
+                "category": "normal",
+                "unit": null
+              },
+              "ldc2": {
+                "args": {
+                  "mu": 0.1269,
+                  "sigma": 0.0039
+                },
+                "category": "normal",
+                "unit": null
+              }
+            }
+          },
+          "instruments": {
+            "LC": {
+              "EulerCam": {
+                "inst0": {
+                  "DeltaF": {
+                    "args": {
+                      "sigma": 0.05,
+                      "mu": 0.0
+                    },
+                    "category": "normal",
+                    "unit": "wo unit"
+                  },
+                  "jitter": {
+                    "args": {
+                      "vmax": 0.05,
+                      "vmin": 0.0
+                    },
+                    "category": "uniform",
+                    "unit": null
+                  }
+                },
+                "inst1": {}
+              },
+              "IAC80": {
+                "inst0": {
+                  "DeltaF": {
+                    "args": {
+                      "sigma": 0.01,
+                      "mu": 0.0
+                    },
+                    "category": "normal",
+                    "unit": "wo unit"
+                  },
+                  "jitter": {
+                    "args": {
+                      "vmax": 0.05,
+                      "vmin": 0.0
+                    },
+                    "category": "uniform",
+                    "unit": null
+                  }
+                },
+                "inst1": {
+                  "DeltaF": {
+                    "args": {
+                      "sigma": 0.01,
+                      "mu": 0.0
+                    },
+                    "category": "normal",
+                    "unit": "wo unit"
+                  },
+                  "jitter": {
+                    "args": {
+                      "vmax": 0.05,
+                      "vmin": 0.0
+                    },
+                    "category": "uniform",
+                    "unit": null
+                  }
+                }
+              },
+              "K2": {
+                "inst": {
+                  "contam": {
+                    "args": {
+                      "vmax": 0.01,
+                      "vmin": 0.0
+                    },
+                    "category": "uniform",
+                    "unit": "wo unit"
+                  },
+                  "jitter": {
+                    "args": {
+                      "vmax": 0.001,
+                      "vmin": 0.0
+                    },
+                    "category": "uniform",
+                    "unit": null
+                  }
+                }
+              },
+              "TRAPPIST": {
+                "inst": {
+                  "DeltaF": {
+                    "args": {
+                      "mu": 0.0,
+                      "sigma": 0.001
+                    },
+                    "category": "normal",
+                    "unit": "wo unit"
+                  },
+                  "jitter": {
+                    "args": {
+                      "vmax": 0.05,
+                      "vmin": 0.0
+                    },
+                    "category": "uniform",
+                    "unit": null
+                  }
+                }
+              }
+            },
+            "RV": {
+              "CORALIE": {
+                "inst": {
+                  "DeltaRV": {
+                    "args": {
+                      "mu": 0.05,
+                      "sigma": 0.01
+                    },
+                    "category": "normal",
+                    "unit": "[RV data unit]"
+                  },
+                  "jitter": {
+                    "args": {
+                      "vmax": 0.005,
+                      "vmin": 0.0
+                    },
+                    "category": "uniform",
+                    "unit": null
+                  }
+                }
+              },
+              "SOPHIE": {
+                "inst": {
+                  "jitter": {
+                    "args": {
+                      "vmax": 0.005,
+                      "vmin": 0.0
+                    },
+                    "category": "uniform",
+                    "unit": null
+                  }
+                }
+              }
+            }
+          },
+          "planets": {
+            "b": {
+              "K": {
+                "args": {
+                  "vmax": 0.1,
+                  "vmin": 0.0
+                },
+                "category": "uniform",
+                "unit": null
+              },
+              "P": {
+                "args": {
+                  "mu": 4.5334,
+                  "sigma": 0.003
+                },
+                "category": "normal",
+                "unit": null
+              },
+              "Rrat": {
+                "args": {
+                  "mu": 0.097,
+                  "sigma": 0.01,
+                  "lims": [
+                    0.0,
+                    1.0
+                  ]
+                },
+                "category": "normal",
+                "unit": null
+              },
+              "cosinc": {
+                "args": {
+                  "mu": 0.0,
+                  "sigma": 0.1,
+                  "lims": [
+                    0.0,
+                    1.0
+                  ]
+                },
+                "category": "normal",
+                "unit": "w/o unit"
+              },
+              "ecosw": {
+                "args": {
+                  "mu": 0.0,
+                  "sigma": 0.05,
+                  "lims": [
+                    -1,
+                    1
+                  ]
+                },
+                "category": "normal",
+                "unit": "w/o unit"
+              },
+              "esinw": {
+                "args": {
+                  "mu": 0.0,
+                  "sigma": 0.05,
+                  "lims": [
+                    -1,
+                    1
+                  ]
+                },
+                "category": "normal",
+                "unit": "w/o unit"
+              },
+              "tic": {
+                "args": {
+                  "mu": 57741.00885442065,
+                  "sigma": 0.1
+                },
+                "category": "normal",
+                "unit": null
+              }
+            }
+          },
+          "stars": {
+            "A": {
+              "rho": {
+                "args": {
+                  "mu": 0.7,
+                  "sigma": 0.05,
+                  "lims": [
+                    0,
+                    2
+                  ]
+                },
+                "category": "normal",
+                "unit": null
+              },
+              "v0": {
+                "args": {
+                  "mu": 0.7,
+                  "sigma": 0.05,
+                  "lims": [
+                    0,
+                    2
+                  ]
+                },
+                "category": "normal",
+                "unit": null
+              }
+            }
+          },
+          "sys_WASP-151": {}
+        }
+      },
+      "public_ingestion": {
+        "LC_WASP-151_K2.txt": {
+          "dataset": "LC_WASP-151_K2_0",
+          "instrument_category": "LC",
+          "rows": 499,
+          "columns": [
+            "time",
+            "flux",
+            "flux_err",
+            "inst_flag"
+          ],
+          "observation_columns": [
+            "time",
+            "flux",
+            "flux_err"
+          ]
+        },
+        "LC_WASP-151_EulerCam.txt": {
+          "dataset": "LC_WASP-151_EulerCam_0",
+          "instrument_category": "LC",
+          "rows": 148,
+          "columns": [
+            "time",
+            "flux",
+            "flux_err",
+            "inst_flag"
+          ],
+          "observation_columns": [
+            "time",
+            "flux",
+            "flux_err"
+          ]
+        },
+        "LC_WASP-151_EulerCam_1.txt": {
+          "dataset": "LC_WASP-151_EulerCam_1",
+          "instrument_category": "LC",
+          "rows": 177,
+          "columns": [
+            "time",
+            "flux",
+            "flux_err",
+            "inst_flag"
+          ],
+          "observation_columns": [
+            "time",
+            "flux",
+            "flux_err"
+          ]
+        },
+        "LC_WASP-151_IAC80.txt": {
+          "dataset": "LC_WASP-151_IAC80_0",
+          "instrument_category": "LC",
+          "rows": 176,
+          "columns": [
+            "time",
+            "flux",
+            "flux_err",
+            "inst_flag"
+          ],
+          "observation_columns": [
+            "time",
+            "flux",
+            "flux_err"
+          ]
+        },
+        "LC_WASP-151_IAC80_1.txt": {
+          "dataset": "LC_WASP-151_IAC80_1",
+          "instrument_category": "LC",
+          "rows": 192,
+          "columns": [
+            "time",
+            "flux",
+            "flux_err",
+            "inst_flag"
+          ],
+          "observation_columns": [
+            "time",
+            "flux",
+            "flux_err"
+          ]
+        },
+        "LC_WASP-151_TRAPPIST.txt": {
+          "dataset": "LC_WASP-151_TRAPPIST_0",
+          "instrument_category": "LC",
+          "rows": 473,
+          "columns": [
+            "time",
+            "flux",
+            "flux_err",
+            "inst_flag"
+          ],
+          "observation_columns": [
+            "time",
+            "flux",
+            "flux_err"
+          ]
+        },
+        "RV_WASP-151_SOPHIE.txt": {
+          "dataset": "RV_WASP-151_SOPHIE_0",
+          "instrument_category": "RV",
+          "rows": 29,
+          "columns": [
+            "time",
+            "RV",
+            "RV_err",
+            "inst_flag"
+          ],
+          "observation_columns": [
+            "time",
+            "RV",
+            "RV_err"
+          ]
+        },
+        "RV_WASP-151_CORALIE.txt": {
+          "dataset": "RV_WASP-151_CORALIE_0",
+          "instrument_category": "RV",
+          "rows": 7,
+          "columns": [
+            "time",
+            "RV",
+            "RV_err",
+            "inst_flag"
+          ],
+          "observation_columns": [
+            "time",
+            "RV",
+            "RV_err"
+          ]
+        }
+      },
+      "ordered_parameters": [
+        {
+          "name": "A_LDKp_ldc1",
+          "unit": null,
+          "value": 0.5473859234917486
+        },
+        {
+          "name": "A_LDKp_ldc2",
+          "unit": null,
+          "value": 0.12062808388948075
+        },
+        {
+          "name": "b_Rrat",
+          "unit": null,
+          "value": 0.09121399748031464
+        },
+        {
+          "name": "b_P",
+          "unit": null,
+          "value": 4.526119962269821
+        },
+        {
+          "name": "b_tic",
+          "unit": null,
+          "value": 57741.13544804652
+        },
+        {
+          "name": "b_ecosw",
+          "unit": "w/o unit",
+          "value": -0.03394430758110272
+        },
+        {
+          "name": "b_esinw",
+          "unit": "w/o unit",
+          "value": 0.0745694813062144
+        },
+        {
+          "name": "b_cosinc",
+          "unit": "w/o unit",
+          "value": 0.2205930082725455
+        },
+        {
+          "name": "A_rho",
+          "unit": null,
+          "value": 0.7502026948939439
+        },
+        {
+          "name": "A_LDNG_ldc1",
+          "unit": null,
+          "value": 0.4876484740093821
+        },
+        {
+          "name": "A_LDNG_ldc2",
+          "unit": null,
+          "value": 0.48413474887635494
+        },
+        {
+          "name": "A_LDR_ldc1",
+          "unit": null,
+          "value": 0.4753414625309522
+        },
+        {
+          "name": "A_LDR_ldc2",
+          "unit": null,
+          "value": 0.13538907857690163
+        },
+        {
+          "name": "A_LDz_ldc1",
+          "unit": null,
+          "value": 0.34101791066375475
+        },
+        {
+          "name": "A_LDz_ldc2",
+          "unit": null,
+          "value": 0.12590308445493067
+        },
+        {
+          "name": "LC_K2_inst_contam",
+          "unit": "wo unit",
+          "value": 0.00425830290295828
+        },
+        {
+          "name": "LC_EulerCam_inst0_DeltaF",
+          "unit": "wo unit",
+          "value": 0.046373121587929125
+        },
+        {
+          "name": "LC_IAC80_inst0_DeltaF",
+          "unit": "wo unit",
+          "value": 2.8459158968110197e-05
+        },
+        {
+          "name": "LC_IAC80_inst1_DeltaF",
+          "unit": "wo unit",
+          "value": -0.00879536343009052
+        },
+        {
+          "name": "LC_TRAPPIST_inst_DeltaF",
+          "unit": "wo unit",
+          "value": -0.0008053665180656158
+        },
+        {
+          "name": "b_K",
+          "unit": null,
+          "value": 0.0866309157883366
+        },
+        {
+          "name": "RV_CORALIE_inst_DeltaRV",
+          "unit": "[RV data unit]",
+          "value": 0.05338589050999802
+        },
+        {
+          "name": "A_v0",
+          "unit": null,
+          "value": 0.8196182632968863
+        },
+        {
+          "name": "LC_K2_inst_jitter",
+          "unit": null,
+          "value": 0.00012062866599032373
+        },
+        {
+          "name": "LC_A",
+          "unit": null,
+          "value": 0.006030601284109274
+        },
+        {
+          "name": "LC_P",
+          "unit": null,
+          "value": 34.27638337743084
+        },
+        {
+          "name": "LC_tau",
+          "unit": null,
+          "value": 42.28519889144546
+        },
+        {
+          "name": "LC_gamma",
+          "unit": null,
+          "value": 4.383511366886116
+        },
+        {
+          "name": "RV_SOPHIE_inst_jitter",
+          "unit": null,
+          "value": 0.0033465689148113615
+        },
+        {
+          "name": "RV_CORALIE_inst_jitter",
+          "unit": null,
+          "value": 0.0031245175104779995
+        },
+        {
+          "name": "RV_A",
+          "unit": null,
+          "value": 0.08423424376202573
+        },
+        {
+          "name": "RV_tau",
+          "unit": null,
+          "value": 76.60460130289049
+        },
+        {
+          "name": "RV_gamma",
+          "unit": null,
+          "value": 1.011403654864916
+        },
+        {
+          "name": "LC_EulerCam_inst0_jitter",
+          "unit": null,
+          "value": 0.004785625830619356
+        },
+        {
+          "name": "LC_IAC80_inst0_jitter",
+          "unit": null,
+          "value": 0.03136244860256344
+        },
+        {
+          "name": "LC_IAC80_inst1_jitter",
+          "unit": null,
+          "value": 0.0008064603347508415
+        },
+        {
+          "name": "LC_TRAPPIST_inst_jitter",
+          "unit": null,
+          "value": 0.027839259619714438
+        }
+      ],
+      "results": {
+        "posterior": -271247.07550337946,
+        "likelihood": -271337.034701194,
+        "prior": 89.95919781449005,
+        "sum_of_dataset_likelihoods": -293384.3339318792
+      },
+      "dataset_log_likelihoods": {
+        "LC_WASP-151_EulerCam_0": -8895.252619426434,
+        "LC_WASP-151_EulerCam_1": -10288.509313141218,
+        "LC_WASP-151_IAC80_0": 441.3773399483374,
+        "LC_WASP-151_IAC80_1": 636.1704310030834,
+        "LC_WASP-151_K2_0": -196988.96270504227,
+        "LC_WASP-151_TRAPPIST_0": 1242.1127824456007,
+        "RV_WASP-151_CORALIE_0": -41161.67599634108,
+        "RV_WASP-151_SOPHIE_0": -38369.59385132523
+      }
+    }
+  }
+}
