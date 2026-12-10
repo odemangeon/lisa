@@ -1,0 +1,1510 @@
+{
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "python": "3.11.11",
+  "versions": {
+    "numpy": "2.1.3",
+    "scipy": "1.17.1",
+    "pandas": "2.3.3",
+    "batman-package": "2.5.3",
+    "george": "0.4.4",
+    "radvel": "1.5.1",
+    "kelp": "0.5.1.dev32+g219a92284",
+    "emcee": "3.1.6"
+  },
+  "timeout_seconds": 30,
+  "jobs": 3,
+  "discovery": {
+    "loaded_slots": 66,
+    "unittest_tests_run": 66,
+    "loader_errors": [
+      "Failed to import test module: test_LC_param_file_decorrelation\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_LC_param_file_decorrelation.py\", line 18, in <module>\n    from lisa.posterior.core.datasetsfile_db import DatasetsFileDb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n",
+      "Failed to import test module: test_source_posterior_core_datasetsfile_db\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_datasetsfile_db.py\", line 12, in <module>\n    import lisa.posterior.core.datasetsfile_db as dfdb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n",
+      "Failed to import test module: test_source_posterior_core_likelihood\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_likelihood.py\", line 11, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n",
+      "Failed to import test module: test_source_posterior_core_manager_prior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_manager_prior.py\", line 13, in <module>\n    import lisa.posterior.core.prior.manager_prior as mgr\nModuleNotFoundError: No module named 'lisa.posterior.core.prior.manager_prior'\n",
+      "Failed to import test module: test_source_posterior_core_posterior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_posterior.py\", line 22, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n",
+      "Failed to import test module: test_source_posterior_core_prior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_prior.py\", line 15, in <module>\n    from lisa.posterior.exoplanet.model.gravgroup import GravGroup\nImportError: cannot import name 'GravGroup' from 'lisa.posterior.exoplanet.model.gravgroup' (<repo>/lisa/posterior/exoplanet/model/gravgroup/__init__.py)\n",
+      "Failed to import test module: test_source_posterior_exop_model\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_exop_model.py\", line 16, in <module>\n    import lisa.posterior.core.prior.manager_prior as mgrp\nModuleNotFoundError: No module named 'lisa.posterior.core.prior.manager_prior'\n",
+      "Failed to import test module: test_source_tools_miscellaneous\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_tools_miscellaneous.py\", line 11, in <module>\n    from lisa.tools.miscellaneous import (interpret_data_filename, get_filename_from_file_path,\nImportError: cannot import name 'interpret_data_filename' from 'lisa.tools.miscellaneous' (<repo>/lisa/tools/miscellaneous.py)\n"
+    ],
+    "outcomes": {
+      "test_0_source_tools_default_folders_data_run.TestMethods.test_posterior_instance_creation_basic": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_0_source_tools_default_folders_data_run.py\", line 66, in test_posterior_instance_creation_basic\n    i_runfolder_no = self.ChildRunfolder()\n                     ^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_0_source_tools_default_folders_data_run.py\", line 43, in __init__\n    self.object_name = \"testobject\"\n    ^^^^^^^^^^^^^^^^\nAttributeError: property 'object_name' of 'TestMethods.setUp.<locals>.ChildRunfolder' object has no setter\n"
+      },
+      "test_1_source_posterior_core_posterior.TestMethods.test_posterior_instance_creation_basic": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_1_source_posterior_core_posterior.py\", line 30, in test_posterior_instance_creation_basic\n    post_instance = pst.Posterior(object_name=\"TEST\")\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Posterior.__init__() got an unexpected keyword argument 'object_name'\n"
+      },
+      "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_manage_dataset_associated_to_inst_category_database": {
+        "status": "pass"
+      },
+      "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_manage_default_instrument_instance": {
+        "status": "pass"
+      },
+      "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_manage_instrument_instance_associated_to_inst_name_database": {
+        "status": "pass"
+      },
+      "test_3_source_posterior_exoplanet_indicator.TestMethods.test_default_properties": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_3_source_posterior_exoplanet_indicator.py\", line 44, in setUp\n    self.post_instance = Posterior(object_name=self.obj_name)\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Posterior.__init__() got an unexpected keyword argument 'object_name'\n"
+      },
+      "unittest.loader._FailedTest.test_LC_param_file_decorrelation": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_LC_param_file_decorrelation\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_LC_param_file_decorrelation.py\", line 18, in <module>\n    from lisa.posterior.core.datasetsfile_db import DatasetsFileDb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n\n"
+      },
+      "test_planetstarmodel.TestMethods.test_keplerian_models": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+      },
+      "test_planetstarmodel.TestMethods.test_occultation_models": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+      },
+      "test_planetstarmodel.TestMethods.test_orbital_model": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+      },
+      "test_planetstarmodel.TestMethods.test_phasecurve_models": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+      },
+      "test_planetstarmodel.TestMethods.test_transit_models": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+      },
+      "test_secondaryparameters_exop.TestMethods.test_get_secondary_chains": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_secondaryparameters_exop.py\", line 53, in setUp\n    self.model = GravGroup(name=\"WASP-76\", dataset_db=dataset_db, instmodel4dataset=None, l_instmod_fullnames=[], stars=1, planets=2, run_folder=None)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Core_Model.__init__() got an unexpected keyword argument 'dataset_db'\n"
+      },
+      "test_source_posterior_core_databasefunc.TestMethods.test_DatabaseFunc_updateinstdb": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_databasefunc.TestMethods.test_DatabaseInstLvlDataset_setgetitem": {
+        "status": "failure",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_databasefunc.py\", line 41, in test_DatabaseInstLvlDataset_setgetitem\n    self.assertEqual(db[\"RV_K2-19_HARPS_0\"], \"bingo\")\nAssertionError: {} != 'bingo'\n"
+      },
+      "test_source_posterior_core_databasefunc.TestMethods.test_basics_creation_DatabaseFunc": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_databasefunc.TestMethods.test_basics_creation_DatabaseInstLvlDataset": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_dataset.TestMethods.test_manage_default_instrument_instance": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_dataset.py\", line 27, in setUp\n    class _Basic_Dataset(dst.Dataset):\n                         ^^^^^^^^^^^\nAttributeError: module 'lisa.posterior.core.dataset_and_instrument.dataset' has no attribute 'Dataset'\n"
+      },
+      "test_source_posterior_core_datasetinst_datasetdb.TestMethods.test_Nesteddict_defgetitem": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_datasetinst_datasetdb.py\", line 32, in test_Nesteddict_defgetitem\n    db[\"RV\"][\"HARPS\"][\"0\"] = dataset_HARPS\n    ~~^^^^^^\n  File \"<repo>/lisa/posterior/core/dataset_and_instrument/dataset_database.py\", line 38, in __getitem__\n    fileinfo = manager_inst.interpret_data_filename(key, raise_error=True)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/lisa/posterior/core/dataset_and_instrument/manager_dataset_instrument.py\", line 310, in interpret_data_filename\n    valid, dataset_subclass = self.validate_dataset_filename(file_name=data_file_name)\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/lisa/posterior/core/dataset_and_instrument/manager_dataset_instrument.py\", line 258, in validate_dataset_filename\n    return valid, dataset_subclass\n           ^^^^^\nUnboundLocalError: cannot access local variable 'valid' where it is not associated with a value\n"
+      },
+      "unittest.loader._FailedTest.test_source_posterior_core_datasetsfile_db": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_source_posterior_core_datasetsfile_db\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_datasetsfile_db.py\", line 12, in <module>\n    import lisa.posterior.core.datasetsfile_db as dfdb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n\n"
+      },
+      "test_source_posterior_core_instmodel4dataset.TestMethods.test_copy": {
+        "status": "pass"
+      },
+      "test_source_posterior_core_instrument.TestMethods.test_create_model_instance_with_params": {
+        "status": "failure",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_instrument.py\", line 45, in test_create_model_instance_with_params\n    self.assertEqual(inst_instance.full_name, \"K2\")\nAssertionError: 'LC_K2' != 'K2'\n- LC_K2\n+ K2\n\n"
+      },
+      "test_source_posterior_core_instrument.TestMethods.test_create_model_instance_without_params": {
+        "status": "failure",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_instrument.py\", line 37, in test_create_model_instance_without_params\n    self.assertEqual(inst_model_def.name, \"default\")\nAssertionError: <lisa.tools.name.Name object at 0x160364ed0> != 'default'\n"
+      },
+      "test_source_posterior_core_instrument.TestMethods.test_instrument_and_default_instrument": {
+        "status": "failure",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_instrument.py\", line 31, in test_instrument_and_default_instrument\n    self.assertEqual(\"K2\", inst_instance.name)\nAssertionError: 'K2' != <lisa.tools.name.Name object at 0x1627d0c50>\n"
+      },
+      "unittest.loader._FailedTest.test_source_posterior_core_likelihood": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_source_posterior_core_likelihood\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_likelihood.py\", line 11, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n\n"
+      },
+      "unittest.loader._FailedTest.test_source_posterior_core_manager_prior": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_source_posterior_core_manager_prior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_manager_prior.py\", line 13, in <module>\n    import lisa.posterior.core.prior.manager_prior as mgr\nModuleNotFoundError: No module named 'lisa.posterior.core.prior.manager_prior'\n\n"
+      },
+      "test_source_posterior_core_model_coremodel.TestMethods.test_basics": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_model_coremodel.py\", line 38, in setUp\n    class FakeModel(cmdl.Core_Model):\n  File \"<repo>/lisa/tools/metaclasses.py\", line 48, in __init__\n    raise AttributeError(\"class '{}' requires attribute {}\".format(name, missing_attrs))\nAttributeError: class 'FakeModel' requires attribute ['instcat_model_classes', 'noise_model_classes', 'has_model_paramfile']\n"
+      },
+      "test_source_posterior_core_model_coremodel.TestMethods.test_manage_paramcontainers": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_model_coremodel.py\", line 38, in setUp\n    class FakeModel(cmdl.Core_Model):\n  File \"<repo>/lisa/tools/metaclasses.py\", line 48, in __init__\n    raise AttributeError(\"class '{}' requires attribute {}\".format(name, missing_attrs))\nAttributeError: class 'FakeModel' requires attribute ['instcat_model_classes', 'noise_model_classes', 'has_model_paramfile']\n"
+      },
+      "test_source_posterior_core_model_paramcontainer_database.TestMethods.test_operations_instrumentparamcontainers": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_model_paramcontainer_database.py\", line 67, in test_operations_instrumentparamcontainers\n    self.parcont_db.add_an_instrument_model(instrument=HARPS, name=\"default\")\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'ParamContainerDatabase' object has no attribute 'add_an_instrument_model'\n"
+      },
+      "test_source_posterior_core_model_paramcontainer_database.TestMethods.test_operations_standardparamcontainers": {
+        "status": "failure",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_model_paramcontainer_database.py\", line 50, in test_operations_standardparamcontainers\n    self.assertCountEqual(self.parcont_db.paramcont_categories,\nAssertionError: Element counts were not equal:\nFirst has 0, Second has 1:  'instruments'\n"
+      },
+      "unittest.loader._FailedTest.test_source_posterior_core_posterior": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_source_posterior_core_posterior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_posterior.py\", line 22, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n\n"
+      },
+      "unittest.loader._FailedTest.test_source_posterior_core_prior": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_source_posterior_core_prior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_core_prior.py\", line 15, in <module>\n    from lisa.posterior.exoplanet.model.gravgroup import GravGroup\nImportError: cannot import name 'GravGroup' from 'lisa.posterior.exoplanet.model.gravgroup' (<repo>/lisa/posterior/exoplanet/model/gravgroup/__init__.py)\n\n"
+      },
+      "unittest.loader._FailedTest.test_source_posterior_exop_model": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_source_posterior_exop_model\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_posterior_exop_model.py\", line 16, in <module>\n    import lisa.posterior.core.prior.manager_prior as mgrp\nModuleNotFoundError: No module named 'lisa.posterior.core.prior.manager_prior'\n\n"
+      },
+      "test_source_posterior_exop_model_celestialbody.TestMethods.test_basics": {
+        "status": "pass"
+      },
+      "test_source_tools_category.TestMethods.test_MandatoryReadOnlyAttr": {
+        "status": "pass"
+      },
+      "test_source_tools_category.TestMethods.test_assertion_errors": {
+        "status": "pass"
+      },
+      "test_source_tools_category.TestMethods.test_assertion_errors2": {
+        "status": "pass"
+      },
+      "test_source_tools_category.TestMethods.test_basics": {
+        "status": "pass"
+      },
+      "test_source_tools_database_with_instrument_level.TestMethods.test_add_rm_get_instcatlevel": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_database_with_instrument_level.py\", line 32, in test_add_rm_get_instcatlevel\n    self.assertCountEqual(self.db.inst_categories, [\"RV\", \"LC\"])\n                          ^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'DatabaseInstLevel' object has no attribute 'inst_categories'\n"
+      },
+      "test_source_tools_database_with_instrument_level.TestMethods.test_add_rm_get_instmodellevel": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_database_with_instrument_level.py\", line 52, in test_add_rm_get_instmodellevel\n    self.assertCountEqual(self.db.get_instmodels(inst_cat=\"RV\", inst_name=\"HARPS\"),\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: DatabaseInstLevel.get_instmodels() got an unexpected keyword argument 'inst_cat'\n"
+      },
+      "test_source_tools_database_with_instrument_level.TestMethods.test_add_rm_get_instnamelevel": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_database_with_instrument_level.py\", line 41, in test_add_rm_get_instnamelevel\n    self.assertCountEqual(self.db.get_instnames(inst_cat=\"RV\"), [\"HARPS\", \"SOPHIE\"])\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: DatabaseInstLevel.get_instnames() got an unexpected keyword argument 'inst_cat'\n"
+      },
+      "test_source_tools_database_with_instrument_level.TestMethods.test_addget_object": {
+        "status": "failure",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_database_with_instrument_level.py\", line 63, in test_addget_object\n    self.assertEqual(self.db[\"HARPS_default\"], \"test\")\nAssertionError: {} != 'test'\n"
+      },
+      "test_source_tools_database_with_instrument_level.TestMethods.test_hasatleast1instmod": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_database_with_instrument_level.py\", line 71, in test_hasatleast1instmod\n    self.assertTrue(self.db.hasatleast1instmod(inst_name=\"HARPS\", inst_cat=\"RV\"))\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: DatabaseInstLevel.hasatleast1instmod() got an unexpected keyword argument 'inst_cat'\n"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_DataFolder_basics": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_default_folders_data_run.py\", line 125, in test_DataFolder_basics\n    instance = self.TestClass(object_name=\"Test\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_tools_default_folders_data_run.py\", line 42, in __init__\n    RunFolder.__init__(self, run_folder=run_folder)\nTypeError: RunFolder.__init__() got an unexpected keyword argument 'run_folder'\n"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_RunFolder_basics": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_default_folders_data_run.py\", line 54, in test_RunFolder_basics\n    instance = self.TestClass(object_name=\"Test\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_tools_default_folders_data_run.py\", line 42, in __init__\n    RunFolder.__init__(self, run_folder=run_folder)\nTypeError: RunFolder.__init__() got an unexpected keyword argument 'run_folder'\n"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_def_absolute_datafolder_doesnt_exist_create": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_def_absolute_datafolder_doesnt_exist_dont_create": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_def_absolute_runfolder_doesnt_exist_create": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_def_absolute_runfolder_doesnt_exist_dont_create": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_def_default_datafolder_doesnt_exist_create": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_def_default_datafolder_doesnt_exist_dont_create": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+      },
+      "test_source_tools_default_folders_data_run.TestMethods.test_def_default_runfolder_doesnt_exist_dont_create": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+      },
+      "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb": {
+        "status": "pass"
+      },
+      "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl2_keys": {
+        "status": "pass"
+      },
+      "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl2_values": {
+        "status": "pass"
+      },
+      "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl3_keys": {
+        "status": "pass"
+      },
+      "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl3_values": {
+        "status": "pass"
+      },
+      "test_source_tools_dico_database.TestMethods.test_Nesteddict_wlvl": {
+        "status": "pass"
+      },
+      "test_source_tools_dico_database.TestMethods.test_lock": {
+        "status": "pass"
+      },
+      "test_source_tools_function_w_doc.TestMethods.test_basics": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_function_w_doc.py\", line 40, in test_basics\n    self.assertListEqual(docfunc.arg_list, [\"x\", \"y\"])\n                         ^^^^^^^^^^^^^^^^\nAttributeError: 'DocFunction' object has no attribute 'arg_list'\n"
+      },
+      "test_source_tools_lockabledict.TestMethods.test_basics": {
+        "status": "pass"
+      },
+      "test_source_tools_lockabledict.TestMethods.test_basics_copy": {
+        "status": "pass"
+      },
+      "test_source_tools_lockabledict.TestMethods.test_basics_lock": {
+        "status": "pass"
+      },
+      "unittest.loader._FailedTest.test_source_tools_miscellaneous": {
+        "status": "error",
+        "traceback": "ImportError: Failed to import test module: test_source_tools_miscellaneous\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 419, in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 362, in _get_module_from_name\n    __import__(name)\n  File \"<scratch>/unit_tests/test_source_tools_miscellaneous.py\", line 11, in <module>\n    from lisa.tools.miscellaneous import (interpret_data_filename, get_filename_from_file_path,\nImportError: cannot import name 'interpret_data_filename' from 'lisa.tools.miscellaneous' (<repo>/lisa/tools/miscellaneous.py)\n\n"
+      },
+      "test_source_tools_name.TestMethods.test_check_name_functions": {
+        "status": "pass"
+      },
+      "test_source_tools_name.TestMethods.test_class_Name": {
+        "status": "error",
+        "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_name.py\", line 48, in test_class_Name\n    testinst = self.TestClass(name=\"test\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_tools_name.py\", line 30, in __init__\n    super(TestClass, self).__init__(name, name_prefix)\n                                          ^^^^^^^^^^^\nNameError: name 'name_prefix' is not defined\n"
+      }
+    },
+    "exit_code": 0,
+    "diagnostic_tail": [
+      "expected: {'A': {'i': [1], 'ii': [2]}, 'B': {'ii': [2]}, 'C': {'iii': [3]}}",
+      "2026-12-10 21:41:13,534 - root - INFO - lvl1 = 'a' no sort:",
+      "res: [1, 2]",
+      "expected: [1, 2]",
+      "2026-12-10 21:41:13,535 - root - INFO - lvl1 = 'A' sort by lvl 1:",
+      "res: defaultdict(<class 'list'>, {'A': [1, 2]})",
+      "expected: {'A': [2, 2]}",
+      "2026-12-10 21:41:13,535 - root - INFO - lvl1 = 'A' sort by lvl 2 and lvl 3:",
+      "res: {'a': {'i': [1]}, 'b': {'ii': [2]}}",
+      "expected: {'a': {'i': [1]}, 'b': {'ii': [2]}}",
+      "2026-12-10 21:41:13,535 - root - INFO - lvl1 = 'A' sort by lvl 1 and lvl 2:",
+      "res: {'A': defaultdict(<class 'list'>, {'a': [1], 'b': [2]})}",
+      "expected: {'A': {'a': [1], 'b': [2]}}",
+      "2026-12-10 21:41:13,535 - root - INFO - lvl1 = 'A' sort by lvl 1 and lvl 3:",
+      "res: {'A': defaultdict(<class 'list'>, {'i': [1], 'ii': [2]})}",
+      "expected: {'A': {'i': [1], 'ii': [2]}}",
+      "2026-12-10 21:41:13,535 - root - INFO - lvl2 = 'b' no sort:",
+      "res: [2, 2]",
+      "expected: [2, 2]",
+      "2026-12-10 21:41:13,535 - root - INFO - lvl2 = 'ii' no sort:",
+      "res: [2]",
+      "expected: [2]",
+      "2026-12-10 21:41:13,535 - root - INFO - lvl2 = 'ii' no sort:",
+      "res: [1]",
+      "expected: [1]"
+    ]
+  },
+  "modules": {
+    "test_0_source_tools_default_folders_data_run": {
+      "source": "tests/unit_tests/test_0_source_tools_default_folders_data_run.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_posterior_instance_creation_basic",
+          "line": 65,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_0_source_tools_default_folders_data_run.TestMethods.test_posterior_instance_creation_basic": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_0_source_tools_default_folders_data_run.py\", line 66, in test_posterior_instance_creation_basic\n    i_runfolder_no = self.ChildRunfolder()\n                     ^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_0_source_tools_default_folders_data_run.py\", line 43, in __init__\n    self.object_name = \"testobject\"\n    ^^^^^^^^^^^^^^^^\nAttributeError: property 'object_name' of 'TestMethods.setUp.<locals>.ChildRunfolder' object has no setter\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_1_source_posterior_core_posterior": {
+      "source": "tests/unit_tests/test_1_source_posterior_core_posterior.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_posterior_instance_creation_basic",
+          "line": 29,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_1_source_posterior_core_posterior.TestMethods.test_posterior_instance_creation_basic": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_1_source_posterior_core_posterior.py\", line 30, in test_posterior_instance_creation_basic\n    post_instance = pst.Posterior(object_name=\"TEST\")\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Posterior.__init__() got an unexpected keyword argument 'object_name'\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_2_source_posterior_core_manager_inst_dataset": {
+      "source": "tests/unit_tests/test_2_source_posterior_core_manager_inst_dataset.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_manage_dataset_associated_to_inst_category_database",
+          "line": 36,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_manage_instrument_instance_associated_to_inst_name_database",
+          "line": 56,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_manage_default_instrument_instance",
+          "line": 78,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 3,
+        "unittest_tests_run": 3,
+        "loader_errors": [],
+        "outcomes": {
+          "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_manage_dataset_associated_to_inst_category_database": {
+            "status": "pass"
+          },
+          "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_manage_default_instrument_instance": {
+            "status": "pass"
+          },
+          "test_2_source_posterior_core_manager_inst_dataset.TestMethods.test_manage_instrument_instance_associated_to_inst_name_database": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \"",
+          "2026-12-10 21:40:37,247 - root - INFO - Beginning of test test_manage_dataset_associated_to_inst_category_database",
+          "2026-12-10 21:40:37,247 - root - INFO - Available instrument categories: []",
+          "2026-12-10 21:40:37,247 - root - INFO - Available instrument categories: ['LC']",
+          "2026-12-10 21:40:37,247 - root - INFO - Available instrument categories: []",
+          "2026-12-10 21:40:37,248 - root - INFO - Beginning of test test_manage_default_instrument_instance",
+          "2026-12-10 21:40:37,248 - root - INFO - Available instruments: {}",
+          "2026-12-10 21:40:37,248 - root - INFO - Available instruments: {'LC': ['K2']}",
+          "2026-12-10 21:40:37,248 - root - INFO - Beginning of test test_manage_instrument_instance_associated_to_inst_name_database",
+          "2026-12-10 21:40:37,248 - root - INFO - Available instruments: {}",
+          "2026-12-10 21:40:37,248 - root - INFO - Available instruments: {'LC': ['K2']}",
+          "2026-12-10 21:40:37,249 - root - INFO - Available instrument: {}"
+        ]
+      }
+    },
+    "test_3_source_posterior_exoplanet_indicator": {
+      "source": "tests/unit_tests/test_3_source_posterior_exoplanet_indicator.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_default_properties",
+          "line": 49,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_3_source_posterior_exoplanet_indicator.TestMethods.test_default_properties": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_3_source_posterior_exoplanet_indicator.py\", line 44, in setUp\n    self.post_instance = Posterior(object_name=self.obj_name)\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Posterior.__init__() got an unexpected keyword argument 'object_name'\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_LC_param_file_decorrelation": {
+      "source": "tests/unit_tests/test_LC_param_file_decorrelation.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_get_and_set_decorrelation_likelihood_model_config",
+          "line": 83,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_LC_param_file_decorrelation\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_LC_param_file_decorrelation.py\", line 18, in <module>\n    from lisa.posterior.core.datasetsfile_db import DatasetsFileDb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_LC_param_file_decorrelation": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_LC_param_file_decorrelation\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_LC_param_file_decorrelation.py\", line 18, in <module>\n    from lisa.posterior.core.datasetsfile_db import DatasetsFileDb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_planetstarmodel": {
+      "source": "tests/unit_tests/test_planetstarmodel.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_orbital_model",
+          "line": 198,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_keplerian_models",
+          "line": 243,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_transit_models",
+          "line": 312,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_occultation_models",
+          "line": 385,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_phasecurve_models",
+          "line": 464,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 5,
+        "unittest_tests_run": 5,
+        "loader_errors": [],
+        "outcomes": {
+          "test_planetstarmodel.TestMethods.test_keplerian_models": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+          },
+          "test_planetstarmodel.TestMethods.test_occultation_models": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+          },
+          "test_planetstarmodel.TestMethods.test_orbital_model": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+          },
+          "test_planetstarmodel.TestMethods.test_phasecurve_models": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+          },
+          "test_planetstarmodel.TestMethods.test_transit_models": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_planetstarmodel.py\", line 150, in setUp\n    stellar_spectrum = StellarSpectrum.from_phoenix(T_s=T_s, log_g=4.5, cache=True)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/kelp/core.py\", line 798, in from_phoenix\n    from expecto import get_spectrum\nModuleNotFoundError: No module named 'expecto'\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_secondaryparameters_exop": {
+      "source": "tests/unit_tests/test_secondaryparameters_exop.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_get_secondary_chains",
+          "line": 55,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_secondaryparameters_exop.TestMethods.test_get_secondary_chains": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_secondaryparameters_exop.py\", line 53, in setUp\n    self.model = GravGroup(name=\"WASP-76\", dataset_db=dataset_db, instmodel4dataset=None, l_instmod_fullnames=[], stars=1, planets=2, run_folder=None)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Core_Model.__init__() got an unexpected keyword argument 'dataset_db'\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \"",
+          "2026-12-10 21:40:44.620 | WARNING  | lisa.tools.default_folders_data_run:data_folder:140 - The data_folder has NOT been defined because the provided folder is None"
+        ]
+      }
+    },
+    "test_source_posterior_core_databasefunc": {
+      "source": "tests/unit_tests/test_source_posterior_core_databasefunc.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics_creation_DatabaseInstLvlDataset",
+          "line": 34,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_DatabaseInstLvlDataset_setgetitem",
+          "line": 37,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_basics_creation_DatabaseFunc",
+          "line": 43,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_DatabaseFunc_updateinstdb",
+          "line": 46,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 4,
+        "unittest_tests_run": 4,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_databasefunc.TestMethods.test_DatabaseFunc_updateinstdb": {
+            "status": "pass"
+          },
+          "test_source_posterior_core_databasefunc.TestMethods.test_DatabaseInstLvlDataset_setgetitem": {
+            "status": "failure",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_databasefunc.py\", line 41, in test_DatabaseInstLvlDataset_setgetitem\n    self.assertEqual(db[\"RV_K2-19_HARPS_0\"], \"bingo\")\nAssertionError: {} != 'bingo'\n"
+          },
+          "test_source_posterior_core_databasefunc.TestMethods.test_basics_creation_DatabaseFunc": {
+            "status": "pass"
+          },
+          "test_source_posterior_core_databasefunc.TestMethods.test_basics_creation_DatabaseInstLvlDataset": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_dataset": {
+      "source": "tests/unit_tests/test_source_posterior_core_dataset.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_manage_default_instrument_instance",
+          "line": 33,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_dataset.TestMethods.test_manage_default_instrument_instance": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_dataset.py\", line 27, in setUp\n    class _Basic_Dataset(dst.Dataset):\n                         ^^^^^^^^^^^\nAttributeError: module 'lisa.posterior.core.dataset_and_instrument.dataset' has no attribute 'Dataset'\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_datasetinst_datasetdb": {
+      "source": "tests/unit_tests/test_source_posterior_core_datasetinst_datasetdb.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_Nesteddict_defgetitem",
+          "line": 29,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_datasetinst_datasetdb.TestMethods.test_Nesteddict_defgetitem": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \"",
+          "2026-12-10 21:40:48,287 - root - INFO - Db: {'RV': {'HARPS': {'0': 'dataset_RV_HARPS_0'}, 'SOPHIE': {'0': 'dataset_RV_SOPHIE_0'}}}"
+        ]
+      }
+    },
+    "test_source_posterior_core_datasetsfile_db": {
+      "source": "tests/unit_tests/test_source_posterior_core_datasetsfile_db.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_read_datafile",
+          "line": 37,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_source_posterior_core_datasetsfile_db\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_datasetsfile_db.py\", line 12, in <module>\n    import lisa.posterior.core.datasetsfile_db as dfdb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_source_posterior_core_datasetsfile_db": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_source_posterior_core_datasetsfile_db\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_datasetsfile_db.py\", line 12, in <module>\n    import lisa.posterior.core.datasetsfile_db as dfdb\nModuleNotFoundError: No module named 'lisa.posterior.core.datasetsfile_db'\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_instmodel4dataset": {
+      "source": "tests/unit_tests/test_source_posterior_core_instmodel4dataset.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_copy",
+          "line": 34,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_instmodel4dataset.TestMethods.test_copy": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \"",
+          "i4d: OrderedDict([('dataset2', 'instmodel2'), ('dataset1', 'instmodel1')])",
+          "i4d_copy: OrderedDict([('dataset2', 'default'), ('dataset1', 'default')])",
+          "lock i4d: False",
+          "lock i4d_copy: False"
+        ]
+      }
+    },
+    "test_source_posterior_core_instrument": {
+      "source": "tests/unit_tests/test_source_posterior_core_instrument.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_instrument_and_default_instrument",
+          "line": 28,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_create_model_instance_without_params",
+          "line": 33,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_create_model_instance_with_params",
+          "line": 40,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 3,
+        "unittest_tests_run": 3,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_instrument.TestMethods.test_create_model_instance_with_params": {
+            "status": "failure",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_instrument.py\", line 45, in test_create_model_instance_with_params\n    self.assertEqual(inst_instance.full_name, \"K2\")\nAssertionError: 'LC_K2' != 'K2'\n- LC_K2\n+ K2\n\n"
+          },
+          "test_source_posterior_core_instrument.TestMethods.test_create_model_instance_without_params": {
+            "status": "failure",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_instrument.py\", line 37, in test_create_model_instance_without_params\n    self.assertEqual(inst_model_def.name, \"default\")\nAssertionError: <lisa.tools.name.Name object at 0x103534ed0> != 'default'\n"
+          },
+          "test_source_posterior_core_instrument.TestMethods.test_instrument_and_default_instrument": {
+            "status": "failure",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_instrument.py\", line 31, in test_instrument_and_default_instrument\n    self.assertEqual(\"K2\", inst_instance.name)\nAssertionError: 'K2' != <lisa.tools.name.Name object at 0x11840cb90>\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_likelihood": {
+      "source": "tests/unit_tests/test_source_posterior_core_likelihood.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_create_lnlikelihood",
+          "line": 58,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_source_posterior_core_likelihood\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_likelihood.py\", line 11, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_source_posterior_core_likelihood": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_source_posterior_core_likelihood\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_likelihood.py\", line 11, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_manager_prior": {
+      "source": "tests/unit_tests/test_source_posterior_core_manager_prior.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_manage_priors_database",
+          "line": 35,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_source_posterior_core_manager_prior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_manager_prior.py\", line 13, in <module>\n    import lisa.posterior.core.prior.manager_prior as mgr\nModuleNotFoundError: No module named 'lisa.posterior.core.prior.manager_prior'\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_source_posterior_core_manager_prior": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_source_posterior_core_manager_prior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_manager_prior.py\", line 13, in <module>\n    import lisa.posterior.core.prior.manager_prior as mgr\nModuleNotFoundError: No module named 'lisa.posterior.core.prior.manager_prior'\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_model_coremodel": {
+      "source": "tests/unit_tests/test_source_posterior_core_model_coremodel.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics",
+          "line": 50,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_manage_paramcontainers",
+          "line": 61,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 2,
+        "unittest_tests_run": 2,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_model_coremodel.TestMethods.test_basics": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_model_coremodel.py\", line 38, in setUp\n    class FakeModel(cmdl.Core_Model):\n  File \"<repo>/lisa/tools/metaclasses.py\", line 48, in __init__\n    raise AttributeError(\"class '{}' requires attribute {}\".format(name, missing_attrs))\nAttributeError: class 'FakeModel' requires attribute ['instcat_model_classes', 'noise_model_classes', 'has_model_paramfile']\n"
+          },
+          "test_source_posterior_core_model_coremodel.TestMethods.test_manage_paramcontainers": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_model_coremodel.py\", line 38, in setUp\n    class FakeModel(cmdl.Core_Model):\n  File \"<repo>/lisa/tools/metaclasses.py\", line 48, in __init__\n    raise AttributeError(\"class '{}' requires attribute {}\".format(name, missing_attrs))\nAttributeError: class 'FakeModel' requires attribute ['instcat_model_classes', 'noise_model_classes', 'has_model_paramfile']\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_model_paramcontainer_database": {
+      "source": "tests/unit_tests/test_source_posterior_core_model_paramcontainer_database.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_operations_standardparamcontainers",
+          "line": 49,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_operations_instrumentparamcontainers",
+          "line": 66,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 2,
+        "unittest_tests_run": 2,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_core_model_paramcontainer_database.TestMethods.test_operations_instrumentparamcontainers": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_model_paramcontainer_database.py\", line 67, in test_operations_instrumentparamcontainers\n    self.parcont_db.add_an_instrument_model(instrument=HARPS, name=\"default\")\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'ParamContainerDatabase' object has no attribute 'add_an_instrument_model'\n"
+          },
+          "test_source_posterior_core_model_paramcontainer_database.TestMethods.test_operations_standardparamcontainers": {
+            "status": "failure",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_posterior_core_model_paramcontainer_database.py\", line 50, in test_operations_standardparamcontainers\n    self.assertCountEqual(self.parcont_db.paramcont_categories,\nAssertionError: Element counts were not equal:\nFirst has 0, Second has 1:  'instruments'\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_posterior": {
+      "source": "tests/unit_tests/test_source_posterior_core_posterior.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_object_name",
+          "line": 56,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_datafolder_isset",
+          "line": 61,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_set_custom_datafolder_answer_yes",
+          "line": 65,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_set_custom_datafolder_answer_no",
+          "line": 72,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_set_custom_datafolder_alreadyexists",
+          "line": 77,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_set_default_datafolder_answer_yes",
+          "line": 85,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_set_default_datafolder_answer_no",
+          "line": 92,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_set_default_datafolder_alreadyexists",
+          "line": 96,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_manage_basic_operation_of_dataset_database",
+          "line": 103,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_add_a_dataset_from_path",
+          "line": 120,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_add_a_dataset_from_datasetsfile_and_get_instrument_categories",
+          "line": 134,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_model_operations",
+          "line": 169,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_source_posterior_core_posterior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_posterior.py\", line 22, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_source_posterior_core_posterior": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_source_posterior_core_posterior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_posterior.py\", line 22, in <module>\n    from lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration import GaussianNoiseModel\nImportError: cannot import name 'GaussianNoiseModel' from 'lisa.posterior.core.likelihood.gaussian_noisemodelconfiguration' (<repo>/lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py)\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_core_prior": {
+      "source": "tests/unit_tests/test_source_posterior_core_prior.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_class_Name",
+          "line": 78,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_source_posterior_core_prior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_prior.py\", line 15, in <module>\n    from lisa.posterior.exoplanet.model.gravgroup import GravGroup\nImportError: cannot import name 'GravGroup' from 'lisa.posterior.exoplanet.model.gravgroup' (<repo>/lisa/posterior/exoplanet/model/gravgroup/__init__.py)\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_source_posterior_core_prior": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_source_posterior_core_prior\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_core_prior.py\", line 15, in <module>\n    from lisa.posterior.exoplanet.model.gravgroup import GravGroup\nImportError: cannot import name 'GravGroup' from 'lisa.posterior.exoplanet.model.gravgroup' (<repo>/lisa/posterior/exoplanet/model/gravgroup/__init__.py)\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_exop_model": {
+      "source": "tests/unit_tests/test_source_posterior_exop_model.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics",
+          "line": 86,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_parametrisationfile",
+          "line": 127,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_creation_datasimulator",
+          "line": 161,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_source_posterior_exop_model\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_exop_model.py\", line 16, in <module>\n    import lisa.posterior.core.prior.manager_prior as mgrp\nModuleNotFoundError: No module named 'lisa.posterior.core.prior.manager_prior'\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_source_posterior_exop_model": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_source_posterior_exop_model\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_posterior_exop_model.py\", line 16, in <module>\n    import lisa.posterior.core.prior.manager_prior as mgrp\nModuleNotFoundError: No module named 'lisa.posterior.core.prior.manager_prior'\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_posterior_exop_model_celestialbody": {
+      "source": "tests/unit_tests/test_source_posterior_exop_model_celestialbody.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics",
+          "line": 29,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_posterior_exop_model_celestialbody.TestMethods.test_basics": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_tools_category": {
+      "source": "tests/unit_tests/test_source_tools_category.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics",
+          "line": 53,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_assertion_errors",
+          "line": 61,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_MandatoryReadOnlyAttr",
+          "line": 71,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_assertion_errors2",
+          "line": 82,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 4,
+        "unittest_tests_run": 4,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_category.TestMethods.test_MandatoryReadOnlyAttr": {
+            "status": "pass"
+          },
+          "test_source_tools_category.TestMethods.test_assertion_errors": {
+            "status": "pass"
+          },
+          "test_source_tools_category.TestMethods.test_assertion_errors2": {
+            "status": "pass"
+          },
+          "test_source_tools_category.TestMethods.test_basics": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_tools_database_with_instrument_level": {
+      "source": "tests/unit_tests/test_source_tools_database_with_instrument_level.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_add_rm_get_instcatlevel",
+          "line": 29,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_add_rm_get_instnamelevel",
+          "line": 36,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_add_rm_get_instmodellevel",
+          "line": 46,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_addget_object",
+          "line": 60,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_hasatleast1instmod",
+          "line": 67,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 5,
+        "unittest_tests_run": 5,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_database_with_instrument_level.TestMethods.test_add_rm_get_instcatlevel": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_database_with_instrument_level.py\", line 32, in test_add_rm_get_instcatlevel\n    self.assertCountEqual(self.db.inst_categories, [\"RV\", \"LC\"])\n                          ^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'DatabaseInstLevel' object has no attribute 'inst_categories'\n"
+          },
+          "test_source_tools_database_with_instrument_level.TestMethods.test_add_rm_get_instmodellevel": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_database_with_instrument_level.py\", line 52, in test_add_rm_get_instmodellevel\n    self.assertCountEqual(self.db.get_instmodels(inst_cat=\"RV\", inst_name=\"HARPS\"),\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: DatabaseInstLevel.get_instmodels() got an unexpected keyword argument 'inst_cat'\n"
+          },
+          "test_source_tools_database_with_instrument_level.TestMethods.test_add_rm_get_instnamelevel": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_database_with_instrument_level.py\", line 41, in test_add_rm_get_instnamelevel\n    self.assertCountEqual(self.db.get_instnames(inst_cat=\"RV\"), [\"HARPS\", \"SOPHIE\"])\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: DatabaseInstLevel.get_instnames() got an unexpected keyword argument 'inst_cat'\n"
+          },
+          "test_source_tools_database_with_instrument_level.TestMethods.test_addget_object": {
+            "status": "failure",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_database_with_instrument_level.py\", line 63, in test_addget_object\n    self.assertEqual(self.db[\"HARPS_default\"], \"test\")\nAssertionError: {} != 'test'\n"
+          },
+          "test_source_tools_database_with_instrument_level.TestMethods.test_hasatleast1instmod": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_database_with_instrument_level.py\", line 71, in test_hasatleast1instmod\n    self.assertTrue(self.db.hasatleast1instmod(inst_name=\"HARPS\", inst_cat=\"RV\"))\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: DatabaseInstLevel.hasatleast1instmod() got an unexpected keyword argument 'inst_cat'\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_tools_default_folders_data_run": {
+      "source": "tests/unit_tests/test_source_tools_default_folders_data_run.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_RunFolder_basics",
+          "line": 50,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_def_absolute_runfolder_doesnt_exist_dont_create",
+          "line": 84,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_def_absolute_runfolder_doesnt_exist_create",
+          "line": 92,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_def_default_runfolder_doesnt_exist_dont_create",
+          "line": 103,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_DataFolder_basics",
+          "line": 121,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_def_absolute_datafolder_doesnt_exist_dont_create",
+          "line": 155,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_def_absolute_datafolder_doesnt_exist_create",
+          "line": 163,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_def_default_datafolder_doesnt_exist_dont_create",
+          "line": 174,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_def_default_datafolder_doesnt_exist_create",
+          "line": 182,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 9,
+        "unittest_tests_run": 9,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_default_folders_data_run.TestMethods.test_DataFolder_basics": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_default_folders_data_run.py\", line 125, in test_DataFolder_basics\n    instance = self.TestClass(object_name=\"Test\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_tools_default_folders_data_run.py\", line 42, in __init__\n    RunFolder.__init__(self, run_folder=run_folder)\nTypeError: RunFolder.__init__() got an unexpected keyword argument 'run_folder'\n"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_RunFolder_basics": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_default_folders_data_run.py\", line 54, in test_RunFolder_basics\n    instance = self.TestClass(object_name=\"Test\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_tools_default_folders_data_run.py\", line 42, in __init__\n    RunFolder.__init__(self, run_folder=run_folder)\nTypeError: RunFolder.__init__() got an unexpected keyword argument 'run_folder'\n"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_def_absolute_datafolder_doesnt_exist_create": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_def_absolute_datafolder_doesnt_exist_dont_create": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_def_absolute_runfolder_doesnt_exist_create": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_def_absolute_runfolder_doesnt_exist_dont_create": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_def_default_datafolder_doesnt_exist_create": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_def_default_datafolder_doesnt_exist_dont_create": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+          },
+          "test_source_tools_default_folders_data_run.TestMethods.test_def_default_runfolder_doesnt_exist_dont_create": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1375, in patched\n    with self.decoration_helper(patched,\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1357, in decoration_helper\n    arg = exit_stack.enter_context(patching)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/contextlib.py\", line 517, in enter_context\n    result = _enter(cm)\n             ^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/mock.py\", line 1430, in __enter__\n    self.target = self.getter()\n                  ^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/pkgutil.py\", line 700, in resolve_name\n    mod = importlib.import_module(modname)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/importlib/__init__.py\", line 126, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1204, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1176, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1140, in _find_and_load_unlocked\nModuleNotFoundError: No module named 'source'\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \"",
+          "2026-12-10 21:41:03,124 - root - INFO - NEW TEST SUITE",
+          "",
+          "Start test_DataFolder_basics",
+          "2026-12-10 21:41:03,124 - root - INFO - Test 1: If you don't provide any data folder and ask for data_folder it returns None.",
+          "2026-12-10 21:41:03,125 - root - INFO - NEW TEST SUITE",
+          "",
+          "Start test_RunFolder",
+          "2026-12-10 21:41:03,125 - root - INFO - Test 1: If you don't provide any run folder and ask for run_folder it returnsNone."
+        ]
+      }
+    },
+    "test_source_tools_dico_database": {
+      "source": "tests/unit_tests/test_source_tools_dico_database.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_Nesteddict_wlvl",
+          "line": 38,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_Nesteddict_wfixellvlnb",
+          "line": 43,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_Nesteddict_wfixellvlnb_get_lvl2_keys",
+          "line": 56,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_Nesteddict_wfixellvlnb_get_lvl2_values",
+          "line": 67,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_Nesteddict_wfixellvlnb_get_lvl3_keys",
+          "line": 79,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_Nesteddict_wfixellvlnb_get_lvl3_values",
+          "line": 127,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_lock",
+          "line": 203,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 7,
+        "unittest_tests_run": 7,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb": {
+            "status": "pass"
+          },
+          "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl2_keys": {
+            "status": "pass"
+          },
+          "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl2_values": {
+            "status": "pass"
+          },
+          "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl3_keys": {
+            "status": "pass"
+          },
+          "test_source_tools_dico_database.TestMethods.test_Nesteddict_wfixellvlnb_get_lvl3_values": {
+            "status": "pass"
+          },
+          "test_source_tools_dico_database.TestMethods.test_Nesteddict_wlvl": {
+            "status": "pass"
+          },
+          "test_source_tools_dico_database.TestMethods.test_lock": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "expected: {'A': {'i': [1], 'ii': [2]}, 'B': {'ii': [2]}, 'C': {'iii': [3]}}",
+          "2026-12-10 21:41:06,835 - root - INFO - lvl1 = 'a' no sort:",
+          "res: [1, 2]",
+          "expected: [1, 2]",
+          "2026-12-10 21:41:06,835 - root - INFO - lvl1 = 'A' sort by lvl 1:",
+          "res: defaultdict(<class 'list'>, {'A': [1, 2]})",
+          "expected: {'A': [2, 2]}",
+          "2026-12-10 21:41:06,836 - root - INFO - lvl1 = 'A' sort by lvl 2 and lvl 3:",
+          "res: {'a': {'i': [1]}, 'b': {'ii': [2]}}",
+          "expected: {'a': {'i': [1]}, 'b': {'ii': [2]}}",
+          "2026-12-10 21:41:06,836 - root - INFO - lvl1 = 'A' sort by lvl 1 and lvl 2:",
+          "res: {'A': defaultdict(<class 'list'>, {'a': [1], 'b': [2]})}",
+          "expected: {'A': {'a': [1], 'b': [2]}}",
+          "2026-12-10 21:41:06,836 - root - INFO - lvl1 = 'A' sort by lvl 1 and lvl 3:",
+          "res: {'A': defaultdict(<class 'list'>, {'i': [1], 'ii': [2]})}",
+          "expected: {'A': {'i': [1], 'ii': [2]}}",
+          "2026-12-10 21:41:06,836 - root - INFO - lvl2 = 'b' no sort:",
+          "res: [2, 2]",
+          "expected: [2, 2]",
+          "2026-12-10 21:41:06,836 - root - INFO - lvl2 = 'ii' no sort:",
+          "res: [2]",
+          "expected: [2]",
+          "2026-12-10 21:41:06,836 - root - INFO - lvl2 = 'ii' no sort:",
+          "res: [1]",
+          "expected: [1]"
+        ]
+      }
+    },
+    "test_source_tools_function_w_doc": {
+      "source": "tests/unit_tests/test_source_tools_function_w_doc.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics",
+          "line": 38,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_function_w_doc.TestMethods.test_basics": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_function_w_doc.py\", line 40, in test_basics\n    self.assertListEqual(docfunc.arg_list, [\"x\", \"y\"])\n                         ^^^^^^^^^^^^^^^^\nAttributeError: 'DocFunction' object has no attribute 'arg_list'\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_tools_lockabledict": {
+      "source": "tests/unit_tests/test_source_tools_lockabledict.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_basics",
+          "line": 39,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_basics_lock",
+          "line": 48,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_basics_copy",
+          "line": 57,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 3,
+        "unittest_tests_run": 3,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_lockabledict.TestMethods.test_basics": {
+            "status": "pass"
+          },
+          "test_source_tools_lockabledict.TestMethods.test_basics_copy": {
+            "status": "pass"
+          },
+          "test_source_tools_lockabledict.TestMethods.test_basics_lock": {
+            "status": "pass"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_tools_miscellaneous": {
+      "source": "tests/unit_tests/test_source_tools_miscellaneous.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_spacestring_like",
+          "line": 37,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_get_filename_from_filepath",
+          "line": 40,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_get_filename_woext_from_filename",
+          "line": 45,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_interpret_data_filename",
+          "line": 50,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 1,
+        "unittest_tests_run": 1,
+        "loader_errors": [
+          "Failed to import test module: test_source_tools_miscellaneous\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_tools_miscellaneous.py\", line 11, in <module>\n    from lisa.tools.miscellaneous import (interpret_data_filename, get_filename_from_file_path,\nImportError: cannot import name 'interpret_data_filename' from 'lisa.tools.miscellaneous' (<repo>/lisa/tools/miscellaneous.py)\n"
+        ],
+        "outcomes": {
+          "unittest.loader._FailedTest.test_source_tools_miscellaneous": {
+            "status": "error",
+            "traceback": "ImportError: Failed to import test module: test_source_tools_miscellaneous\nTraceback (most recent call last):\n  File \"/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/unittest/loader.py\", line 162, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_tools_miscellaneous.py\", line 11, in <module>\n    from lisa.tools.miscellaneous import (interpret_data_filename, get_filename_from_file_path,\nImportError: cannot import name 'interpret_data_filename' from 'lisa.tools.miscellaneous' (<repo>/lisa/tools/miscellaneous.py)\n\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    },
+    "test_source_tools_name": {
+      "source": "tests/unit_tests/test_source_tools_name.py",
+      "declared": [
+        {
+          "name": "TestMethods.test_check_name_functions",
+          "line": 33,
+          "doc": null
+        },
+        {
+          "name": "TestMethods.test_class_Name",
+          "line": 47,
+          "doc": null
+        }
+      ],
+      "run": {
+        "loaded_slots": 2,
+        "unittest_tests_run": 2,
+        "loader_errors": [],
+        "outcomes": {
+          "test_source_tools_name.TestMethods.test_check_name_functions": {
+            "status": "pass"
+          },
+          "test_source_tools_name.TestMethods.test_class_Name": {
+            "status": "error",
+            "traceback": "Traceback (most recent call last):\n  File \"<scratch>/unit_tests/test_source_tools_name.py\", line 48, in test_class_Name\n    testinst = self.TestClass(name=\"test\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<scratch>/unit_tests/test_source_tools_name.py\", line 30, in __init__\n    super(TestClass, self).__init__(name, name_prefix)\n                                          ^^^^^^^^^^^\nNameError: name 'name_prefix' is not defined\n"
+          }
+        },
+        "exit_code": 0,
+        "diagnostic_tail": [
+          "/opt/homebrew/anaconda3/envs/lisa-dev/lib/python3.11/site-packages/pytools/persistent_dict.py:52: RecommendedHashNotFoundWarning: Unable to import recommended hash 'siphash24.siphash13', falling back to 'hashlib.sha256'. Run 'python3 -m pip install siphash24' to install the recommended hash.",
+          "  warn(\"Unable to import recommended hash 'siphash24.siphash13', \""
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Refactoring handoff
 
-**Status.** Milestone A. **R01–R04 approved. R04a authorized and in progress.**
+**Status.** Milestone A. **R01–R04 approved. R04a complete. Proposed maintenance and R04b await separate authorization.**
 
 **Git.** The legacy scientific baseline is `dc87843912c73f84aa440b71341e7a4c36fc6085` on `dev`. The approved decisions were consolidated in `e3982c6`. R01 staged its fixture runner and pinned inputs in `f6a6ae7`. R01 qualification is in `49ba3ac`. R02 committed the generic comparison core and issue register in `d7104c0`. R02 legacy validation landed in `85f49bd`. R03 staged the EulerCam fixture builders in `aa5ef16`. R03 validation is in `fa04354`. R04 smoke and runner checkpoint is `5475a12`. The final R04 measurements and qualification are in `5683dcd`.
 
@@ -8,13 +8,13 @@
 | --- | --- |
 | What changed in the approved design? | [DECISIONS.md](DECISIONS.md) and [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md). Preserve executable Python and progressive authoring, deterministic per-engine metadata with named regression mappings, independent likelihood access, and serial/spawn on macOS ARM64, Linux x86-64 and SLURM/Deucalion. |
 | Where is the executable reference? | The [R01 runner](../../tests/architecture_refactoring/legacy_reference.py), [pinned inputs](../../tests/architecture_refactoring/reference_inputs.json) and [qualified report](../../tests/architecture_refactoring/qualified_reference.json). [Reproduction procedure](VALIDATION.md#reproduce-r01) |
-| What should R04a open once authorized? | Start with the R04a row in the [implementation plan](IMPLEMENTATION_PLAN.md), the [legacy test findings](VALIDATION.md#existing-failures-and-diagnostics) and KI-02–KI-05 in [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Inventory the existing suite and propose dispositions for obsolete tests. |
-| What work follows? | R04a inventories the legacy test suite before R05. R05–R09 build the single-transit proof. R25–R26 immediately follow with spawn/emcee. Milestones B–D deliver operational photometry, complete the required migration and qualify release. Each task needs its own authorization. [Implementation plan](IMPLEMENTATION_PLAN.md) |
+| What did R04a establish? | [Legacy inventory](LEGACY_TEST_INVENTORY.md) records 82 declarations, recovery of cases hidden by import errors, and proposed dispositions. [Commands and evidence](VALIDATION.md#r04a-legacy-test-suite-assessment) |
+| What work follows? | Review test maintenance and decide whether to authorize R04b (public pandas reader compatibility) before moving to R05. R05–R09 build the single-transit proof. R25–R26 immediately follow with spawn/emcee. Milestones B–D deliver operational photometry, complete the required migration and qualify release. Each task needs its own authorization. [Implementation plan](IMPLEMENTATION_PLAN.md) |
 | What is deferred? | [FUTURE_DEVELOPMENTS.md](FUTURE_DEVELOPMENTS.md) records nested sampling, PyTransit, shared orbital state, explicit spline knots and later extensions. |
 
 ## Baseline and open work
 
-- R01 exercised the public reader on all 11 datasets under pandas 2.3.3. Two clean runs matched the planning prior/likelihood/posterior values and each other's dataset metadata and ordered parameters. Existing tests sampled three passes and three obsolete API errors. The HELIOS one-draw shape error and legacy construction diagnostics are recorded. Full-suite status remains open. [VALIDATION.md](VALIDATION.md)
+- R01 exercised the public reader on all 11 datasets under pandas 2.3.3. Two clean runs matched the planning prior/likelihood/posterior values and each other's dataset metadata and ordered parameters. Existing tests sampled three passes and three obsolete API errors. The HELIOS one-draw shape error and legacy construction diagnostics are recorded. R04a characterized the full legacy suite. Repairs remain open. [VALIDATION.md](VALIDATION.md)
 - Before RV migration, complete R15a's focused investigation of the argument-of-periastron convention. Characterize Baluev separately in R11a. Decisions about scientific corrections and Baluev's future are pending that evidence.
 - At the start of Milestone B, request production CHEOPS/TESS configs for 55 Cancri e, HD 209458 b and LTT 9779 b. Also request a real shared multi-visit spline case unless the production examples cover it. The fixture is required before R22/R23. No production RV/FWHM configuration is available. HELIOS covers the owner's previous shared-hyperparameter pattern. Establish final performance recommendations after measurement.
 
@@ -32,4 +32,4 @@ Commit coherent, validated steps with their checkpoint updates where appropriate
 
 **R04 validation.** Recorded controlled startup and hot evaluation timings for both EulerCam fixtures, HELIOS and WASP-151. The legacy closure failed multiprocessing serialization for all four workloads. The spawn control measured transport only. The RadVel fallback is characterized, and the isolated older native wheel exceeded the provisional prediction tolerance on the solver control. Nine refactoring tests passed and the R01 report reproduced exactly. The R06 independent-offset/jitter fixture requirement is recorded. [Benchmarks and raw samples](VALIDATION.md#r04-controlled-reference-measurements)
 
-**R04a intermediate checkpoint.** Static inventory found 82 test declarations in 29 historical unit-test modules. The bounded runner is assessing ordinary discovery and isolated modules. Next preserve the observed outcomes and assign evidence-based dispositions.
+**R04a validation.** The inventory runner was committed in `6af8693`. Ordinary discovery attempted 58 actual cases (23 pass, 6 failures, 29 errors). Eight import errors blocked another 24 declarations. Isolated runs passed one more case. All nine refactoring tests passed. KI-13 and KI-14 track confirmed lookup/registry findings. Review the [recommended maintenance order](LEGACY_TEST_INVENTORY.md#scientific-coverage-gaps-and-maintenance-order) before authorizing a correction or beginning R05.

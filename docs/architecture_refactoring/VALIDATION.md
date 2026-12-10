@@ -270,3 +270,17 @@ A cached `radvel-1.4.11-cp311-cp311-macosx_11_0_arm64.whl` contains an importabl
 The isolated 1.4.11 solver control used the same eccentric orbit and the 36 original WASP-151 RV times for both calls. Compiled timings were 2.94 µs (2.92–3.01), versus 21.65 µs (21.43–21.77) for NumPy. The largest absolute prediction difference was 2.44e-10 km/s, outside the provisional model tolerance. These timings compare solvers within the older release on one test orbit. Qualifying a native solver for the reference version and assessing full posterior parity remain open. [Solver control implementation](../../tests/architecture_refactoring/benchmark_radvel.py) · [Raw solver samples](../../tests/architecture_refactoring/benchmark_results/radvel_1_4_11_macos_arm64.json)
 
 **Regression.** `python -m unittest discover -s tests/architecture_refactoring -t .` passed all nine refactoring tests. `python -m tests.architecture_refactoring.legacy_reference` reproduced the committed HELIOS and WASP-151 cases exactly. Existing legacy test failures remain tracked. [Known issues](KNOWN_ISSUES.md)
+
+
+## R04a legacy test-suite assessment
+
+Run from the checkout root with the qualified R01 interpreter and pandas 2.3.3. The inventory runner records the host, Python and key package versions. It uses scratch copies of the test directory and inputs, headless plotting, fixed hash seed, single native threads, EOF on stdin and a 30-second timeout per child. It runs ordinary unittest discovery and isolated modules. The raw report retains per-case exceptions, the original loader diagnostics and output tails.
+
+```sh
+python -m tests.architecture_refactoring.inventory_legacy --timeout 30 --jobs 3 > /tmp/lisa-legacy-inventory.json
+python -m unittest discover -s tests/architecture_refactoring -t .
+```
+
+Of 82 declarations in 29 modules, discovery attempted 58 real tests. There were 23 passes, 6 assertion failures and 29 errors. Eight import failures represented 24 declarations that never ran. Unittest counts those eight placeholders separately, yielding 66 slots. Five of the 29 real errors were missing `expecto` during Kelp PHOENIX setup. The isolated result passed one additional case because the dataset registry had not been reset by another module. No runs timed out and no case was skipped by unittest. Twenty-three development scripts were inventoried from source and left as manual demonstrations. The existing refactoring suite passed all nine tests. [Case inventory, dispositions and scientific coverage gaps](LEGACY_TEST_INVENTORY.md)
+
+The dataset-alias defect reproduces with a fresh `DatabaseInstLvlDataset(object_stored="testfunc", database_name="test")`. Map `RV_K2-19_HARPS_0` to `default`, store `"bingo"` under `db["RV"]["HARPS"]["default"]`, and compare lookups. The canonical `RV_HARPS_default` returns the value while the dataset key returns an empty dictionary. The registry order failure reproduces by running `test_2_source_posterior_core_manager_inst_dataset` followed by `test_source_posterior_core_datasetinst_datasetdb` in one unittest process. [Known issues](KNOWN_ISSUES.md)
