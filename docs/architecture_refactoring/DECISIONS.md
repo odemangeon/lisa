@@ -1,6 +1,6 @@
 # Decision record
 
-The owner approved D01–D06. These decisions govern the refactor. Implementation starts one task at a time with explicit authorization. R01 is next and awaits confirmation. See [PROGRESS.md](PROGRESS.md).
+The owner approved D01–D06. These decisions govern the refactor. Implementation starts one task at a time with explicit authorization. See [PROGRESS.md](PROGRESS.md) for the next task.
 
 | ID and status | Approved decision and motivation | Consequences and open work |
 | --- | --- | --- |
@@ -12,3 +12,5 @@ The owner approved D01–D06. These decisions govern the refactor. Implementatio
 | D06 · Approved with priorities | Preserve legacy scientific behavior through named-vector regression and retain explicit backend selection. Essential models are batman transit/occultation, RadVel, analytic phase curves, celerite2 and linear, spline and bispline decorrelation. Kelp thermal/reflection and george are high priority. SPIDERMAN is lower priority. | Keep optional dependency problems visible with a documented support boundary. Validate each claimed path. Characterize the RV periastron convention before RV migration and the Baluev branch separately. Scientific corrections and Baluev migration/disposition need separate decisions. The default switch needs explicit approval. Legacy retirement is a later decision. |
 
 The approved milestone order brings the spawn and emcee proof immediately after the single-transit proof. The operational photometry milestone uses research configurations to establish its exact scope. Review numerical tolerances provisionally and use performance targets to guide profiling. Benchmark outcomes, science-review findings and production fixtures remain open. See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) and [VALIDATION.md](VALIDATION.md).
+
+The owner approved R15a’s finding and separately authorized R15b before R05. Swap the argument order at the shared RadVel Keplerian emitter only. Qualify and identify a corrected legacy scientific reference for R15 and subsequent backend comparisons. Preserve the immutable R01 report, its original inputs and its tolerances. Historical chains keep their original provenance. PyTransit requires separate numerical qualification and remains outside this correction. [Convention report](RV_ORBITAL_CONVENTION.md)

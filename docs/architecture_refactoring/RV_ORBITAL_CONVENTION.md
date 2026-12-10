@@ -107,10 +107,14 @@ The single-dataset contributions are separate diagnostic evaluations. They do no
 
 ## Reproduction
 
-In the qualified R01 environment and R04b pandas 2.3.3 overlay, run the commands below. The JSON includes full generated text, individual angle and epoch comparisons, and numerical discrepancies for every vector. The characterization module is separate from discovery and asserts agreement of the legacy executable with the observed swapped convention, as well as independent correctness of the experimental RV calculation. [Harness](../../tests/architecture_refactoring/rv_orbital_convention.py) · [Qualified environment](VALIDATION.md#reproduce-r04b)
+In the qualified R01 environment and R04b pandas 2.3.3 overlay, run the commands below from the historical R15a checkout `ebc2911`. The JSON includes full generated text, individual angle and epoch comparisons, and numerical discrepancies for every vector. The characterization module is separate from discovery and asserts agreement of the pre-fix executable with the observed swapped convention, as well as independent correctness of the experimental RV calculation. [Harness](../../tests/architecture_refactoring/rv_orbital_convention.py) · [Qualified environment](VALIDATION.md#reproduce-r04b)
 
 ```sh
 python -m tests.architecture_refactoring.rv_orbital_convention > /tmp/lisa-r15a.json
 python -m unittest discover -s tests/architecture_refactoring -t .
 python -m tests.architecture_refactoring.reader_compatibility > /tmp/lisa-r15a-reference-check.json
 ```
+
+## R15b disposition
+
+The owner approved R15a and separately authorized the correction immediately before R05. Commit `cb27374` implements the proposed call-order fix in the shared RadVel emitter. The corrected reference is pinned to that commit, and future architecture comparisons should select it. Earlier LISA analyses using the reversed call in the generated RadVel path retain their original provenance. A saved chain can be relabeled only if the RV-only model and transformed prior justify it. Joint LC/RV fits and asymmetric, informative, fixed or joint constraints require checking the original analysis before deciding whether re-derivation or refitting is necessary. No historical products were rewritten. KI-21 remains open for numerical PyTransit qualification. [Corrected reference and validation](VALIDATION.md#r15b-corrected-radvel-scientific-reference)

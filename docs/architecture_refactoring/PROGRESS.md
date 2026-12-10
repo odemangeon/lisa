@@ -1,6 +1,6 @@
 # Refactoring handoff
 
-**Status.** Milestone A. **R01–R04e and R15a approved. R15b correction checkpoint complete. Corrected reference qualification in progress.**
+**Status.** Milestone A. **R01–R04e and R15a approved. R15b complete. R05 awaits separate authorization.**
 
 **Git.** The legacy scientific baseline is `dc87843912c73f84aa440b71341e7a4c36fc6085` on `dev`. The approved decisions were consolidated in `e3982c6`. R01 staged its fixture runner and pinned inputs in `f6a6ae7`. R01 qualification is in `49ba3ac`. R02 committed the generic comparison core and issue register in `d7104c0`. R02 legacy validation landed in `85f49bd`. R03 staged the EulerCam fixture builders in `aa5ef16`. R03 validation is in `fa04354`. R04 smoke and runner checkpoint is `5475a12`. The final R04 measurements and qualification are in `5683dcd`.
 
@@ -9,13 +9,13 @@
 | What changed in the approved design? | [DECISIONS.md](DECISIONS.md) and [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md). Preserve executable Python and progressive authoring, deterministic per-engine metadata with named regression mappings, independent likelihood access, and serial/spawn on macOS ARM64, Linux x86-64 and SLURM/Deucalion. |
 | Where is the executable reference? | The [R01 runner](../../tests/architecture_refactoring/legacy_reference.py), [pinned inputs](../../tests/architecture_refactoring/reference_inputs.json) and [qualified report](../../tests/architecture_refactoring/qualified_reference.json). [Reproduction procedure](VALIDATION.md#reproduce-r01) |
 | What did R04a establish? | [Legacy inventory](LEGACY_TEST_INVENTORY.md) records 82 declarations, recovery of cases hidden by import errors, and proposed dispositions. [Commands and evidence](VALIDATION.md#r04a-legacy-test-suite-assessment) |
-| What work follows? | R05 is the next architecture task after owner review and separate authorization. Resolve the proposed KI-08 correction timing before R15 qualification. R05–R09 build the single-transit proof. R25–R26 immediately follow with spawn/emcee. Milestones B–D deliver operational photometry, complete the required migration and qualify release. Each task needs its own authorization. [Implementation plan](IMPLEMENTATION_PLAN.md) |
+| What work follows? | R05 is next and awaits separate authorization. RV migration in R15 and subsequent backend comparisons use the R15b corrected reference. R05–R09 build the single-transit proof. R25–R26 immediately follow with spawn/emcee. Milestones B–D deliver operational photometry, complete the required migration and qualify release. Each task needs its own authorization. [Implementation plan](IMPLEMENTATION_PLAN.md) |
 | What is deferred? | [FUTURE_DEVELOPMENTS.md](FUTURE_DEVELOPMENTS.md) records nested sampling, PyTransit, shared orbital state, explicit spline knots and later extensions. |
 
 ## Baseline and open work
 
 - R01 exercised the public reader on all 11 datasets under pandas 2.3.3. Two clean runs matched the planning prior/likelihood/posterior values and each other's dataset metadata and ordered parameters. Existing tests sampled three passes and three obsolete API errors. The HELIOS one-draw shape error and legacy construction diagnostics are recorded. R04a characterized the full legacy suite. Repairs remain open. [VALIDATION.md](VALIDATION.md)
-- R15a confirmed KI-08. The proposed correction needs separate scientific approval before R15 RV qualification. Characterize Baluev separately in R11a.
+- R15a confirmed KI-08 and the separately approved R15b correction closed it for RadVel. KI-21 remains open for PyTransit. Characterize Baluev separately in R11a.
 - At the start of Milestone B, request production CHEOPS/TESS configs for 55 Cancri e, HD 209458 b and LTT 9779 b. Also request a real shared multi-visit spline case unless the production examples cover it. The fixture is required before R22/R23. No production RV/FWHM configuration is available. HELIOS covers the owner's previous shared-hyperparameter pattern. Establish final performance recommendations after measurement.
 
 Use [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for stable issue IDs, evidence, workarounds and scheduled investigations. Follow [AGENTS.md](../../AGENTS.md) for the documentation contract for new code.
@@ -48,4 +48,4 @@ Commit coherent, validated steps with their checkpoint updates where appropriate
 
 **R15b correction checkpoint.** The owner approved the targeted RadVel argument-order correction before R05. The shared emitter now passes cosine first and sine second. Corrected WASP-151 Keplerians for both RV instruments matched the independent bisection oracle with a maximum error of `7.40e-14 km/s`. The fixed-point densities exactly matched the isolated R15a experiment. Next, qualify the separately named corrected reference and maintained tests under both pandas overlays.
 
-**R15b reference checkpoint.** The corrected reference pins production commit `cb27374` and the RV-dependent values independently characterized at `ebc2911`. Both pandas overlays passed 18 tests and produced byte-identical corrected reports. The historical R01 report and the R15a experiment separately reproduced from their original trees. Remaining work at this checkpoint is the final validation and issue disposition documentation.
+**R15b reference checkpoint.** The corrected reference pins production commit `cb27374` and the RV-dependent values independently characterized at `ebc2911`. Both pandas overlays passed 18 tests and produced byte-identical corrected reports. The historical R01 report and the R15a experiment separately reproduced from their original trees. The reference and tests landed in `39321c8`. KI-08 is closed for RadVel. R05 is next and awaits separate authorization. [Qualification and reproduction](VALIDATION.md#r15b-corrected-radvel-scientific-reference)

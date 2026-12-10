@@ -377,3 +377,33 @@ Use the [R04b commands and overlays](#reproduce-r04b) with the R04e candidate ch
 With the [qualified R01 environment and R04b pandas 2.3.3 overlay](#reproduce-r04b), `python -m tests.architecture_refactoring.rv_orbital_convention` ran against RadVel 1.5.1 (NumPy fallback) and batman-package 2.5.3. The generated RV model matches the independent swapped-angle oracle and differs from the named-angle orbit. The actual generated batman parameters retain the named angle and conjunction epoch. The isolated alternative agreed with the independent named-angle RV oracle within the existing model tolerance, with a WASP-151 full-orbit difference of up to 28.610 m/s relative to the legacy curve. This was an investigation at fixed vectors. The characterization lives outside test discovery and requires no production changes. [Source trace, equations and numerical results](RV_ORBITAL_CONVENTION.md)
 
 `python -m unittest discover -s tests/architecture_refactoring -t .` passed all 15 maintained tests. `python -m tests.architecture_refactoring.reader_compatibility` again matched the R04b original-reader scientific and ingestion report byte for byte (SHA-256 `4e57de862a07ade0e9128ce4684446bc1738e30217f1642d26434b2f26625a69`). The candidate check reproduced the committed HELIOS and WASP-151 case records exactly and exercised the existing input hash checks. Production files, the historical runner and reports, reference commit, named vectors and tolerances are unchanged. KI-08 stays open pending disposition of the scientific correction.
+
+## R15b corrected RadVel scientific reference
+
+Production commit `cb273746a780d3289ccf76bd424984b089aaa799` changes only the argument order at the shared RadVel emitter. The [R15b reference](../../tests/architecture_refactoring/corrected_reference_r15b.json) supersedes R01 for comparisons of the two systems with the corrected engine and future backends. It explicitly records that correction commit, the original scientific input commit and the pre-fix R15a experiment revision. The original R01 report, runner, input manifest, hashes, named vectors and tolerance constants remain intact.
+
+The reference was derived from the historical report and the isolated R15a experiment rerun from `ebc2911`. Replace only the WASP-151 RV-dependent densities using that experiment, then recompute the diagnostic sum with `fsum`. The correction reproduced those results exactly. The parser and photometric fingerprints were generated on the pre-fix path. The corrected runner checks both fingerprints in addition to the complete case records. The maintained R02 comparisons now select R15b and still exercise reordering, repeated evaluations, group membership and error detection. EulerCam retains its R03 expectations.
+
+| WASP-151 fixed vector | Historical R01 | Corrected R15b | Corrected minus historical |
+| --- | ---: | ---: | ---: |
+| CORALIE single-dataset log likelihood | −41161.675996341 | −41207.272230376 | −45.596234035 |
+| SOPHIE single-dataset log likelihood | −38369.593851325 | −38389.341609068 | −19.747757742 |
+| Shared RV GP log likelihood | −57483.970616981 | −57527.857886504 | −43.887269523 |
+| Joint LC/RV log likelihood | −271337.034701194 | −271380.921970717 | −43.887269523 |
+| Log posterior | −271247.075503379 | −271290.962772902 | −43.887269523 |
+| Diagnostic sum of single-dataset log likelihoods | −293384.333931879 | −293449.677923656 | −65.343991777 |
+
+The independent bisection oracle verifies generated planet-only and composed outputs for both instruments, all four quadrants, circular and equal-component controls, axes, low and moderate eccentricity, and the conjunction and extrema relations. The tests also exercise both frozen/free configurations and a non-symmetric informative prior. On the WASP-151 full orbit the RV oracle discrepancy is at most `7.40e-14 km/s`. At the original observation times, the independent dense covariance calculation agrees within `6.55e-11` in log density for individual and shared groups. It uses the exponential-squared and periodic factors with the shared GP period, plus the squared observation errors, instrument jitter, and george 0.4.4's existing `1.25e-12 (km/s)^2` white-noise floor. The first dense check omitted this floor and differed by `4.17e-6` for CORALIE. Including the installed default resolved the mismatch without changing production or relaxing tolerances. [Independent tests](../../tests/architecture_refactoring/test_rv_orbital_convention.py)
+
+Both pandas overlays passed **18 tests**. The two corrected CLI reports were byte-identical (SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`). The WASP-151 prior, photometric means and diagnostic predictions, configuration and parameter metadata matched the pre-fix path. Ingestion matched for all four workloads. HELIOS case records and both EulerCam scientific regressions were unchanged. KI-21 remains separate.
+
+### Reproduce R15b
+
+Use the [R04b environment commands and overlays](#reproduce-r04b), updating `PYTHONPATH` to the checkout being exercised. In the corrected tree run both commands under pandas 2.3.3 and 3.0.0.
+
+```sh
+python -m unittest discover -s tests/architecture_refactoring -t .
+python -m tests.architecture_refactoring.reader_compatibility --reference corrected > /tmp/lisa-r15b.json
+```
+
+For historical verification on pandas 2.3.3, the unchanged `python -m tests.architecture_refactoring.legacy_reference` reproduced `qualified_reference.json` byte for byte from the R04b `68bc766` archive. The unchanged `python -m tests.architecture_refactoring.rv_orbital_convention` from the `ebc2911` archive reproduced the pre-fix R15a JSON byte for byte. Run the latter from its pre-fix tree because it explicitly characterizes the swapped RV output. The corrected tree uses the same oracle in maintained passing tests.
