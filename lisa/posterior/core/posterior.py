@@ -27,6 +27,7 @@ from textwrap import dedent
 from copy import copy, deepcopy
 from pprint import pformat
 from collections import OrderedDict
+from numbers import Integral
 
 from .config_file import ConfigFileAttr
 from .dataset_and_instrument.manager_dataset_instrument import Manager_Inst_Dataset
@@ -521,26 +522,49 @@ class Posterior(Named, RunFolderAttr, DstDbLockAttr, ConfigFileAttr):
             raise AssertionError(self.msg_err_datasetdb_notlocked)
 
     def compute_model(self, tsim, dataset_name, param, l_param_name, key_obj=None, datasim_kwargs=None,
-                      supersamp=1, exptime=30 / (24 * 60), include_gp=False, split_GP_computation=0):
-        """Function to compute the models of one dataset for display purposes.
+                      supersamp=1, exptime=30 / (24 * 60), include_gp=False,
+                      split_GP_computation: int | None = None):
+        """Compute one dataset's model or GP contribution for display.
 
-        Arguments
-        ---------
-        tsim           : np.array
-        dataset_name   : String
-        param          : np.array
-        l_param_name   : List of String
-        datasim_kwargs : Dictionary
-        supersamp      : Integer
-        exptime        : Float
-        include_gp     : Bool
-            If True and if the noise model includes a gp, the function will output model_wGP, gp_pred
-            and gp_pred_var on top of model
+        Parameters
+        ----------
+        tsim : ndarray of shape (n_times,)
+            Prediction times in days. GP prediction requires sorted times.
+        dataset_name : str
+            Name of the dataset whose model or GP is requested.
+        param : ndarray of shape (n_parameters,)
+            Parameter values in the units of the configured model.
+        l_param_name : list of str
+            Names in the same order as ``param``.
+        key_obj : str or None, optional
+            Model component to evaluate. None selects the whole deterministic
+            model. Use ``"GP"`` to request the GP contribution.
+        datasim_kwargs : dict or None, optional
+            Additional arguments for the deterministic simulator.
+        supersamp : int, optional
+            Number of sub-exposure samples per prediction time.
+        exptime : float, optional
+            Exposure time in days used for supersampling.
+        include_gp : bool, optional
+            Legacy plotting argument. ``key_obj`` selects the output.
+        split_GP_computation : int or None, optional
+            None (the default) evaluates the GP grid in one batch. A positive
+            integer caps the number of prediction samples per batch after any
+            supersampling. Each batch conditions on the full configured GP group.
 
         Returns
         -------
-        model : np.array
-        model_err : np.array
+        model, model_err : ndarray or None
+            Each array has shape (n_times,) and is in the dataset's observable
+            units. For a GP these are the mean and marginal standard deviation.
+            An empty GP grid yields two empty arrays. The deterministic model
+            has no error array. Unavailable components return two None values.
+
+        Raises
+        ------
+        ValueError
+            If the GP grid is unsorted or the GP batch size is neither None nor
+            a positive integer. Explicit zero and booleans are invalid.
         """
         # Supersample the time if needed
         # print(f"key_obj: {key_obj}")
@@ -610,6 +634,12 @@ class Posterior(Named, RunFolderAttr, DstDbLockAttr, ConfigFileAttr):
 
             # Compute GP contribution if needed.
             if noise_model.has_GP:
+                if split_GP_computation is not None and (
+                    isinstance(split_GP_computation, bool)
+                    or not isinstance(split_GP_computation, Integral)
+                    or split_GP_computation <= 0
+                ):
+                    raise ValueError("split_GP_computation must be None or a positive integer.")
 
                 GP_config, GP_name = noise_model.get_GP_model(inst_model_fullname=instmod_fullname)
                 # Get the list of datasets using the same GP kernel
@@ -649,27 +679,24 @@ class Posterior(Named, RunFolderAttr, DstDbLockAttr, ConfigFileAttr):
                 l_idx_param_gpsim = []
                 for param_fullname_ii in l_gp_sim_param_full_name:
                     l_idx_param_gpsim.append(l_param_name.index(param_fullname_ii))
-                if split_GP_computation is None:
-                    l_l_idx_t_model = [range(len(t_model)), ]
+                if split_GP_computation is None or len(t_model) == 0:
+                    prediction_batches = [t_model]
                 else:
-                    l_l_idx_t_model = []
-                    nb_idx_already_in_splits = 0
-                    while nb_idx_already_in_splits < len(t_model):
-                        nb_idx_now_in_splits = nb_idx_already_in_splits + split_GP_computation
-                        if nb_idx_now_in_splits > len(t_model):
-                            nb_idx_now_in_splits = len(t_model)
-                        l_l_idx_t_model.append(list(range(nb_idx_already_in_splits, nb_idx_now_in_splits)))
-                        nb_idx_already_in_splits = nb_idx_now_in_splits
+                    batch_size = int(split_GP_computation)
+                    prediction_batches = [
+                        t_model[start:start + batch_size]
+                        for start in range(0, len(t_model), batch_size)
+                    ]
                 gp_pred = []
                 gp_pred_var = []
-                logger.debug(f"Splitting the GP computation in {len(l_l_idx_t_model)}. Nb time sample in each split: {[len(l_idx_t_model_i) for l_idx_t_model_i in l_l_idx_t_model]}")
-                for ii, l_idx_t_model_i in enumerate(l_l_idx_t_model):
-                    logger.debug(f"Start computation GP for split {ii+1}/{len(l_l_idx_t_model)}")
+                logger.debug(f"GP prediction batch sizes: {[len(batch) for batch in prediction_batches]}")
+                for ii, prediction_times in enumerate(prediction_batches, start=1):
+                    logger.debug(f"Start computation GP for split {ii}/{len(prediction_batches)}")
                     gp_pred_i, gp_pred_var_i = gp_simulator(p_vect=param[l_idx_param_gpsim], sim_data=sim_data,
-                                                            l_datakwargs=datasets_kwargs, tsim=t_model[l_idx_t_model_i])
+                                                            l_datakwargs=datasets_kwargs, tsim=prediction_times)
                     gp_pred.append(gp_pred_i)
                     gp_pred_var.append(gp_pred_var_i)
-                    logger.debug(f"Done computation GP for split {ii+1}/{len(l_l_idx_t_model)}")
+                    logger.debug(f"Done computation GP for split {ii}/{len(prediction_batches)}")
                 gp_pred = concatenate(gp_pred)
                 gp_pred_var = concatenate(gp_pred_var)
                 if supersamp > 1:
