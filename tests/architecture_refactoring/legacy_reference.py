@@ -1,7 +1,7 @@
 """Reproduce the two R01 legacy posteriors through the public LISA reader."""
 
 import argparse
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import chdir, contextmanager
 from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, version
@@ -102,7 +102,11 @@ def check_ingestion(posterior, expected_files):
 
 @contextmanager
 def open_reference(
-    case: str, fixture: dict, *, with_blobs: bool = True
+    case: str,
+    fixture: dict,
+    *,
+    with_blobs: bool = True,
+    prepare: Callable[[str, dict, Path], tuple[Path, dict]] = prepare_config,
 ) -> Iterator[tuple[Posterior, dict, dict]]:
     """Build a legacy posterior and keep its verified scratch data alive.
 
@@ -115,6 +119,9 @@ def open_reference(
         from reference_inputs.json.
     with_blobs : bool, optional
         Select the legacy posterior return convention.
+    prepare : callable, optional
+        Stage the fixture and return its configuration path and resolved
+        options. Derived fixtures can use the same public construction path.
 
     Yields
     ------
@@ -140,7 +147,7 @@ def open_reference(
     with TemporaryDirectory(prefix=f"lisa-{case}-") as directory, chdir(directory):
         # macOS may report the same temporary path through /var or /private/var.
         scratch = Path(directory).resolve()
-        config, options = prepare_config(case, fixture, scratch)
+        config, options = prepare(case, fixture, scratch)
         original_config = config.read_bytes()
         with patch("builtins.input", side_effect=RuntimeError("Reference config attempted to prompt")):
             posterior = Posterior()

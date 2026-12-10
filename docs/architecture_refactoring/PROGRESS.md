@@ -1,6 +1,6 @@
 # Refactoring handoff
 
-**Status.** Milestone A. **R01 approved and R02 complete. R03 is next and awaits separate authorization.**
+**Status.** Milestone A. **R01 and R02 approved. R03 authorized and in progress.**
 
 **Git.** The legacy scientific baseline is `dc87843912c73f84aa440b71341e7a4c36fc6085` on `dev`. The approved decisions were consolidated in `e3982c6`. R01 staged its fixture runner and pinned inputs in `f6a6ae7`. R01 qualification is in `49ba3ac`. R02 committed the generic comparison core and issue register in `d7104c0`. The follow-up checkpoint records legacy probe coverage and test results.
 
@@ -21,6 +21,8 @@
 Use [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for stable issue IDs, evidence, workarounds and scheduled investigations. Follow [AGENTS.md](../../AGENTS.md) for the documentation contract for new code.
 
 **R02 validation.** Six tests pass, covering the generic comparator and both legacy scientific cases. Correctly reordered metadata passes. Wrong bindings, normalization and covariance grouping are detected. R01 reports still reproduce after reusing the fixture builder. The newly tracked GP prediction default and RadVel solver availability are KI-10 and KI-11. The scheduled investigations remain pending. [Test results](VALIDATION.md#r02-comparison-harness)
+
+**R03 intermediate checkpoint.** The [fixture builder](../../tests/architecture_refactoring/euler_cam.py) staged both EulerCam configurations noninteractively. A smoke run using R02 capture produced finite posteriors at both orbit points for both visit counts. Next add automated prior and alias checks and the independent normalized Gaussian calculation, then rerun the R01/R02 references.
 
 ## Checkpoint procedure
 

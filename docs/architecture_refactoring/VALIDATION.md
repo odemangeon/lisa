@@ -147,6 +147,10 @@ python -m unittest discover -s tests/architecture_refactoring -t .
 - **Deliberate failures.** Tests confirm that swapped bindings fail with correctly named inputs, alongside wrong units, shapes, blob fields, nonfinite masks and mutated inputs or state. For the actual WASP-151 likelihood, removing the EulerCam Gaussian `-N/2 log(2π)` constant fails the Gaussian comparison. Summing the two independent RV likelihoods fails the shared-GP comparison because it drops the cross-dataset covariance.
 - **Result and scope.** Six tests passed in the qualified environment. The R01 command still reproduces its committed case report. R01's old-suite failures remain tracked. The GP display probes explicitly choose one prediction batch (KI-10), and the installed RadVel uses its Python/NumPy fallback (KI-11). These fixtures do not cover spline adjustments, occultations, phase curves, every prior family or other GP libraries. Extend coverage as those paths are migrated. [Known issues](KNOWN_ISSUES.md)
 
+## R03 minimal EulerCam fixtures
+
+The [fixture builder](../../tests/architecture_refactoring/euler_cam.py) derives one- and two-visit configurations from the hash-verified WASP-151 case. The first public-build smoke run loaded 148 rows in visit 0 and 177 rows in visit 1, preserved the existing offset and jitter aliases in the two-visit case, and evaluated both nominal orbital points with finite densities. The Gaussian-only configuration includes the schema-required empty GP1D prior container. Automated likelihood verification and reference regression checks are pending at this checkpoint.
+
 ## Regression matrix for implementation
 
 | Input or fixture source | Cases, observables and independent checks |
