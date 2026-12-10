@@ -319,3 +319,45 @@ All nine refactoring tests passed. The HELIOS and WASP-151 qualified case record
 - **KI-14.** Package import runs `setup.dataset_inst`, which registers LC, RV and IND on the shared manager before public configuration or ingestion calls. The dataset list passes through `DatasetDatabase` to the manager, and configured model assignment uses the same filename validator. A fresh process importing `Posterior` found all three categories and returned `(False, None)` for `manager.validate_dataset_filename('invalid')`. The historical empty registry arose after replacement of the singleton in test setup. No supported initialization path in the trace reaches that state. R05 will qualify the setup and failure contract at the retained resolver boundary. Loading without registered categories is outside the supported interface. [Package setup](../../lisa/__init__.py#L13) · [Registry population](../../lisa/setup/dataset_inst.py#L12) · [Configuration ingestion](../../lisa/posterior/core/posterior.py#L223) · [Historical case](LEGACY_TEST_INVENTORY.md#test_source_posterior_core_datasetinst_datasetdb)
 
 In the [qualified R01 environment](#reproduce-r01) with seed 77 and native thread counts set to one, `python -m unittest discover -s tests/architecture_refactoring -t .` passed all nine tests. `python -m tests.architecture_refactoring.legacy_reference` reproduced both HELIOS and WASP-151 exactly in `reference_commit` and `cases`. Production code, tests, and the historical raw reports are unchanged.
+
+## R04b pandas reader compatibility
+
+`Core_Dataset.load_dataset_content` was the only production caller of pandas' removed keyword. It now supplies `sep=r"\s+"` in whitespace mode. The public `delim_whitespace` toggle still supports pandas' tab default and explicit separators when false. Whitespace mode combined with an explicit separator still raises `ValueError`, now from the reader itself. Column validation, dataset and instrument routing, and flag insertion follow their existing paths. A direct pandas probe found that combining whitespace mode with a CSV `dialect` can choose a different separator after this translation. No supported repository workflow passes `dialect` to this reader, so that combination was outside the qualification.
+
+The original reader under pandas 2.3.3 and the corrected reader under pandas 2.3.3 and 3.0.0 produced byte-identical [comparison records](../../tests/architecture_refactoring/reader_compatibility.py) (SHA-256 `4e57de862a07ade0e9128ce4684446bc1738e30217f1642d26434b2f26625a69`). This checks dataset and instrument identities, ordered rows and columns, all table values and dtypes, flags, and native time, observable and uncertainty arrays. HELIOS had 111 rows across three datasets, WASP-151 had 1,701 across eight, and the one- and two-visit EulerCam fixtures had 148 and 325 respectively. These selected tables used numeric observation columns and zero-inserted flags. The three parser regressions also cover an auxiliary column, supplied flags, mixed tabs and spaces, comments, blank lines, row skipping, inferred and absent headers, explicit separators and validation errors. The nine existing comparison and EulerCam tests and the three parser tests passed on both overlays.
+
+The unchanged historical CLI reproduced the committed R01 report byte for byte from the pre-change tree with pandas 2.3.3. Its fixture hash checks and version guard remain in place. The candidate command uses the same verified fixture loaders and evaluation code, checks both complete scientific case records against the committed report, and compares a separate full ingestion snapshot. It writes no reference files. The sole production source change relative to the historical scientific tree is the intentional reader change. The reference commit, configuration and observation hashes, named vectors, recorded results and tolerances are preserved.
+
+### Reproduce R04b
+
+From the candidate checkout on the qualified macOS ARM64 host, use Python 3.11.11 from `lisa-dev`, NumPy 2.1.3, SciPy 1.17.1 and the existing dependencies listed in the [qualified report](../../tests/architecture_refactoring/qualified_reference.json). The only overlay change between candidate runs is pandas. These commands create scratch files and leave the environment unchanged.
+
+```sh
+r04b_dir=$(mktemp -d /private/tmp/lisa-r04b.XXXXXX)
+mkdir "$r04b_dir/original"
+git archive 68bc766 | tar -xf - -C "$r04b_dir/original"
+cp tests/architecture_refactoring/reader_compatibility.py \
+  "$r04b_dir/original/tests/architecture_refactoring/"
+
+r04b_python=/opt/homebrew/anaconda3/envs/lisa-dev/bin/python
+r04b_pandas2=/opt/homebrew/anaconda3/pkgs/pandas-2.3.3-py311h3f644e9_1/lib/python3.11/site-packages
+r04b_pandas3=/opt/homebrew/anaconda3/pkgs/pandas-3.0.0-py311h3f644e9_0/lib/python3.11/site-packages
+export MPLCONFIGDIR="$r04b_dir/mpl" NUMBA_CACHE_DIR="$r04b_dir/numba" XDG_CACHE_HOME="$r04b_dir/cache"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=77 LOGURU_LEVEL=WARNING
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+
+(
+  cd "$r04b_dir/original" || exit
+  export PYTHONPATH="$PWD:$r04b_pandas2"
+  "$r04b_python" -m tests.architecture_refactoring.legacy_reference > "$r04b_dir/historical.json"
+  "$r04b_python" -m tests.architecture_refactoring.reader_compatibility > "$r04b_dir/original.json"
+)
+cmp tests/architecture_refactoring/qualified_reference.json "$r04b_dir/historical.json"
+
+for r04b_overlay in "$r04b_pandas2" "$r04b_pandas3"; do
+  export PYTHONPATH="$PWD:$r04b_overlay"
+  "$r04b_python" -m unittest discover -s tests/architecture_refactoring -t .
+  "$r04b_python" -m tests.architecture_refactoring.reader_compatibility > "$r04b_dir/corrected.json"
+  cmp "$r04b_dir/original.json" "$r04b_dir/corrected.json"
+done
+```
