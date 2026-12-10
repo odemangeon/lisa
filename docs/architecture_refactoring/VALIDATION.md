@@ -246,6 +246,8 @@ Initialization medians in milliseconds. Config execution and build reads are nes
 | HELIOS | 111 / 12 | 2617 | 12.68 (8.05) | 1.75 | 19.30 (8.81) | 0.661 |
 | WASP-151 | 1701 / 37 | 2619 | 121.47 (23.02) | 4.74 | 129.65 (43.83) | 4.391 |
 
+The R04 completion message listed slightly different function-build times. The values in this table are authoritative: 13.50, 24.86, 19.30 and 129.65 ms, respectively. These are medians of the summed four construction stages within each of the five runs. The completion-message values do not reproduce the raw samples with that aggregation. [Raw baseline samples](../../tests/architecture_refactoring/benchmark_results/legacy_macos_arm64.json)
+
 Hot evaluations in microseconds per callback. The posterior column reports median and full batch range. The other columns report medians.
 
 | Case | Four projections | Model | Prior | Likelihood | Posterior, median [min–max] |
