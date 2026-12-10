@@ -11,10 +11,11 @@ from numpy.typing import NDArray
 from .comparison import Observation, Probe, assert_matches, capture
 from .legacy_probes import documented_probe, legacy_probes
 from .legacy_reference import HERE, open_reference
+from .reader_compatibility import CORRECTED_REFERENCE
 
 
 INPUTS = json.loads((HERE / "reference_inputs.json").read_text())["cases"]
-QUALIFIED = json.loads((HERE / "qualified_reference.json").read_text())["cases"]
+QUALIFIED = json.loads(CORRECTED_REFERENCE.read_text())["cases"]
 
 
 def reversed_probe(probe: Probe) -> Probe:
