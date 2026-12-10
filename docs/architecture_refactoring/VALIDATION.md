@@ -149,7 +149,30 @@ python -m unittest discover -s tests/architecture_refactoring -t .
 
 ## R03 minimal EulerCam fixtures
 
-The [fixture builder](../../tests/architecture_refactoring/euler_cam.py) derives one- and two-visit configurations from the hash-verified WASP-151 case. The first public-build smoke run loaded 148 rows in visit 0 and 177 rows in visit 1, preserved the existing offset and jitter aliases in the two-visit case, and evaluated both nominal orbital points with finite densities. The Gaussian-only configuration includes the schema-required empty GP1D prior container. Automated likelihood verification and reference regression checks are pending at this checkpoint.
+`open_euler_cam(1)` stages visit 0 (148 rows, `LC_WASP-151_EulerCam.txt`). `open_euler_cam(2)` stages visits 0 and 1 (325 rows total including 177 from `LC_WASP-151_EulerCam_1.txt`). Each context yields the configured legacy posterior, resolved options and public ingestion metadata. It verifies the original configuration and selected file hashes against the R01 manifest. The test fails if the builder tries to prompt or changes the staged configuration. [Fixture builder](../../tests/architecture_refactoring/euler_cam.py)
+
+| Retained quantity | Meaning and relationship |
+| --- | --- |
+| `b_P`, `b_tic` | Period in days and inferior conjunction epoch in the input time coordinate. Both visits use the same orbit. |
+| `b_ecosw`, `b_esinw`, `b_cosinc`, `b_Rrat` | Dimensionless eccentricity components, cosine of inclination and planet/star radius ratio. |
+| `A_rho`, `A_LDNG_ldc1`, `A_LDNG_ldc2` | Transit density in solar density units, used by the legacy conversion to scaled separation, and shared dimensionless quadratic limb-darkening coefficients. |
+| `LC_EulerCam_inst0_DeltaF`, `LC_EulerCam_inst0_jitter` | Additive constant and additive standard deviation in normalized flux. In the two-visit case the original inst1 parameters alias inst0 and consume no extra slots or priors. Each visit retains its own instrument-model identity, timestamps and quoted errors. |
+| Fixed `LC_EulerCam_inst0_contam` and, for two visits, `LC_EulerCam_inst1_contam` | Original contamination values of zero. Both cases have 11 free coordinates. |
+
+The derived configurations retain the one-star, one-planet batman transit, shared LDNG assignment, EulerCam exposure settings (0.02043402778 days and supersampling factor 1), disabled stellar polynomial and decorrelations, original additive order-zero offsets, and normalized Gaussian errors with additive linear jitter. They keep each retained prior category, argument, unit and bound. They omit the other observables, instrument and LD assignments, RV/GP settings and their parameters and priors. The legacy LC schema requires disabled occultation and phase-curve entries, which contain empty model maps. The empty GP1D prior container is a legacy schema requirement and contributes no GP terms. [Known issues](KNOWN_ISSUES.md)
+
+Both fixed vectors start from the qualified WASP-151 free values, with period and epoch at their original prior means (4.5334 and 57741.00885442065) and `cos(i)=0.045` to sample transit in both existing windows. The eccentric vector retains the original unequal components. The circular vector sets both components to zero as a test point in the same model with the same priors.
+
+| Visits | Orbit | Joint log likelihood | Log prior | Log posterior |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Eccentric | −7066.8240034970295 | 29.885287309773467 | −7036.938716187256 |
+| 1 | Circular | −6892.131534510578 | 31.227852021661135 | −6860.903682488916 |
+| 2 | Eccentric | −15559.880156267442 | 29.885287309773467 | −15529.994868957669 |
+| 2 | Circular | −15111.199596024875 | 31.227852021661135 | −15079.971744003215 |
+
+The independent check computes each variance as the squared quoted error plus squared jitter in flux units. It then evaluates `-0.5 * (sum(r²/v) + sum(log(v)) + n*log(2π))` using data minus model as the residual. Each visit and the sum match LISA at the approved Gaussian tolerances. An offset perturbation shifts both curves by the same amount, and changing the shared jitter to zero changes both densities while leaving the means intact. The same visit-0 mean and log likelihood agree between the one- and two-visit runs. Both orbital points have nonconstant transit predictions in the retained windows, and alternating the points restores the eccentric result. [EulerCam tests](../../tests/architecture_refactoring/test_euler_cam.py)
+
+In the R01 reference environment, `python -m unittest tests.architecture_refactoring.test_euler_cam` passed three tests. The R02 discovery command passed all nine refactoring tests, including the six existing comparison tests. `python -m tests.architecture_refactoring.legacy_reference` reproduced the committed HELIOS and WASP-151 case records exactly. Legacy diagnostics remain visible and the wider legacy suite status remains as recorded in R01. The RadVel fallback and GP prediction default are tracked for their scheduled follow-up.
 
 ## Regression matrix for implementation
 
