@@ -1,78 +1,55 @@
-#!/usr/bin/python
-# -*- coding:  utf-8 -*-
-"""
-Unit tests for the source.posterior.core.model.paramcontainer_database module.
-"""
-from logging import getLogger, StreamHandler, Formatter, DEBUG, INFO
-from unittest import TestCase, main
-from sys import stdout
+"""Check parameter container identity, lookup, replacement and ownership."""
 
-from lisa.posterior.core.model.paramcontainers_database import ParamContainerDatabase
-from lisa.posterior.exoplanet.model.celestial_bodies import Planet, Star
-from lisa.posterior.exoplanet.dataset_and_instrument.rv import HARPS, SOPHIE_HE
+from unittest import TestCase
+
 from lisa.posterior.core.dataset_and_instrument.instrument import instrument_model_category
+from lisa.posterior.core.model.instrument_container import InstrumentContainerInterface
+from lisa.posterior.core.model.paramcontainers_database import ParamContainerDatabase
+from lisa.posterior.exoplanet.dataset_and_instrument.rv import HARPS, SOPHIE_HE
+from lisa.posterior.exoplanet.model.celestial_bodies import Planet, Star
 
 
-log_level = DEBUG
-ch_level = INFO
+class InstrumentDatabase(InstrumentContainerInterface, ParamContainerDatabase):
+    """Provide the instrument-specific collection used by Core_Model."""
 
-logger = getLogger()
-if logger.level != log_level:
-    logger.setLevel(log_level)
-if len(logger.handlers) == 0:
-    ch = StreamHandler(stdout)
-    ch.setLevel(ch_level)
-    formatter = Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-    ch.setFormatter(formatter)
-    logger.addHandler(ch)
+    def __init__(self) -> None:
+        """Initialize generic containers before installing the instrument container."""
+        ParamContainerDatabase.__init__(self)
+        InstrumentContainerInterface.__init__(self)
 
 
 class TestMethods(TestCase):
+    """Exercise an independent collection of actual parameter containers."""
 
-    def setUp(self):
-        # Check the handler level
-        ch = logger.handlers[0]
-        if ch.level != ch_level:
-            ch.setLevel(ch_level)
-        # test set up
-        parcont_db = ParamContainerDatabase()
-        star_A = Star(name="A")
-        planet_b = Planet(name="b")
-        planet_c = Planet(name="c")
-        parcont_db.add_a_paramcontainer(star_A)
-        parcont_db.add_a_paramcontainer(planet_b)
-        parcont_db.add_a_paramcontainer(planet_c)
-        self.parcont_db = parcont_db
-        self.star_A = star_A
-        self.planet_b = planet_b
+    def test_operations_standardparamcontainers(self) -> None:
+        """Register stars and planets, reject duplicate storage keys and remove a star."""
+        db = ParamContainerDatabase()
+        star, b, c = Star(name="A"), Planet(name="b"), Planet(name="c")
+        for container in (star, b, c):
+            db.add_a_paramcontainer(container)
+        self.assertCountEqual(db.paramcont_categories, [star.category, b.category])
+        self.assertEqual(db.nb_of_paramcontainers, {star.category: 1, b.category: 2})
+        replacement = Planet(name="b")
+        with self.assertRaises(ValueError):
+            db.add_a_paramcontainer(replacement)
+        self.assertIs(db.paramcontainers[b.category][b.store_name], b)
+        db.add_a_paramcontainer(replacement, force=True)
+        self.assertIs(db.paramcontainers[b.category][b.store_name], replacement)
+        db.rm_paramcontainer(star.store_name, star.category)
+        self.assertEqual(db.nb_of_paramcontainers, {b.category: 2})
+        self.assertTrue(db.isavailable_paramcontainer(b.store_name, b.category))
+        self.assertFalse(db.isavailable_paramcontainer(star.store_name, star.category))
 
-    def test_operations_standardparamcontainers(self):
-        self.assertCountEqual(self.parcont_db.paramcont_categories,
-                              [instrument_model_category, self.star_A.category,
-                               self.planet_b.category])
-        self.assertDictEqual(self.parcont_db.nb_of_paramcontainers, {instrument_model_category: 0,
-                                                                     self.star_A.category: 1,
-                                                                     self.planet_b.category: 2})
-        self.parcont_db.rm_paramcontainer(self.star_A.name, self.star_A.category)
-        self.assertCountEqual(self.parcont_db.paramcont_categories,
-                              [instrument_model_category, self.planet_b.category])
-        self.assertDictEqual(self.parcont_db.nb_of_paramcontainers, {instrument_model_category: 0,
-                                                                     self.planet_b.category: 2})
-        self.assertTrue(self.parcont_db.isavailable_paramcontainer(self.planet_b.name,
-                                                                   self.planet_b.category))
-        self.assertFalse(self.parcont_db.isavailable_paramcontainer(self.star_A.name,
-                                                                    self.star_A.category))
-
-    def test_operations_instrumentparamcontainers(self):
-        self.parcont_db.add_an_instrument_model(instrument=HARPS, name="default")
-        self.parcont_db.add_an_instrument_model(instrument=HARPS, name="default1")
-        self.parcont_db.add_an_instrument_model(instrument=SOPHIE_HE, name="default")
-        self.assertCountEqual(self.parcont_db.paramcont_categories,
-                              [self.star_A.category, self.planet_b.category,
-                               instrument_model_category])
-        print(self.parcont_db.nb_of_paramcontainers)
-        print(self.parcont_db.instruments)
-
-
-if __name__ == '__main__':
-    main()
+    def test_operations_instrumentparamcontainers(self) -> None:
+        """Keep same-named models of distinct RV instruments in separate entries."""
+        db = InstrumentDatabase()
+        assignments = ((HARPS, "default"), (HARPS, "default1"), (SOPHIE_HE, "default"))
+        for instrument, name in assignments:
+            db.add_an_instrument_model(instrument=instrument, name=name)
+        self.assertEqual(db.paramcont_categories, [instrument_model_category])
+        self.assertEqual(len(db.inst_model_objects), 3)
+        for instrument, name in assignments:
+            full_name = instrument.full_name + "_" + name
+            model = db.instruments[full_name]
+            self.assertIs(model.instrument, instrument)
+            self.assertEqual(model.store_name, full_name)

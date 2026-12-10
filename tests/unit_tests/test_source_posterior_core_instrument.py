@@ -1,53 +1,39 @@
-#!/usr/bin/python
-# -*- coding:  utf-8 -*-
-"""
-Unit tests for the source.posterior.core.dataset_and_instrument.instrument module.
-"""
-import logging
-import unittest
-import sys
+"""Verify instrument, model and instrument-parameter identities."""
 
-import lisa.posterior.core.dataset_and_instrument.instrument as inst
+from unittest import TestCase
 
-logger = logging.getLogger()
-if logger.level > logging.DEBUG:
-    logger.setLevel(logging.DEBUG)
-if len(logger.handlers) == 0:
-    ch = logging.StreamHandler(sys.stdout)
-    ch.setLevel(logging.DEBUG)
-    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-    ch.setFormatter(formatter)
-    logger.addHandler(ch)
+from lisa.posterior.core.dataset_and_instrument.instrument import Default_Instrument
 
 
-class TestMethods(unittest.TestCase):
+class TestMethods(TestCase):
+    """Exercise complete names together with the local names and ownership."""
 
-    def setUp(self):
-        pass
+    def test_instrument_and_default_instrument(self) -> None:
+        """Preserve the short instrument name and its category-qualified identity."""
+        instrument = Default_Instrument(category="LC", name="K2")
+        self.assertEqual(instrument.get_name(), "K2")
+        self.assertEqual(instrument.full_name, "LC_K2")
 
-    def test_instrument_and_default_instrument(self):
-        inst_instance = inst.Default_Instrument(category="LC", name="K2")
-        self.assertEqual("LC", inst_instance.category)
-        self.assertEqual("K2", inst_instance.name)
+    def test_default_instrument_full_category(self) -> None:
+        """A default instrument exposes its supplied category through the public API."""
+        instrument = Default_Instrument(category="LC", name="K2")
+        self.assertEqual(instrument.full_category, "LC")
 
-    def test_create_model_instance_without_params(self):
-        inst_instance = inst.Default_Instrument(category="LC", name="K2")
-        inst_model_def = inst_instance.create_model_instance(name="default")
-        self.assertEqual(inst_model_def.instrument, inst_instance)
-        self.assertEqual(inst_model_def.name, "default")
-        self.assertEqual(inst_model_def.full_name, "K2_default")
+    def test_create_model_instance_without_params(self) -> None:
+        """Bind the model to its instrument and use a fully qualified identity."""
+        instrument = Default_Instrument(category="LC", name="K2")
+        model = instrument.create_model_instance(name="default")
+        self.assertIs(model.instrument, instrument)
+        self.assertEqual(model.get_name(), "default")
+        self.assertEqual(model.full_name, "LC_K2_default")
 
-    def test_create_model_instance_with_params(self):
-        inst_instance = inst.Default_Instrument(category="LC", name="K2",
-                                                params_model={"jitter": {"unit": "wo unit"}})
-        inst_model_def = inst_instance.create_model_instance(name="default")
-        self.assertEqual(inst_model_def.instrument, inst_instance)
-        self.assertEqual(inst_instance.full_name, "K2")
-        self.assertEqual(inst_model_def.full_name, "K2_default")
-        self.assertEqual(inst_model_def.jitter.name, "jitter")
-        self.assertEqual(inst_model_def.jitter.full_name, "K2_default_jitter")
-        self.assertEqual(inst_model_def.jitter.unit, "wo unit")
-
-
-if __name__ == '__main__':
-    unittest.main()
+    def test_create_model_instance_with_params(self) -> None:
+        """Retain the model parameter's short name, qualified name and unit."""
+        instrument = Default_Instrument(category="LC", name="K2", params_model={"jitter": {"unit": "wo unit"}})
+        model = instrument.create_model_instance(name="default")
+        self.assertIs(model.instrument, instrument)
+        self.assertEqual(instrument.full_name, "LC_K2")
+        self.assertEqual(model.full_name, "LC_K2_default")
+        self.assertEqual(model.jitter.get_name(), "jitter")
+        self.assertEqual(model.jitter.full_name, "LC_K2_default_jitter")
+        self.assertEqual(model.jitter.unit, "wo unit")

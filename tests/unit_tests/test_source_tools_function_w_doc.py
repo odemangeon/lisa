@@ -1,51 +1,27 @@
-#!/usr/bin/python
-# -*- coding:  utf-8 -*-
-"""
-Unit tests for the source.tools.function_w_doc module.
-"""
-from unittest import TestCase, main
-from logging import getLogger, StreamHandler, Formatter
-from logging import DEBUG, INFO
-from sys import stdout
+"""Verify callable argument metadata and keyword forwarding."""
+
+from unittest import TestCase
 
 from lisa.tools.function_w_doc import DocFunction
 
-level_logger = DEBUG
-level_handler = INFO
-
-logger = getLogger()
-if logger.level != level_logger:
-    logger.setLevel(level_logger)
-if len(logger.handlers) == 0:
-    ch = StreamHandler(stdout)
-    ch.setLevel(level_handler)
-    formatter = Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-    ch.setFormatter(formatter)
-    logger.addHandler(ch)
-else:
-    ch = logger.handlers[0]
-    if ch.level != level_handler:
-        ch.setLevel(level_handler)
-
 
 class TestMethods(TestCase):
+    """Check the read-only public contract for documented callables."""
 
-    def setUp(self):
-        def func(x, y):
-            return x + y
-        self.func = func
+    def test_basics(self) -> None:
+        """Expose required/optional argument names and forward both forms."""
+        def add_offset(value: float, *, offset: float = 2.0) -> float:
+            """Return the test value plus its keyword-only offset."""
+            return value + offset
 
-    def test_basics(self):
-        docfunc = DocFunction(self.func, ["x", "y"])
-        self.assertListEqual(docfunc.arg_list, ["x", "y"])
-        self.assertEqual(docfunc.function, self.func)
-        self.assertEqual(docfunc.function(1, 1), 2)
-        self.assertEqual(docfunc(1, 1), 2)
+        entry = DocFunction(add_offset, mand_kwargs_list=["value"], opt_kwargs_dict={"offset": 2.0})
+        self.assertIs(entry.function, add_offset)
+        self.assertEqual(entry.mand_kwargs_list, ["value"])
+        self.assertEqual(entry.opt_kwargs_dict, {"offset": 2.0})
+        self.assertEqual(entry.all_kwargs_list, ["value", "offset"])
+        self.assertEqual(entry.function(1.0), 3.0)
+        self.assertEqual(entry(1.0, offset=4.0), 5.0)
         with self.assertRaises(AttributeError):
-            docfunc.function = 1
+            entry.function = None
         with self.assertRaises(AttributeError):
-            docfunc.arg_list = "a"
-
-
-if __name__ == '__main__':
-    main()
+            entry.mand_kwargs_list = []

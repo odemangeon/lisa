@@ -1,35 +1,24 @@
-#!/usr/bin/python
-# -*- coding:  utf-8 -*-
-"""
-Unit tests for the source.posterior.core.posterior
-"""
-import logging
-import unittest
-import sys
-import os
+"""Check the supported public Posterior configuration and dataset mapping."""
 
-# from unittest.mock import patch
+from pathlib import Path
+from unittest import TestCase
 
-import lisa.posterior.core.posterior as pst
+from lisa import Posterior
+from tests.architecture_refactoring.euler_cam import open_euler_cam
 
 
-logger = logging.getLogger()
-if logger.level > logging.DEBUG:
-    logger.setLevel(logging.DEBUG)
-if len(logger.handlers) == 0:
-    ch = logging.StreamHandler(sys.stdout)
-    ch.setLevel(logging.DEBUG)
-    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-    ch.setFormatter(formatter)
-    logger.addHandler(ch)
+class TestMethods(TestCase):
+    """Exercise construction through a supplied Python configuration."""
 
-
-class TestMethods(unittest.TestCase):
-
-    def test_posterior_instance_creation_basic(self):
-        post_instance = pst.Posterior(object_name="TEST")
-        post_instance = pst.Posterior(object_name="TEST", run_folder=os.getcwd())
-
-
-if __name__ == '__main__':
-    unittest.main()
+    def test_posterior_instance_creation_basic(self) -> None:
+        """Construct an empty facade and check run settings after public setup."""
+        empty = Posterior()
+        self.assertIsNone(empty.config_file.path)
+        with open_euler_cam(1) as (posterior, options, ingestion):
+            self.assertEqual(posterior.object_name, "WASP-151")
+            self.assertEqual(Path(posterior.run_folder.path), Path(options["run_folder"]))
+            self.assertEqual(Path(posterior.dataset_db.data_folder), Path(options["data_folder"]))
+            self.assertTrue(posterior.islocked_dataset_db)
+            name = ingestion["LC_WASP-151_EulerCam.txt"]["dataset"]
+            self.assertEqual(posterior.dataset_db[name].dataset_name, "LC_WASP-151_EulerCam_0")
+            self.assertEqual(posterior.model.get_instmod_fullname(dataset_name=name), "LC_EulerCam_inst0")

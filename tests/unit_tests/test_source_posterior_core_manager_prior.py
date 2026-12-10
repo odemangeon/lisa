@@ -1,56 +1,25 @@
-#!/usr/bin/python
-# -*- coding:  utf-8 -*-
-"""
-Unit tests for source.posterior.core.priors
-"""
-import logging
-import unittest
-import sys
-# import os
+"""Check prior-class registration without mutating the shared default registry."""
 
-# from unittest.mock import patch
+from unittest import TestCase
+from unittest.mock import patch
 
-import lisa.posterior.core.prior.manager_prior as mgr
-import lisa.posterior.core.prior.prior_function as pf
+from lisa.posterior.core.prior.core_prior import Manager_Prior
+from lisa.posterior.core.prior.prior_function import UniformPrior
 
 
-# from lisa.posterior.core.priors.core_priors import priors
+class TestMethods(TestCase):
+    """Exercise a single private prior registry with automatic restoration."""
 
-logger = logging.getLogger()
-if logger.level > logging.DEBUG:
-    logger.setLevel(logging.DEBUG)
-if len(logger.handlers) == 0:
-    ch = logging.StreamHandler(sys.stdout)
-    ch.setLevel(logging.DEBUG)
-    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-    ch.setFormatter(formatter)
-    logger.addHandler(ch)
-
-
-class TestMethods(unittest.TestCase):
-
-    def setUp(self):
-        pass
-
-    def test_manage_priors_database(self):
-        manager = mgr.Manager_Prior()
-        manager._reset_priors_database()
-        list_res = manager.get_available_priors()
-        logger.info("Available priors types: {}".format(list_res))
-        self.assertSequenceEqual(list_res, [])
-        manager.add_available_prior(pf.UniformPrior)
-        list_res = manager.get_available_priors()
-        logger.info("Available priors types: {}".format(list_res))
-        self.assertSequenceEqual(list_res, [pf.UniformPrior.category, ])
-        self.assertTrue(manager.is_available_priortype(category=pf.UniformPrior.category))
-        prior_subclass = manager.get_priorfunc_subclass(category=pf.UniformPrior.category)
-        self.assertEqual(prior_subclass, pf.UniformPrior)
-        self.assertFalse(manager.is_available_priortype(category="Truc"))
-        manager._reset_priors_database()
-        list_res = manager.get_available_priors()
-        logger.info("Available prior types: {}".format(list_res))
-        self.assertSequenceEqual(list_res, [])
-
-
-if __name__ == '__main__':
-    unittest.main()
+    def test_manage_priors_database(self) -> None:
+        """Register and retrieve a prior class and reject an unknown category."""
+        with patch.object(Manager_Prior, "instance", None):
+            manager = Manager_Prior()
+            self.assertEqual(manager.get_available_priors(), [])
+            manager.add_available_prior(UniformPrior)
+            category = UniformPrior.category
+            self.assertEqual(manager.get_available_priors(), [category])
+            self.assertTrue(manager.is_available_priortype(category))
+            self.assertIs(manager.get_priorfunc_subclass(category), UniformPrior)
+            self.assertFalse(manager.is_available_priortype("unknown"))
+            with self.assertRaises(ValueError):
+                manager.get_priorfunc_subclass("unknown")

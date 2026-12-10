@@ -1,66 +1,31 @@
-#!/usr/bin/python
-# -*- coding:  utf-8 -*-
-"""
-Unit tests for the source.tools.function_w_doc module.
-"""
-from unittest import TestCase, main
-from logging import getLogger, StreamHandler, Formatter
-from logging import DEBUG, INFO
-from sys import stdout
+"""Check filename transformations and the current dataset parser entry point."""
 
-from lisa.tools.miscellaneous import (interpret_data_filename, get_filename_from_file_path,
-                                        spacestring_like, get_filename_woext_from_filename)
+from unittest import TestCase
 
-level_logger = DEBUG
-level_handler = INFO
-
-logger = getLogger()
-if logger.level != level_logger:
-    logger.setLevel(level_logger)
-if len(logger.handlers) == 0:
-    ch = StreamHandler(stdout)
-    ch.setLevel(level_handler)
-    formatter = Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-    ch.setFormatter(formatter)
-    logger.addHandler(ch)
-else:
-    ch = logger.handlers[0]
-    if ch.level != level_handler:
-        ch.setLevel(level_handler)
+from lisa.posterior.core.dataset_and_instrument.dataset import Core_Dataset
+from lisa.tools.miscellaneous import get_filename_from_file_path, get_filename_woext_from_filename, spacestring_like
 
 
 class TestMethods(TestCase):
+    """Exercise pure path and filename checks without reading the filesystem."""
 
-    def setUp(self):
-        pass
-
-    def test_spacestring_like(self):
+    def test_spacestring_like(self) -> None:
+        """Return as many spaces as the input has characters."""
         self.assertEqual(spacestring_like("test"), "    ")
 
-    def test_get_filename_from_filepath(self):
-        file_path = "Users/olivier/Softwares/lisa/data/K2-19/EPIC201505350.rdb"
-        file_name = get_filename_from_file_path(file_path)
-        self.assertEqual(file_name, "EPIC201505350.rdb")
+    def test_get_filename_from_filepath(self) -> None:
+        """Strip parent directories from a representative data path."""
+        self.assertEqual(get_filename_from_file_path("/observations/K2-19/example.rdb"), "example.rdb")
 
-    def test_get_filename_woext_from_filename(self):
-        file_name = "EPIC201505350.rdb"
-        file_name_woext = get_filename_woext_from_filename(file_name)
-        self.assertEqual(file_name_woext, "EPIC201505350")
+    def test_get_filename_woext_from_filename(self) -> None:
+        """Remove the extension while preserving the name."""
+        self.assertEqual(get_filename_woext_from_filename("example.rdb"), "example")
 
-    def test_interpret_data_filename(self):
-        filename_1 = "LC_K2-19_K2.txt"
-        filename_2 = "RV_K2-3_HARPS_2.txt"
-        dico_1 = interpret_data_filename(filename_1)
-        dico_2 = interpret_data_filename(filename_2)
-        self.assertDictEqual(dico_1, {"inst_category": "LC",
-                                      "inst_name": "K2",
-                                      "object": "K2-19",
-                                      "number": 0})
-        self.assertDictEqual(dico_2, {"inst_category": "RV",
-                                      "inst_name": "HARPS",
-                                      "object": "K2-3",
-                                      "number": 2})
-
-
-if __name__ == '__main__':
-    main()
+    def test_interpret_data_filename(self) -> None:
+        """Parse category, instrument, target and explicit or implicit visit."""
+        for filename, expected in (
+            ("LC_K2-19_K2.txt", ("LC", "K2", "K2-19", 0)),
+            ("RV_K2-3_HARPS_2.txt", ("RV", "HARPS", "K2-3", 2)),
+        ):
+            info = Core_Dataset.interpret_data_filename(filename)
+            self.assertEqual(tuple(info[key] for key in ("inst_cat", "inst_name", "object", "number")), expected)

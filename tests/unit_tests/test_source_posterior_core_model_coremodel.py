@@ -1,79 +1,50 @@
-#!/usr/bin/python
-# -*- coding:  utf-8 -*-
-"""
-Unit tests for the source.posterior.core.model.core_model module.
-"""
-from logging import getLogger, StreamHandler, Formatter, DEBUG, INFO
-from unittest import TestCase, main
-from sys import stdout
+"""Check the minimal Core_Model contract for builder-facing metadata."""
 
-import lisa.posterior.core.model.core_model as cmdl
-from lisa.posterior.exoplanet.model.celestial_bodies import Star, Planet
-from lisa.posterior.core.prior.core_prior import Manager_Prior
-from lisa.posterior.core.dataset_and_instrument.dataset_database import DatasetDatabase
-from lisa.posterior.core.dataset_and_instrument.instrument import instrument_model_category
+from unittest import TestCase
+
+from lisa.posterior.core.config_file import ConfigFile
+from lisa.posterior.core.instmodel4dataset import Instmodel4Dataset
+from lisa.posterior.core.model.core_model import Core_Model
+from lisa.posterior.exoplanet.model.celestial_bodies import Planet, Star
+from lisa.tools.default_folders_data_run import RunFolder
 
 
-log_level = DEBUG
-ch_level = INFO
+class MinimalModel(Core_Model):
+    """Provide required model declarations with no scientific components."""
 
-logger = getLogger()
-if logger.level != log_level:
-    logger.setLevel(log_level)
-if len(logger.handlers) == 0:
-    ch = StreamHandler(stdout)
-    ch.setLevel(ch_level)
-    formatter = Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-    ch.setFormatter(formatter)
-    logger.addHandler(ch)
-else:
-    ch = logger.handlers[0]
-    if ch.level != ch_level:
-        ch.setLevel(ch_level)
+    __category__ = "FakeModel"
+    __instcat_model_classes__ = []
+    __noise_model_classes__ = []
+    __has_model_paramfile__ = False
 
 
 class TestMethods(TestCase):
+    """Exercise metadata and collection contracts on a fresh minimal model."""
 
-    def setUp(self):
-        class FakeModel(cmdl.Core_Model):
-            """docstring for FakeModel."""
-            __category__ = "FakeModel"
+    def setUp(self) -> None:
+        """Create an independent model with empty bindings and explicit config objects."""
+        self.model = MinimalModel("test", Instmodel4Dataset(), RunFolder("test"), ConfigFile())
 
-            def __init__(self, model_name, dataset_db):
-                super(FakeModel, self).__init__(model_name, dataset_db)
-        self.fake_modelsubclass = FakeModel
-
-        manager = Manager_Prior()
-        manager.load_setup()
-        print(manager.get_available_priors())
-
-    def test_basics(self):
-        mdl_instance = self.fake_modelsubclass(model_name="test",
-                                               dataset_db=DatasetDatabase("test"))
-        self.assertEqual("FakeModel", mdl_instance.category)
-        self.assertEqual("FakeModel", self.fake_modelsubclass.category)
-        self.assertEqual("test", mdl_instance.name)
+    def test_basics(self) -> None:
+        """Retain model category and name metadata as read-only attributes."""
+        self.assertEqual(MinimalModel.category, "FakeModel")
+        self.assertEqual(self.model.category, "FakeModel")
+        self.assertEqual(self.model.get_name(), "test")
         with self.assertRaises(AttributeError):
-            mdl_instance.name = "test"
+            self.model.name = "other"
         with self.assertRaises(AttributeError):
-            mdl_instance.category = "test"
+            self.model.category = "other"
 
-    def test_manage_paramcontainers(self):
-        mdl_instance = self.fake_modelsubclass(model_name="test",
-                                               dataset_db=DatasetDatabase("test"))
-        mdl_instance.add_a_paramcontainer(Star(name="A"))
-        mdl_instance.add_a_paramcontainer(Planet(name="b"))
-        mdl_instance.add_a_paramcontainer(Planet(name="c"))
-        self.assertTrue(mdl_instance.isavailable_paramcontainer(name="A", category="stars"))
-        self.assertTrue(mdl_instance.isavailable_paramcontainer(name="b", category="planets"))
-        self.assertTrue(mdl_instance.isavailable_paramcontainer(name="c", category="planets"))
-        self.assertDictEqual(mdl_instance.nb_of_paramcontainers, {instrument_model_category: 0,
-                                                                  "stars": 1, "planets": 2})
-        mdl_instance.rm_paramcontainer(name="c", category="planets")
-        self.assertFalse(mdl_instance.isavailable_paramcontainer(name="c", category="planets"))
-        self.assertDictEqual(mdl_instance.nb_of_paramcontainers, {instrument_model_category: 0,
-                                                                  "stars": 1, "planets": 1})
-
-
-if __name__ == '__main__':
-    main()
+    def test_manage_paramcontainers(self) -> None:
+        """Add and remove containers while retaining correct category counts."""
+        self.model.add_a_paramcontainer(Star(name="A"))
+        self.model.add_a_paramcontainer(Planet(name="b"))
+        self.model.add_a_paramcontainer(Planet(name="c"))
+        for name, category in (("A", "stars"), ("b", "planets"), ("c", "planets")):
+            self.assertTrue(self.model.isavailable_paramcontainer(name=name, category=category))
+        counts = self.model.nb_of_paramcontainers
+        self.assertEqual(counts["stars"], 1)
+        self.assertEqual(counts["planets"], 2)
+        self.model.rm_paramcontainer(name="c", category="planets")
+        self.assertFalse(self.model.isavailable_paramcontainer(name="c", category="planets"))
+        self.assertEqual(self.model.nb_of_paramcontainers, dict(counts, planets=1))

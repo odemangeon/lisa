@@ -1,64 +1,33 @@
-#!/usr/bin/python
-# -*- coding:  utf-8 -*-
-"""
-Unit tests for the source.posterior.core.dataset_and_instrument.manager_dataset_instrument module.
-"""
-import pathlib
+"""Exercise the standard FWHM dataset and instrument routing contracts."""
 
-from unittest import TestCase, main
-from logging import getLogger, StreamHandler, Formatter
-from logging import DEBUG, INFO
-from sys import stdout
-from os.path import join
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
 
-from lisa.posterior.core.posterior import Posterior
-# from lisa.posterior.exoplanet.model.indicator_model import Posterior
+import numpy as np
 
-# import lisa.posterior.core.dataset_and_instrument.instrument as inst
-# from lisa.posterior.exoplanet.dataset_and_instrument.lc import LC_Instrument
-
-level_logger = DEBUG
-level_handler = INFO
-
-logger = getLogger()
-if logger.level != level_logger:
-    logger.setLevel(level_logger)
-if len(logger.handlers) == 0:
-    ch = StreamHandler(stdout)
-    ch.setLevel(level_handler)
-    formatter = Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-    ch.setFormatter(formatter)
-    logger.addHandler(ch)
-else:
-    ch = logger.handlers[0]
-    if ch.level != level_handler:
-        ch.setLevel(level_handler)
+from lisa.posterior.core.dataset_and_instrument.dataset_database import DatasetDatabase
+from lisa.posterior.core.dataset_and_instrument.indicator import ESPRESSO_FWHM, IND_Dataset
+from lisa.posterior.core.dataset_and_instrument.manager_dataset_instrument import Manager_Inst_Dataset
 
 
 class TestMethods(TestCase):
+    """Check identity and columns used to distinguish indicators from RV data."""
 
-    def setUp(self):
-        self.obj_name = "TESTOBJ"
-        self.input_files_folder = "input_files"
-        self.cwd = pathlib.Path(__file__).parent.absolute()
-        self.post_instance = Posterior(object_name=self.obj_name)
-        self.post_instance.dataset_db.data_folder = join(self.cwd, self.input_files_folder)
-        self.post_instance.load_datasetsfile(join(self.cwd, join(self.input_files_folder, "dataset_indicators.txt")))
-        self.post_instance.define_model(category="GravitionalGroups", name=self.obj_name, stars=1, planets=1)
-
-    def test_default_properties(self):
-        logger.info("Beginning of test default_properties")
-        self.assertDictEqual(self.post_instance.model.model_4_indicator, {"FWHM": "polynomial"})
-        self.assertFalse(self.post_instance.model.isdefined_INDparamfile)
-        self.assertSequenceEqual(self.post_instance.model.indicator_fullcategories, ["IND-FWHM", ])
-        self.assertSequenceEqual(self.post_instance.model.indicator_subcategories, ["FWHM", ])
-        self.assertFalse(self.post_instance.model.is_valid_indicator_model("bla"))
-        self.assertTrue(self.post_instance.model.is_valid_indicator_model("polynomial"))
-        self.assertSequenceEqual(self.post_instance.model.available_models_4_indicators, ["polynomial", ])
-        self.assertDictEqual(self.post_instance.model.indicator_subcategories_4_model_used, {"polynomial": ["FWHM", ]})
-        self.assertSequenceEqual(self.post_instance.model.indicator_models_used, ["polynomial", ])
-        self.assertDictEqual(self.post_instance.model.params_indicator_models, {"polynomial": {"FWHM": {"order": 0}}})
-
-
-if __name__ == '__main__':
-    main()
+    def test_default_properties(self) -> None:
+        """Route a numbered indicator visit to its category, not the RV class."""
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "IND-FWHM_TOI-175_ESPRESSO_1.txt"
+            path.write_text("time FWHM FWHM_err\n1 4.0 0.1\n2 4.2 0.2\n")
+            manager = Manager_Inst_Dataset()
+            dataset = manager.create_dataset(str(path))
+            self.assertIsInstance(dataset, IND_Dataset)
+            self.assertIs(dataset.instrument, ESPRESSO_FWHM)
+            self.assertEqual(dataset.indicator_category, "FWHM")
+            self.assertEqual(dataset.instrument.full_category, "IND-FWHM")
+            self.assertEqual(dataset.dataset_name, path.stem)
+            db = DatasetDatabase(object_name="TOI-175", data_folder=directory)
+            db._add_a_dataset(dataset)
+            self.assertIs(db[path.stem], dataset)
+            np.testing.assert_array_equal(dataset.get_data(), [4.0, 4.2])
+            np.testing.assert_array_equal(dataset.get_data_err(), [0.1, 0.2])

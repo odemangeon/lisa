@@ -1,58 +1,50 @@
-#!/usr/bin/python
-# -*- coding:  utf-8 -*-
-"""
-Unit tests for the source.posterior.core.dataset_and_instrument.dataset module.
-"""
-import logging
-import unittest
-import sys
+"""Exercise portable light-curve ingestion, validation and storage contracts."""
 
-import lisa.posterior.core.dataset_and_instrument.dataset as dst
-from lisa.posterior.exoplanet.dataset_and_instrument.lc import K2
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
 
-logger = logging.getLogger()
-if logger.level > logging.DEBUG:
-    logger.setLevel(logging.DEBUG)
-if len(logger.handlers) == 0:
-    ch = logging.StreamHandler(sys.stdout)
-    ch.setLevel(logging.DEBUG)
-    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-    ch.setFormatter(formatter)
-    logger.addHandler(ch)
+import numpy as np
+
+from lisa.posterior.core.dataset_and_instrument.manager_dataset_instrument import Manager_Inst_Dataset
+from lisa.posterior.exoplanet.dataset_and_instrument.lc import K2, LC_Dataset
 
 
-class TestMethods(unittest.TestCase):
+class TestMethods(TestCase):
+    """Own a two-row normalized-flux table with time in days per case."""
 
-    def setUp(self):
-        class _Basic_Dataset(dst.Dataset):
-            pass
+    def setUp(self) -> None:
+        """Create a portable file and a publicly routed LC dataset."""
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.file = Path(directory.name) / "LC_K2-19_K2.txt"
+        self.file.write_text("time flux flux_err\n1 1.0 .001\n2 .99 .002\n")
+        self.dataset = Manager_Inst_Dataset().create_dataset(str(self.file))
 
-        self.file_path = "/Users/olivier/Softwares/lisa/data/K2-19/LC_K2-19_K2.txt"
-        self.dataset_instance = _Basic_Dataset(self.file_path, K2)
+    def test_manage_default_instrument_instance(self) -> None:
+        """Resolve the default visit identity and expose native numerical columns."""
+        self.assertIsInstance(self.dataset, LC_Dataset)
+        self.assertEqual(Path(self.dataset.filepath), self.file)
+        self.assertEqual(self.dataset.filename, self.file.name)
+        self.assertEqual(self.dataset.object_name, "K2-19")
+        self.assertIs(self.dataset.instrument, K2)
+        self.assertEqual(self.dataset.dataset_name, "LC_K2-19_K2_0")
+        self.assertFalse(self.dataset.is_dataset_content_stored)
+        np.testing.assert_array_equal(self.dataset.get_time(), [1.0, 2.0])
+        np.testing.assert_array_equal(self.dataset.get_data(), [1.0, 0.99])
+        np.testing.assert_array_equal(self.dataset.get_data_err(), [0.001, 0.002])
+        self.assertEqual(self.dataset.get_nb_data_points(), 2)
 
-    def test_manage_default_instrument_instance(self):
-        filepath = self.dataset_instance.filepath
-        self.assertEqual(self.file_path, filepath)
-        filename = self.dataset_instance.filename
-        self.assertEqual("LC_K2-19_K2.txt", filename)
-        objectname = self.dataset_instance.object_name
-        self.assertEqual("K2-19", objectname)
-        instrument_instance = self.dataset_instance.instrument
-        self.assertEqual(K2, instrument_instance)
-        self.assertFalse(self.dataset_instance.is_data_stored())
-        self.dataset_instance._set_data("some_data")
-        dataset_name = self.dataset_instance.dataset_name
-        self.assertEqual("LC_K2-19_K2_0", dataset_name)
-        data = self.dataset_instance.get_datatable()
-        self.assertTrue(self.dataset_instance.is_data_stored())
-        self.assertEqual("some_data", data)
-        self.dataset_instance._rm_data()
-        self.assertFalse(self.dataset_instance.is_data_stored())
-        data = self.dataset_instance.get_datatable(names=None)
-        print(data.info())
-        self.assertIsNotNone(data)
-        self.assertRaises(NotImplementedError, dst.Dataset, self.file_path, "Instrument_instance")
+    def test_missing_uncertainty_column(self) -> None:
+        """Reject a light curve whose table omits the required error column."""
+        self.file.write_text("time flux\n1 1.0\n")
+        with self.assertRaisesRegex(ValueError, "flux_err"):
+            self.dataset.load_dataset_content()
 
-
-if __name__ == '__main__':
-    unittest.main()
+    def test_store_loaded_table(self) -> None:
+        """An explicit store request keeps the table available without rereading."""
+        expected = self.dataset.load_dataset_content()
+        self.dataset.load_dataset_content(store=True)
+        self.assertTrue(self.dataset.is_dataset_content_stored)
+        self.file.unlink()
+        self.assertTrue(self.dataset.get_dataset_content().equals(expected))
