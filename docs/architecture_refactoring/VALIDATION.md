@@ -977,3 +977,103 @@ done
 cmp "$r25a_dir/corrected-2.3.3.json" "$r25a_dir/corrected-3.0.0.json"
 shasum -a 256 "$r25a_dir"/corrected-*.json
 ```
+
+## R26 configured emcee integration
+
+R26 completes the technical emcee proof from approved R25a checkpoint `e62e0b9`. The guarded `script_EmceeExploration.py` retains legacy selection by default and adds `--backend configured`. Its resolved scientific engine is shared by the R25 serial and spawn paths. The emcee-specific API reuses `emcee_tools.explore` and keeps sampler state, HDF5 and metadata writes in the parent. Spawn sends RunSpec to each worker at initialization. Each map sends the importable evaluation callback and numeric vectors through the existing R25 pool. The driver now imports `get_def_output_folders` from the dependency-light tools module. The legacy output keys and tree are preserved, and broader NumPy 2 analysis import work remains R24. [Execution API](../../lisa/emcee_tools/configured_exploration.py) · [Guarded driver](../../script_and_functions/script_EmceeExploration.py)
+
+### Explicit input and persisted state
+
+A new run requires a finite float64 `(n_walkers, n_free)` matrix and exactly matching ordered canonical parameter names. The driver accepts an NPZ with keys `positions` and `parameter_names`, where the names are a one-dimensional Unicode string array. Values use the qualified layout's physical units. Fixed and alias values occupy no extra columns. Preflight checks selected red-blue move geometry, then emcee's independence check, then finite prior and posterior scores. It uses emcee's actual initial map and blob parsing and checks the results before reserving output files. The explicit ensemble is preserved. An emcee move or weighted move schedule can be supplied through the Python API or the driver's existing editable `moves` setting. Use the same move configuration on restart. The interface does not adapt moves.
+
+The HDF5 group stores canonical names, meanings and units, layout schema version, configured engine and HDF backend identifiers, mode, walker count, group name and a SHA-256 digest of resolved scientific records. The digest includes the original data content, dataset and component bindings, model settings and priors after resolution. JSON at `<chain_path>.parameters.json` records the same ordered metadata. New-run file creation is exclusive. A restart or `open_configured_chain` checks the metadata in both files before reading committed samples. The checks include shape, float64 coordinates, saved likelihood/prior field schema and stored RNG state. A restart continues from `HDFBackend.get_last_sample()`. Layout verification prevents coordinate reinterpretation and the digest also prevents continuing against changed resolved settings or observation content. This does not fingerprint source changes, dependency versions or caller-provided move settings. Use the same qualified environment and the same move settings. Run one parent writer per path. Historical chains require their own conversion. [Read and restart implementation](../../lisa/emcee_tools/configured_exploration.py)
+
+### Scientific agreement and restart
+
+The proof used the R25a named ensembles, with NumPy generator seed 2526 for the explicit perturbation and emcee sampler seed 2601. With fresh identical 70% StretchMove (`a=1.8`) and 30% DEMove schedules, 22 walkers in A and B and 26 in C gave **exact** serial/two-worker spawn agreement for all five steps in scalar and blob modes. Initial log posterior and blob values matched for both actual emcee map paths, and also matched direct ConfiguredPosterior evaluation. Walker coordinates, log posterior, likelihood/prior blobs, acceptance counts, JSON metadata and all fields of the final random state matched. Chain shapes were `(5, 22, 11)` for A/B and `(5, 26, 13)` for C. Log probability and blob sequences had shape `(5, n_walkers)`. Existing named-vector legacy regression remains the scientific comparison across the two engines.
+
+Both B modes ran from the guarded CLI in fresh interpreters. A two-step serial run followed by an independently reopened three-step spawn restart matched a five-step uninterrupted serial run exactly, including blobs, acceptance and random state. These CLI runs used the default stretch settings. Order, names, descriptor, mode, engine, digest and HDF dimensions were exercised by mismatch tests. Wrong shape/dtype, invalid prior/model, inadequate move count and dependent ensembles fail without creating output. [Maintained emcee tests](../../tests/architecture_refactoring/test_configured_emcee.py)
+
+### R26 failure recovery
+
+With `--batch-timeout` (or Python `batch_timeout`) enabled, emcee's `pool.map` uses R25's `map_async` and a parent-side deadline per mapped batch. It raises `TimeoutError` on a lost result. Task errors themselves propagate, including separately raised errors of timeout type. There is no automatic replay of scientific tasks. The R25 context cleans up both live and replacement workers when the error leaves the context.
+
+Controlled tests injected an ordinary remote evaluation exception, a deliberate worker exit with status 73 under a one-second deadline, and parent SIGINT while a proposal was active. Each fault occurred inside a real emcee run just after step one had been committed to HDF5. The error reached the parent and no child process remained. All three HDF5 files could be reopened with exactly one usable committed step, including saved values and RNG state. Restarting each for three more steps matched the uninterrupted four-step chain exactly. emcee may preallocate capacity ahead of the committed iteration counter. Readers use committed iterations. The tests cover evaluation failures and the interruption of an active mapped proposal. Filesystem failures or interrupts during an HDF5 write itself are outside this result.
+
+### R26 timing
+
+Measured on macOS 26.7.3 ARM64 with Python 3.11.11, pandas 2.3.3, NumPy 2.1.3, SciPy 1.17.1 and emcee 3.1.6. All five numerical thread settings were one and the hash seed was 77. Two independent 12-step runs per case, mode and executor used fresh adequate ensembles, the same explicit and sampler seeds, the 70/30 stretch/DE mix, 22 or 26 walkers, and a 15 s spawn map deadline. Each run used one initial map of the full ensemble and two half-ensemble maps per committed step. Each configuration resolves once in the parent and creates its own HDF5 output. The benchmark excludes fixture staging and interpreter startup. [Raw timing and map counts](../../tests/architecture_refactoring/benchmark_results/r26_emcee_macos_arm64.json)
+
+| Case and mode | End-to-end serial / spawn, ms | Warmed step serial / spawn, ms, median [range] | HDF5 commit serial / spawn, ms |
+| --- | ---: | --- | ---: |
+| A scalar | 51.87 / 3527.25 | 2.270 [2.168–2.349] / 2.356 [2.189–2.601] | 1.293 / 1.417 |
+| A blobs | 51.94 / 3526.88 | 2.473 [2.404–2.536] / 2.540 [2.337–3.194] | 1.485 / 1.628 |
+| B scalar | 74.56 / 3888.18 | 3.111 [3.076–3.205] / 2.982 [2.649–4.519] | 1.317 / 1.543 |
+| B blobs | 82.93 / 3583.99 | 3.509 [3.295–4.746] / 3.060 [2.852–4.731] | 1.607 / 1.659 |
+| C scalar | 82.71 / 3756.97 | 3.527 [3.391–4.770] / 3.097 [2.912–3.746] | 1.370 / 1.506 |
+| C blobs | 88.76 / 4101.58 | 3.846 [3.665–5.018] / 3.444 [3.068–4.083] | 1.670 / 1.761 |
+
+Parent resolution took 16.13–44.65 ms, and parent scientific construction 0.199–0.641 ms. Spawn readiness took 2.91–3.58 s and shutdown 0.453–0.658 s. Initial emcee evaluation took 0.873–2.303 ms across configurations and execution modes. HDF5 and sidecar setup took 1.293–6.658 ms and allocating capacity took 0.581–1.060 ms. Each warmed step includes proposal generation, two sampler map calls, acceptance bookkeeping and disk writes. The raw report separately records emcee map durations and HDF5 commits. Unlike the R25 fixed-vector benchmark, these timings include the sampler and persistence costs. At twelve steps, serial has lower wall time in all measured cases. R27 and R28 retain cross-platform and scaling qualification.
+
+### R26 usage and reproduction
+
+Invoke the guarded driver from the intended configuration directory with LISA installed or its checkout on `PYTHONPATH`. Set `lisa_root` to the checkout path. The configured branch requires `--chain` and an explicit `--steps` count. Supply the precomputed walker positions as an NPZ with `np.savez("walkers.npz", positions=positions, parameter_names=np.array(names))`, using exactly the layout's name order and physical units. The following commands show independent new runs and a resume of the parallel run. Use the same `--mode` and HDF5 group on restart. A configured `--seed` is a new-run option. The default `--workers 0` is serial. Omitting `--batch-timeout` uses the ordinary R25 map without a deadline.
+
+```sh
+python "$lisa_root/script_and_functions/script_EmceeExploration.py" \
+  --backend configured --config config_file.py --chain serial.h5 \
+  --positions walkers.npz --mode blobs --seed 2601 --steps 5
+
+python "$lisa_root/script_and_functions/script_EmceeExploration.py" \
+  --backend configured --config config_file.py --chain parallel.h5 \
+  --positions walkers.npz --mode blobs --seed 2601 --steps 5 \
+  --workers 2 --batch-timeout 15
+
+python "$lisa_root/script_and_functions/script_EmceeExploration.py" \
+  --backend configured --config config_file.py --chain parallel.h5 \
+  --mode blobs --restart --steps 5 --workers 2 --batch-timeout 15
+```
+
+The Python entry `explore_configured(spec, chain_path, nsteps=..., positions=..., parameter_names=..., moves=..., ...)` accepts emcee move objects or a weighted schedule. In a guarded program, construct `spec` with `resolve_run`. Inspect saved samples with `open_configured_chain(spec, chain_path, mode=...)`, which returns a validated read-only HDFBackend. The existing production driver with no backend flag selects legacy.
+
+Use the qualified R09 interpreter, pandas overlays, cache adapter and one-thread exports from [R09 reproduction](#maintained-suite-references-and-reproduction). From the repository root, after its environment setup, reproduce the benchmark, sampler tests and legacy comparisons using the commands below. Benchmark separately from the tests.
+
+```sh
+r26_dir=$(mktemp -d /private/tmp/lisa-r26.XXXXXX)
+export PYTHONPATH="$PWD:$r09_dir/bootstrap:$r09_pandas2"
+"$r09_python" -m tests.architecture_refactoring.benchmark_r26 > "$r26_dir/benchmark.json"
+"$r09_python" -m unittest -v tests.architecture_refactoring.test_configured_emcee
+for r26_version in 2.3.3 3.0.0; do
+  r26_overlay=$r09_pandas2
+  if [ "$r26_version" = 3.0.0 ]; then
+    r26_overlay=$r09_pandas3
+  fi
+  export PYTHONPATH="$PWD:$r09_dir/bootstrap:$r26_overlay"
+  "$r09_python" -m unittest discover -s tests/architecture_refactoring -t .
+  "$r09_python" -m tests.architecture_refactoring.reader_compatibility --reference corrected \
+    > "$r26_dir/corrected-$r26_version.json"
+done
+cmp "$r26_dir/corrected-2.3.3.json" "$r26_dir/corrected-3.0.0.json"
+
+mkdir "$r26_dir/historical" "$r26_dir/pre-fix"
+git archive 68bc766 | tar -xf - -C "$r26_dir/historical"
+git archive ebc2911 | tar -xf - -C "$r26_dir/pre-fix"
+(
+  cd "$r26_dir/historical" || exit
+  export PYTHONPATH="$PWD:$r09_dir/bootstrap:$r09_pandas2"
+  "$r09_python" -m tests.architecture_refactoring.legacy_reference > "$r26_dir/r01.json"
+)
+cmp tests/architecture_refactoring/qualified_reference.json "$r26_dir/r01.json"
+(
+  cd "$r26_dir/pre-fix" || exit
+  export PYTHONPATH="$PWD:$r09_dir/bootstrap:$r09_pandas2"
+  "$r09_python" -m tests.architecture_refactoring.rv_orbital_convention > "$r26_dir/r15a.json"
+)
+shasum -a 256 "$r26_dir/r01.json" "$r26_dir/r15a.json" "$r26_dir"/corrected-*.json
+```
+
+### R26 regressions and gate
+
+Both qualified pandas overlays passed **62 maintained tests**, including the five new configured emcee checks. The corrected R15b reports matched one another and the approved SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. From their historical trees, R01 matched the committed historical reference (SHA-256 `eb1ca04c79bdc6abb6bc751c3d4fd6ebfd39c3c7582707241e67ebf0f747c2fc`) and R15a matched its prior investigation artifact (SHA-256 `427a10968943ece7e675fd63e2f9302865ab05161cfbbe97797f0911718d358b`). The R03 fixtures, input manifests, scientific references and tolerances retain their provenance.
+
+**Recommendation.** Approve R26 and close Milestone A for the qualified configured EulerCam technical proof. Serial and spawn, exact restart and post-failure recovery are established on the tested ARM64 host. KI-26 is resolved at the exploration entry point, with analysis import compatibility still in the R24 scope. KI-25 retains the underlying local Pool limitation when used without a deadline. The production selection remains legacy. R26a, the proposed configured marginal-prior draws and automatic walker placement before operational photometric use, can be separately authorized. Scientific normalization, other model families, convergence-scale and cross-platform qualification retain their own tasks.
