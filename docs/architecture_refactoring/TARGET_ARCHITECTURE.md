@@ -73,7 +73,7 @@ The R08 visit currently takes one transit perturbation. Dataset-level reference 
 
 `Posterior.from_config(path, backend="configured")` builds the configured serial evaluator from a complete executable Python configuration. The backend selector defaults to `"legacy"`, which builds the legacy scalar function family. The existing `Posterior.configure_posterior` authoring workflow also remains available. Configured users pass the float64 vector in `engine.layout.names` order and can request `engine.log_prior(theta)`, `engine.log_likelihood(theta)`, `engine(theta)` or `engine.with_blobs(theta)`. The sampler and analysis migrations have their own acceptance tasks. [R09 qualification](VALIDATION.md#r09-independent-qualification)
 
-For process initialization, resolve the configuration in the parent and pass the serialized RunSpec to an importable construction path using `ConfiguredPosterior(spec)`. The prepared layout, marginal closures and native batman objects are rebuilt per process. Package import still performs legacy setup and loads a wider dependency stack. The scientific constructor and bound calls consume resolved data independently of those registries. R25 owns spawn lifecycle, worker-local initialization, numerical thread limits and bounded error handling. [Process lifecycle](#serial-and-multiprocessing-lifecycle-d04)
+For process initialization, resolve the configuration in the parent and pass the serialized RunSpec to an importable construction path using `ConfiguredPosterior(spec)`. The prepared layout, marginal closures and native batman objects are rebuilt per process. Package import still performs legacy setup and loads a wider dependency stack. The scientific constructor and bound calls consume resolved data independently of those registries. R25 provides spawn lifecycle, worker-local initialization and bounded startup error handling. [Process lifecycle](#serial-and-multiprocessing-lifecycle-d04)
 
 ## Four evaluations, from configuration to result
 
@@ -96,24 +96,29 @@ A future transit-time observable would register an epoch/time/error record reade
 
 ## Serial and multiprocessing lifecycle (D04)
 
+The sampler-neutral implementation in `lisa.sampling.execution` consumes the resolved specification. Resolve in the guarded parent entry point, then construct the serial evaluator for preflight, serial calls, or both.
+
 ```python
-# Module-scope functions in the execution backend
-def init_worker(spec):
-    global worker_posterior
-    worker_posterior = build_from_resolved_spec(spec)
+from lisa.sampling.execution import build_serial_evaluator, evaluate_theta, spawn_posterior_pool
 
-def evaluate_theta(theta):
-    return worker_posterior(theta)
-
-# Guard the executable entry point with if __name__ == "__main__".
-# Serial: pass parent_posterior (or its blob adapter) to EnsembleSampler.
-# Processes: create context.Pool(initializer=init_worker, initargs=(spec,))
-# and pass evaluate_theta and that pool to EnsembleSampler in the parent.
+# Inside the guarded parent entry point, with spec and vectors resolved.
+serial = build_serial_evaluator(spec, mode="blobs")
+serial_results = list(map(serial, vectors))
+with spawn_posterior_pool(spec, workers=2, mode="blobs") as pool:
+    parallel_results = pool.map(evaluate_theta, vectors)
 ```
 
-The proposed worker input contains only serializable specs, arrays or immutable data references, names and numeric configuration. Test round trips with standard pickle. Resolve in-package factories via importable identifiers and rebuild batman/Kelp/GP objects in each worker. Keep the process-local posterior alive across tasks. The parent owns HDF, logs, restart state and convergence checks. Worker results are scalars or the existing tuple of scalar blobs. Scope any mutable cache to one posterior in one worker, reset temporary buffers on every call and discard worker state when the pool closes. Serial builds use the same factory and avoid the transport round trip.
+The spawn initializer constructs its own ConfiguredPosterior and binds the scalar or blob evaluation mode. The ordered free-parameter records are checked against the parent layout before the pool is yielded. A task transfers a float64 vector or a chunk of vectors plus Pool dispatch fields. RunSpec, including its owned observations, transfers during initialization. Pickle is a same-code, trusted local transport mechanism. The process layer depends on the resolved construction and numeric evaluation contracts. Sampler state, I/O and convergence remain at the parent sampler boundary.
 
-Use an explicit spawn context, a guarded script and a configurable worker count on macOS ARM64, Linux x86-64 and single-node SLURM (particularly Deucalion). Never change the program-wide start method during import. Validate worker prerequisites in the parent. Report initialization failures to the parent with a bounded shutdown path (Pool can respawn a failing initializer). Close/join on success and terminate/join on error or interrupt. Multi-node execution is outside the proposed first backend. On a cluster respect the allocated CPUs/memory, scheduler affinity, ensemble batch size and the thread count used inside numerical libraries. Set BLAS/OpenMP/Accelerate thread limits in the launch environment before imports and record the actual settings. Passing arrays in the initializer costs roughly one transfer/copy per spawned worker. Start there, then measure startup, native allocation and page residency before considering file-backed read-only arrays. Files would require stable absolute paths and validation on each worker host. No thread backend or blanket native-library serialization assumption is needed.
+The context owns the pool. Ordinary completion closes and joins it. Escaping errors or interrupts terminate and join it. A child reports its PID and construction traceback on failure, then returns from the initializer to avoid replacement loops. A readiness deadline also covers missing startup acknowledgments. Evaluation exceptions propagate through Pool results. Scientific rejection retains its negative-infinity contract. For a batch watchdog on a lost worker or stalled native call, let a timed `map_async(...).get(timeout=...)` fail out of the context.
+
+Set BLAS/OpenMP/Accelerate thread limits in the launch environment before numerical imports. Use explicit spawn and a guarded script without changing the global start method. R25 measures the available ARM64 environment. Linux x86-64 and Deucalion and formal worker scaling remain R27/R28 work. [R25 validation](VALIDATION.md#r25-local-spawn-execution)
+
+## Scientific and statistical diagnostics
+
+Complete predictions must be available per dataset. Preserve identifiable planetary, stellar and instrumental contributions, including transit, occultation, phase, applicable thermal/reflected light and separate linear, spline and bispline operations. Preserve conditional GP predictions and uncertainties, detrended observations and residuals. Support arbitrary grids where meaningful, alongside the observation grid. Component calls are independently available when their scientific dependencies permit. The whole prediction retains additive, multiplicative and ordered composition. A residual-derived correction uses the residuals and fitted scope defined by its model.
+
+Keep diagnostics outside the hot sampling path while sharing the scientific implementations and equations. The combined prior, likelihood and posterior remain accessible, with individual prior terms and independent likelihood-group contributions. Dataset-specific views of shared covariance or common residual operations have different semantics from additive joint-likelihood terms. Qualify diagnostics with the corresponding migrations, then consolidate them in R24. Evaluate supported uses of automatic per-dataset posteriors and legacy function databases in that task.
 
 ## Exploration results and release
 
@@ -122,3 +127,5 @@ For new runs keep the HDF5 backend and its associated ordered JSON parameter nam
 Keep model and component evaluation on arbitrary grids, GP predictions and parameter projections available to the existing analysis tools through the facade. Verify relevant dill-based consumers before changing public interfaces. Historical serialized scientific objects and downstream pickle formats are outside the primary migration scope. [Current persistence paths](CURRENT_ARCHITECTURE.md)
 
 Keep the reference backend available during migration and report supported features at configuration/build time. The operational photometry milestone can qualify a subset of configurations. The default switch requires separate owner approval after the release checks. [Implementation plan](IMPLEMENTATION_PLAN.md) · [Validation](VALIDATION.md)
+
+The legacy backend and the R09 facade are transitional. The goal after qualification, adoption and operational validation is one configured engine for Bayesian modelling of exoplanets and stellar systems, including potential binary systems and related astronomical observables. Keep modularity tied to concrete needs in this scope. Separately authorize legacy retirement, public-interface simplification and any changes to class names or repository hierarchy.

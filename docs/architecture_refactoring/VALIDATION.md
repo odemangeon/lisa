@@ -807,3 +807,104 @@ shasum -a 256 "$r09_dir/r01.json" "$r09_dir/r15a.json" "$r09_dir/corrected-2.3.3
 ### R09 gate recommendation
 
 **B. R09 passes with explicitly documented nonblocking limitations and R25 can be authorized.** The review found no blocking scientific or architectural defect in the qualified slice. It established a reconstructible serial evaluator, deterministic data-only inputs, an importable builder and scalar/blob contracts. R25 must still demonstrate actual spawn with two distinct workers, bounded failures and cleanup, and a task payload independent of observation count. R25a's KI-06 disposition applies to R26, which must separately qualify sampler initialization, persistence and restart. The narrower standalone model slowdown, finite-support prior normalization and scientific extrapolations remain recorded above. The existing production driver keeps its legacy backend. R09 ends here pending owner approval and separate authorization.
+
+## R25 local spawn execution
+
+R25 builds on approved R09 checkpoint `4d2cca4`. Its implementation is confined to the sampler-neutral sampling layer. The owner clarified the intended scientific scope, component and statistical diagnostics, and eventual retirement of the legacy engine. The architecture and plan now record these requirements for the appropriate migration and cleanup stages. [Decisions](DECISIONS.md) · [Diagnostic architecture](TARGET_ARCHITECTURE.md#scientific-and-statistical-diagnostics)
+
+### Interfaces, ownership and failure handling
+
+| Interface | Contract |
+| --- | --- |
+| `build_serial_evaluator(spec, mode=...)` | Constructs an evaluator from resolved records. Call in the parent for a scientific preflight or direct repeated evaluations, with no process transport. |
+| `spawn_posterior_pool(spec, workers=..., mode=..., startup_timeout=...)` | Explicit spawn in a guarded caller. Owns the standard library pool for one context, waits for distinct worker readiness reports and compares the complete ordered free-parameter records to the parent layout. |
+| `evaluate_theta(theta)` | Importable module-level dispatch. Accepts the configured global float64 vector and uses the worker-local evaluator. The engine is constructed once per worker lifetime and mode is selected at construction. Scalar returns log posterior; blob returns posterior, likelihood and prior. |
+
+Workers receive the resolved settings and owned data at startup. They reconstruct their own native state, compiled bindings and marginal closures. RunSpec transport uses the trusted, same-code standard pickle contract. Each evaluation transports only a vector or chunk of vectors plus the ordinary Pool routing fields and returns numeric results. Pool maps retain input order. The worker and serial functions have no sampler state or persistence responsibilities. A future standalone likelihood mode can use the existing independent scientific likelihood through the same vector and result boundary.
+
+The parent owns startup and exit. On normal context exit it closes and joins the workers. On an escaping exception or interrupt it terminates and joins them. During Pool construction the main thread briefly defers Python's default Ctrl-C so it can obtain and clean up the pool. The previous signal behavior is restored before readiness is checked. Callers with custom signal policies own their handling. The parent receives a PID and scientific construction traceback when initialization fails. A failed initializer returns after reporting, which prevents Pool from relaunching it while the parent tears down the pool. The startup deadline additionally catches a worker that never acknowledges readiness. A task exception comes back through the normal Pool result, while an invalid scientific point follows the existing negative-infinity contract. A native process exit can lose its in-flight result under Pool replacement. A caller that needs a deadline can use `map_async(...).get(timeout=...)` and allow the timeout to exit the context. [Execution code](../../lisa/sampling/execution.py)
+
+### Scientific and lifecycle qualification
+
+The guarded maintained tests resolve the hash-verified A/B/C fixtures, remove original inputs, and then construct the parent and worker engines. A has 148 observations and 11 coordinates. B has 148 and 177 observations with 11 shared-nuisance coordinates, and C uses those same visits with 13 coordinates and independent nuisances. The spawn initializer test clears the instrument registry and denies legacy configuration, data, source generation and interactive hooks. Startup still succeeds. The test probes record distinct worker PIDs, exactly one scientific construction per worker, and increasing worker-local task counts. The normal evaluation path carries no probe code or diagnostic state. [Maintained tests](../../tests/architecture_refactoring/test_spawn_execution.py)
+
+All scalar and blob results match serial exactly at matched circular, eccentric, nearby, invalid-prior and invalid-model points. Ordered repeated and alternating calls preserve inputs, serialized records and earlier results. Every worker handles valid evaluation, a block containing rejection and valid evaluation again. Prior rejection returns scalar `-inf` or `(-inf, None, None)`. Model rejection with finite prior returns scalar `-inf` or `(-inf, -inf, prior)`. Both normal workers exit with code zero after close/join.
+
+Fault tests use an incomplete resolved specification, an initializer that sends no readiness message, a wrong-shaped vector, an injected unexpected evaluation exception, parent SIGINT during construction and with pending tasks, and a worker process that exits without returning a result. Parent preflight rejects the incomplete specification. The worker check reports a traceback in the normal startup window and the silent initializer triggers the 0.2 s startup deadline. Wrong-shape failure leaves the worker available for its next scientific call. The unexpected error and SIGINT escape to the owner, and child processes are joined. The lost-result test uses a two-second batch watchdog and verifies that the surviving or replacement processes are also cleaned up. [Known issues](KNOWN_ISSUES.md)
+
+### Transport and performance
+
+The final measurement used macOS 26.7.3 ARM64 and Python 3.11.11 with pandas 2.3.3, NumPy 2.1.3, SciPy 1.17.1, Accelerate and batman-package 2.5.3. The numerical-library thread settings were all one and the hash seed was 77. Two independent pools were measured for each case and mode, with two workers per pool and five calibrated batches per operation in each run. Batch calibration targeted 30 ms. The batch sizes were 1, 8 and 32 vectors with chunksize 1. Warmed batches cycle through the same circular, eccentric and nearby named vectors in serial and spawn. The transport-only function returns a scalar or three floats from those same input vectors without scientific work. [Raw PIDs, settings and timing samples](../../tests/architecture_refactoring/benchmark_results/r25_eulercam_spawn_macos_arm64.json)
+
+Each worker built the scientific evaluator exactly once and multiple probes ran on both PIDs. First-run PIDs were 46256/46257 and 46275/46276 for A scalar and blobs, 46294/46295 and 46319/46320 for B, and 46340/46341 and 46364/46365 for C. The raw report includes the six additional pools and one scientific construction duration per PID.
+
+| Pooled startup stage in ms, median [range] | A | B | C |
+| --- | ---: | ---: | ---: |
+| Parent serial preflight | 0.260 [0.250–0.344] | 0.328 [0.297–0.412] | 0.363 [0.346–0.417] |
+| Pool constructor return | 5.17 [4.37–6.67] | 4.67 [4.42–6.23] | 4.58 [4.48–5.60] |
+| Pool startup through both workers ready | 2947 [2900–3021] | 2953 [2874–3043] | 3092 [2983–3225] |
+| Scientific construction inside each worker | 0.333 [0.317–0.360] | 0.413 [0.378–0.536] | 0.426 [0.415–0.444] |
+| First one-vector map after readiness | 0.372 [0.331–0.507] | 0.436 [0.395–0.622] | 0.501 [0.378–0.618] |
+| Normal close and join | 480 [459–604] | 514 [491–533] | 504 [481–548] |
+
+A separate fresh-interpreter import of the execution module took 2.752–2.939 s across three launches. It approximates the dependency import component of fresh-worker startup. The readiness time includes process start, imports, resolved-spec transport, construction and the handshake. The shutdown duration includes CPython worker and pool teardown. Startup and shutdown magnitudes are specific to the tested environment.
+
+| µs per warmed batch, median at 1 / 8 / 32 vectors | Serial scientific | Spawn scientific | Spawn transport-only |
+| --- | ---: | ---: | ---: |
+| A scalar | 20 / 247 / 1016 | 109 / 261 / 808 | 73 / 150 / 430 |
+| A blobs | 20 / 249 / 1013 | 109 / 262 / 805 | 71 / 150 / 425 |
+| B scalar | 38 / 505 / 2005 | 131 / 363 / 1255 | 71 / 150 / 430 |
+| B blobs | 38 / 490 / 1999 | 132 / 355 / 1219 | 73 / 153 / 433 |
+| C scalar | 39 / 508 / 2027 | 133 / 362 / 1269 | 72 / 155 / 439 |
+| C blobs | 39 / 499 / 2013 | 132 / 358 / 1223 | 73 / 157 / 433 |
+
+One-vector maps had a higher median latency than direct calls. At 32 vectors the pool had lower warmed medians in all six workloads. Batch results varied, including B scalar eight-vector spawn batches of 344–876 µs and a B scalar 32-vector outlier at 2775 µs. The serial comparison excludes startup and shutdown, which are material for these inexpensive models. These measurements establish the cost for the qualified slice. R27/R28 own broader platform, memory and scaling qualification, including Linux x86-64 and Deucalion.
+
+| Serialization in bytes | A | B | C |
+| --- | ---: | ---: | ---: |
+| Observations / free coordinates | 148 / 11 | 325 / 11 | 325 / 13 |
+| RunSpec pickle transferred during worker startup | 8021 | 14592 | 14637 |
+| One float64 vector pickle | 236 | 236 | 252 |
+| Actual one-vector Pool task message | 332–334 | 332–334 | 348–350 |
+| Scalar / finite blob pickle | 21 / 41 | 21 / 41 | 21 / 41 |
+| Actual scalar / finite blob result message | 34–36 / 54–56 | 34–36 / 54–56 | 34–36 / 54–56 |
+
+The actual message bodies were captured in a separate untimed map at the Pool pipe endpoints, excluding pipe framing. They include the dispatch function, chunk and routing fields. Serialized job indices account for routing-size variation. A and B have identical task lengths despite the change from 148 to 325 observation rows. C adds two float64 coordinates and sixteen serialized bytes per vector. The specification sizes exclude multiprocessing launch and queue metadata, and the specification is supplied separately to each spawned process.
+
+### R25 regressions and reproduction
+
+Both qualified pandas overlays passed **57 maintained tests**. The six new tests cover A/B/C ordered serial and spawn parity, invalid-to-valid recovery in each worker, validation and readiness failure, task error, parent SIGINT during startup and with pending tasks, and cleanup after a lost result. Corrected R15b reports were byte-identical across overlays and matched approved SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. The archived R01 runner from `68bc766` reproduced the committed historical report (SHA-256 `eb1ca04c79bdc6abb6bc751c3d4fd6ebfd39c3c7582707241e67ebf0f747c2fc`). The R03 fixtures, input manifests, scientific references and numerical tolerances retain their provenance.
+
+Use the interpreter, pandas overlays, one-thread exports and scratch ArviZ cache adapter from [R09 reproduction](#maintained-suite-references-and-reproduction). After its environment and cache setup, use the commands below from the repository root. Run the benchmark alone before the test suite. For serial and spawn calls in other scripts, set the thread limits before importing LISA or the numerical stack and place the pool call inside a guarded main.
+
+```sh
+r25_dir=$(mktemp -d /private/tmp/lisa-r25.XXXXXX)
+export PYTHONPATH="$PWD:$r09_dir/bootstrap:$r09_pandas2"
+"$r09_python" -m tests.architecture_refactoring.benchmark_r25 > "$r25_dir/benchmark.json"
+
+for r25_version in 2.3.3 3.0.0; do
+  r25_overlay=$r09_pandas2
+  if [ "$r25_version" = 3.0.0 ]; then
+    r25_overlay=$r09_pandas3
+  fi
+  export PYTHONPATH="$PWD:$r09_dir/bootstrap:$r25_overlay"
+  "$r09_python" -m unittest discover -s tests/architecture_refactoring -t .
+  "$r09_python" -m tests.architecture_refactoring.reader_compatibility --reference corrected \
+    > "$r25_dir/corrected-$r25_version.json"
+done
+cmp "$r25_dir/corrected-2.3.3.json" "$r25_dir/corrected-3.0.0.json"
+
+mkdir "$r25_dir/historical"
+git archive 68bc766 | tar -xf - -C "$r25_dir/historical"
+(
+  cd "$r25_dir/historical" || exit
+  export PYTHONPATH="$PWD:$r09_dir/bootstrap:$r09_pandas2"
+  "$r09_python" -m tests.architecture_refactoring.legacy_reference > "$r25_dir/r01.json"
+)
+cmp tests/architecture_refactoring/qualified_reference.json "$r25_dir/r01.json"
+shasum -a 256 "$r25_dir/r01.json" "$r25_dir/corrected-2.3.3.json" "$r25_dir/corrected-3.0.0.json"
+```
+
+### R25 gate recommendation
+
+R25 is ready for approval on the qualified local ARM64 environment. The process layer has exact scalar and blob parity with serial for all three fixtures, bounded initializer failure handling and verified cleanup. Batch watchdog behavior is documented as KI-25. Cross-platform production use and formal scaling retain their scheduled validation. R25a remains a separate authorization for KI-06. R26 requires approved R25 and R25a disposition before sampler integration. The production backend and scientific equations continue unchanged.
