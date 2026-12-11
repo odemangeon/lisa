@@ -1,0 +1,707 @@
+{
+  "environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "python": "3.11.11",
+    "versions": {
+      "numpy": "2.1.3",
+      "scipy": "1.17.1",
+      "pandas": "2.3.3",
+      "george": "0.4.4",
+      "celerite2": "0.3.2",
+      "batman-package": "2.5.3",
+      "radvel": "1.5.1",
+      "emcee": "3.1.6",
+      "astropy": "7.2.0",
+      "loguru": "0.7.3",
+      "dill": "0.4.0",
+      "PyAstronomy": "0.24.0",
+      "PyTransit": "2.6.18",
+      "numba": "0.61.0",
+      "llvmlite": "0.44.0",
+      "ldtk": "1.8.5",
+      "kelp": "0.5.1.dev32+g219a92284",
+      "jax": "0.7.2",
+      "jaxlib": "0.7.2",
+      "arviz": "0.23.4",
+      "matplotlib": "3.10.8",
+      "h5py": "3.13.0"
+    },
+    "numerical_libraries": {
+      "numpy": {
+        "blas": {
+          "name": "accelerate",
+          "version": "unknown",
+          "openblas configuration": "unknown"
+        },
+        "lapack": {
+          "name": "accelerate",
+          "version": "unknown",
+          "openblas configuration": "unknown"
+        }
+      },
+      "scipy": {
+        "blas": {
+          "name": "Accelerate",
+          "version": "unknown",
+          "openblas configuration": "unknown"
+        },
+        "lapack": {
+          "name": "Accelerate",
+          "version": "unknown",
+          "openblas configuration": "unknown"
+        },
+        "pybind11": {
+          "name": "pybind11",
+          "version": "3.0.2"
+        }
+      }
+    },
+    "launch_settings": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "77"
+    }
+  },
+  "settings": {
+    "batch_seconds": 0.1,
+    "batches": 7,
+    "builds": 5
+  },
+  "runs": [
+    {
+      "single_visit_0": {
+        "dataset": "LC_WASP-151_EulerCam_0",
+        "rows": 148,
+        "global_size": 11,
+        "configured_names": [
+          "b_P",
+          "b_tic",
+          "A_rho",
+          "b_cosinc",
+          "b_ecosw",
+          "b_esinw",
+          "b_Rrat",
+          "A_LDNG_ldc1",
+          "A_LDNG_ldc2"
+        ],
+        "legacy_names": [
+          "A_LDNG_ldc1",
+          "A_LDNG_ldc2",
+          "b_Rrat",
+          "b_P",
+          "b_tic",
+          "b_ecosw",
+          "b_esinw",
+          "b_cosinc",
+          "A_rho"
+        ],
+        "points": [
+          {
+            "b_P": 4.5334,
+            "b_tic": 57741.00885442065,
+            "b_ecosw": -0.03394430758110272,
+            "b_esinw": 0.0745694813062144,
+            "b_cosinc": 0.045,
+            "b_Rrat": 0.09121399748031464,
+            "A_rho": 0.7502026948939439,
+            "A_LDNG_ldc1": 0.4876484740093821,
+            "A_LDNG_ldc2": 0.48413474887635494,
+            "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+            "LC_EulerCam_inst0_jitter": 0.004785625830619356
+          },
+          {
+            "b_P": 4.5341000000000005,
+            "b_tic": 57741.01185442065,
+            "b_ecosw": -0.03394430758110272,
+            "b_esinw": 0.0745694813062144,
+            "b_cosinc": 0.045,
+            "b_Rrat": 0.09721399748031465,
+            "A_rho": 0.8302026948939438,
+            "A_LDNG_ldc1": 0.4876484740093821,
+            "A_LDNG_ldc2": 0.36413474887635494,
+            "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+            "LC_EulerCam_inst0_jitter": 0.004785625830619356
+          }
+        ],
+        "build_ns": {
+          "configured_from_resolved": [
+            59041,
+            35833,
+            40500,
+            35375,
+            33750
+          ],
+          "legacy_generated_family": [
+            3314083,
+            3035125,
+            3390292,
+            2984792,
+            2969333
+          ]
+        },
+        "hot": {
+          "configured_projection": {
+            "iterations": 524288,
+            "elapsed_ns": [
+              124660375,
+              127174625,
+              126918958,
+              121947167,
+              121930667,
+              127106125,
+              127158875
+            ]
+          },
+          "configured_physical_binding": {
+            "iterations": 262144,
+            "elapsed_ns": [
+              106685292,
+              106437042,
+              102717500,
+              104182084,
+              100317834,
+              100602667,
+              100575750
+            ]
+          },
+          "configured_transform_and_transit": {
+            "iterations": 8192,
+            "elapsed_ns": [
+              181956500,
+              181468625,
+              180847208,
+              184449667,
+              426802292,
+              182686917,
+              183356625
+            ]
+          },
+          "configured_from_local": {
+            "iterations": 8192,
+            "elapsed_ns": [
+              225652459,
+              189577708,
+              187568625,
+              186359875,
+              187296125,
+              188691584,
+              187240750
+            ]
+          },
+          "legacy_from_local": {
+            "iterations": 8192,
+            "elapsed_ns": [
+              178128166,
+              179461542,
+              222453208,
+              231032666,
+              220324417,
+              223377209,
+              221573292
+            ]
+          },
+          "configured_from_global": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              114582542,
+              104006584,
+              155524708,
+              126125958,
+              120304667,
+              118368250,
+              131096250
+            ]
+          },
+          "legacy_from_global": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              108254208,
+              106599500,
+              102589459,
+              104495125,
+              114506584,
+              106098833,
+              104815875
+            ]
+          }
+        }
+      },
+      "shared_visit_1": {
+        "dataset": "LC_WASP-151_EulerCam_1",
+        "rows": 177,
+        "global_size": 11,
+        "configured_names": [
+          "b_P",
+          "b_tic",
+          "A_rho",
+          "b_cosinc",
+          "b_ecosw",
+          "b_esinw",
+          "b_Rrat",
+          "A_LDNG_ldc1",
+          "A_LDNG_ldc2"
+        ],
+        "legacy_names": [
+          "A_LDNG_ldc1",
+          "A_LDNG_ldc2",
+          "b_Rrat",
+          "b_P",
+          "b_tic",
+          "b_ecosw",
+          "b_esinw",
+          "b_cosinc",
+          "A_rho"
+        ],
+        "points": [
+          {
+            "b_P": 4.5334,
+            "b_tic": 57741.00885442065,
+            "b_ecosw": -0.03394430758110272,
+            "b_esinw": 0.0745694813062144,
+            "b_cosinc": 0.045,
+            "b_Rrat": 0.09121399748031464,
+            "A_rho": 0.7502026948939439,
+            "A_LDNG_ldc1": 0.4876484740093821,
+            "A_LDNG_ldc2": 0.48413474887635494,
+            "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+            "LC_EulerCam_inst0_jitter": 0.004785625830619356
+          },
+          {
+            "b_P": 4.5341000000000005,
+            "b_tic": 57741.01185442065,
+            "b_ecosw": -0.03394430758110272,
+            "b_esinw": 0.0745694813062144,
+            "b_cosinc": 0.045,
+            "b_Rrat": 0.09721399748031465,
+            "A_rho": 0.8302026948939438,
+            "A_LDNG_ldc1": 0.4876484740093821,
+            "A_LDNG_ldc2": 0.36413474887635494,
+            "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+            "LC_EulerCam_inst0_jitter": 0.004785625830619356
+          }
+        ],
+        "build_ns": {
+          "configured_from_resolved": [
+            71458,
+            37834,
+            61209,
+            84458,
+            45000
+          ],
+          "legacy_generated_family": [
+            3739958,
+            3116083,
+            3326125,
+            4626959,
+            4467750
+          ]
+        },
+        "hot": {
+          "configured_projection": {
+            "iterations": 524288,
+            "elapsed_ns": [
+              145127916,
+              137560625,
+              138213792,
+              142582209,
+              138241500,
+              190593833,
+              141613167
+            ]
+          },
+          "configured_physical_binding": {
+            "iterations": 262144,
+            "elapsed_ns": [
+              116769792,
+              123985417,
+              116431458,
+              120561292,
+              118791125,
+              122751041,
+              112796083
+            ]
+          },
+          "configured_transform_and_transit": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              129039333,
+              132148666,
+              126845292,
+              123430334,
+              129288333,
+              169327750,
+              112834167
+            ]
+          },
+          "configured_from_local": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              124196709,
+              116436875,
+              134909333,
+              139471417,
+              131129709,
+              130433042,
+              109192792
+            ]
+          },
+          "legacy_from_local": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              103566125,
+              102769083,
+              104152459,
+              104780500,
+              101938791,
+              101541334,
+              102937750
+            ]
+          },
+          "configured_from_global": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              116486958,
+              110747417,
+              110938708,
+              110135125,
+              111779000,
+              113525875,
+              111463042
+            ]
+          },
+          "legacy_from_global": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              108334875,
+              108281625,
+              102778375,
+              106252834,
+              106223959,
+              105095083,
+              105466625
+            ]
+          }
+        }
+      }
+    },
+    {
+      "single_visit_0": {
+        "dataset": "LC_WASP-151_EulerCam_0",
+        "rows": 148,
+        "global_size": 11,
+        "configured_names": [
+          "b_P",
+          "b_tic",
+          "A_rho",
+          "b_cosinc",
+          "b_ecosw",
+          "b_esinw",
+          "b_Rrat",
+          "A_LDNG_ldc1",
+          "A_LDNG_ldc2"
+        ],
+        "legacy_names": [
+          "A_LDNG_ldc1",
+          "A_LDNG_ldc2",
+          "b_Rrat",
+          "b_P",
+          "b_tic",
+          "b_ecosw",
+          "b_esinw",
+          "b_cosinc",
+          "A_rho"
+        ],
+        "points": [
+          {
+            "b_P": 4.5334,
+            "b_tic": 57741.00885442065,
+            "b_ecosw": -0.03394430758110272,
+            "b_esinw": 0.0745694813062144,
+            "b_cosinc": 0.045,
+            "b_Rrat": 0.09121399748031464,
+            "A_rho": 0.7502026948939439,
+            "A_LDNG_ldc1": 0.4876484740093821,
+            "A_LDNG_ldc2": 0.48413474887635494,
+            "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+            "LC_EulerCam_inst0_jitter": 0.004785625830619356
+          },
+          {
+            "b_P": 4.5341000000000005,
+            "b_tic": 57741.01185442065,
+            "b_ecosw": -0.03394430758110272,
+            "b_esinw": 0.0745694813062144,
+            "b_cosinc": 0.045,
+            "b_Rrat": 0.09721399748031465,
+            "A_rho": 0.8302026948939438,
+            "A_LDNG_ldc1": 0.4876484740093821,
+            "A_LDNG_ldc2": 0.36413474887635494,
+            "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+            "LC_EulerCam_inst0_jitter": 0.004785625830619356
+          }
+        ],
+        "build_ns": {
+          "configured_from_resolved": [
+            49958,
+            35417,
+            37542,
+            33666,
+            33292
+          ],
+          "legacy_generated_family": [
+            3010958,
+            2916958,
+            3140875,
+            2896750,
+            2854083
+          ]
+        },
+        "hot": {
+          "configured_projection": {
+            "iterations": 524288,
+            "elapsed_ns": [
+              124741667,
+              124738834,
+              126183000,
+              126680875,
+              133681750,
+              125610834,
+              123306666
+            ]
+          },
+          "configured_physical_binding": {
+            "iterations": 262144,
+            "elapsed_ns": [
+              102977333,
+              103733125,
+              103682125,
+              102273125,
+              103134625,
+              103808791,
+              101884750
+            ]
+          },
+          "configured_transform_and_transit": {
+            "iterations": 8192,
+            "elapsed_ns": [
+              192249000,
+              195002834,
+              183099375,
+              190773625,
+              193909000,
+              222963333,
+              191047583
+            ]
+          },
+          "configured_from_local": {
+            "iterations": 8192,
+            "elapsed_ns": [
+              191726417,
+              199165209,
+              197745500,
+              188301083,
+              185861250,
+              187545125,
+              191420250
+            ]
+          },
+          "legacy_from_local": {
+            "iterations": 8192,
+            "elapsed_ns": [
+              182759708,
+              209486000,
+              181059125,
+              180955166,
+              179001208,
+              177503083,
+              181882209
+            ]
+          },
+          "configured_from_global": {
+            "iterations": 8192,
+            "elapsed_ns": [
+              188205708,
+              195271500,
+              195930209,
+              190485834,
+              190295750,
+              190537500,
+              189526667
+            ]
+          },
+          "legacy_from_global": {
+            "iterations": 8192,
+            "elapsed_ns": [
+              193782250,
+              187607875,
+              185341959,
+              184963209,
+              182352542,
+              180733542,
+              191300583
+            ]
+          }
+        }
+      },
+      "shared_visit_1": {
+        "dataset": "LC_WASP-151_EulerCam_1",
+        "rows": 177,
+        "global_size": 11,
+        "configured_names": [
+          "b_P",
+          "b_tic",
+          "A_rho",
+          "b_cosinc",
+          "b_ecosw",
+          "b_esinw",
+          "b_Rrat",
+          "A_LDNG_ldc1",
+          "A_LDNG_ldc2"
+        ],
+        "legacy_names": [
+          "A_LDNG_ldc1",
+          "A_LDNG_ldc2",
+          "b_Rrat",
+          "b_P",
+          "b_tic",
+          "b_ecosw",
+          "b_esinw",
+          "b_cosinc",
+          "A_rho"
+        ],
+        "points": [
+          {
+            "b_P": 4.5334,
+            "b_tic": 57741.00885442065,
+            "b_ecosw": -0.03394430758110272,
+            "b_esinw": 0.0745694813062144,
+            "b_cosinc": 0.045,
+            "b_Rrat": 0.09121399748031464,
+            "A_rho": 0.7502026948939439,
+            "A_LDNG_ldc1": 0.4876484740093821,
+            "A_LDNG_ldc2": 0.48413474887635494,
+            "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+            "LC_EulerCam_inst0_jitter": 0.004785625830619356
+          },
+          {
+            "b_P": 4.5341000000000005,
+            "b_tic": 57741.01185442065,
+            "b_ecosw": -0.03394430758110272,
+            "b_esinw": 0.0745694813062144,
+            "b_cosinc": 0.045,
+            "b_Rrat": 0.09721399748031465,
+            "A_rho": 0.8302026948939438,
+            "A_LDNG_ldc1": 0.4876484740093821,
+            "A_LDNG_ldc2": 0.36413474887635494,
+            "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+            "LC_EulerCam_inst0_jitter": 0.004785625830619356
+          }
+        ],
+        "build_ns": {
+          "configured_from_resolved": [
+            49583,
+            36875,
+            38833,
+            32208,
+            51166
+          ],
+          "legacy_generated_family": [
+            3318250,
+            3107584,
+            3001958,
+            2946792,
+            4111500
+          ]
+        },
+        "hot": {
+          "configured_projection": {
+            "iterations": 524288,
+            "elapsed_ns": [
+              128083542,
+              127360708,
+              128247292,
+              126324458,
+              129093750,
+              128780708,
+              129021666
+            ]
+          },
+          "configured_physical_binding": {
+            "iterations": 262144,
+            "elapsed_ns": [
+              153766416,
+              105916500,
+              105327833,
+              105994542,
+              104000333,
+              103629667,
+              104887375
+            ]
+          },
+          "configured_transform_and_transit": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              102705583,
+              104278083,
+              104930709,
+              105134250,
+              104084375,
+              104895083,
+              105156125
+            ]
+          },
+          "configured_from_local": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              107071750,
+              107676167,
+              108021250,
+              106198792,
+              106430875,
+              107296333,
+              107304542
+            ]
+          },
+          "legacy_from_local": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              102318458,
+              101259042,
+              102932583,
+              102761750,
+              102208167,
+              103481250,
+              102092667
+            ]
+          },
+          "configured_from_global": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              105850417,
+              106620875,
+              105897583,
+              106126541,
+              106176667,
+              106018958,
+              106132416
+            ]
+          },
+          "legacy_from_global": {
+            "iterations": 4096,
+            "elapsed_ns": [
+              101397625,
+              101390417,
+              101331917,
+              101252458,
+              101192125,
+              101381875,
+              101185417
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -53,6 +53,13 @@ For the qualified transit slice, RunSpec now supplies ordered tuples of transit 
 
 `projection.project(theta)` gathers the unique local free inputs from a one-dimensional global float64 vector. The local free metadata follows first occurrence of each canonical identity in the requested physical order. `projection.physical_values(local_theta)` expands to the full requested order, with fresh arrays for the caller. Aliases share one coordinate, and fixed parameters occupy no free slots. Model factories can request a subset in their own order, including an empty local free vector. The projection also supports a scalar transform with declared dependencies. Fully fixed dependencies are evaluated once, while varying transforms receive the relevant physical values at each call. The scientific formula and output units belong to its evaluator. [R06 qualification](VALIDATION.md#r06-parameter-layout-and-binding)
 
+
+### R07 configured primary transit
+
+`build_transit(dataset, transit, layout)` selects the importable `BatmanTransit` factory from the in-package role and category mapping. Supply the matching resolved records from RunSpec. Each visit binds only its orbital, radius and quadratic limb-darkening inputs through ParameterLayout. The evaluator exposes its positionally ordered free metadata through its projection. It retains native observation days and allocates one primary batman model and parameter object per visit.
+
+The call returns the flux perturbation `batman_relative_flux - 1` in observation order. The legacy close-orbit guard and native RuntimeError return negative infinity for every row. The valid out-of-transit level is zero. Fixed conversions are prepared at initialization. Repeated evaluations supply current orbital and LD values to batman, which refreshes projected separation when its geometric inputs change. The evaluator operates serially and returns independent output arrays. R08 will use this component in the broader composition with the baseline, contamination, instrument offset, and likelihood. [R07 qualification](VALIDATION.md#r07-configured-batman-transit)
+
 ## Four evaluations, from configuration to result
 
 The following is interface pseudocode. Model names represent existing scientific choices. Names of the builders are proposals.

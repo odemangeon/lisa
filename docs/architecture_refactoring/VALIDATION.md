@@ -494,3 +494,59 @@ python -m unittest discover -s tests/architecture_refactoring -t .
 python -m tests.architecture_refactoring.reader_compatibility --reference corrected > /tmp/lisa-r06.json
 python -m tests.architecture_refactoring.benchmark_parameter_layout
 ```
+
+## R07 configured batman transit
+
+R07 ran on `dev` from the approved R06 checkpoint `599c912`. Implementation checkpoint `9899fc4` adds the in-package `("transit", "batman")` factory and the observed-grid primary component. Construction reads the RunSpec visit records and binds the required nine physical inputs through R06. The legacy generator, default Posterior, R03 fixtures and comparison tolerances are preserved. [Factory and evaluator](../../lisa/posterior/exoplanet/model/gravgroup/configured_transit.py)
+
+### Generated component and installed library
+
+The captured observed-time `b_tr` function assigns `t0 = tic` on the original day origin and calculates `inc = degrees(acos(cosinc))`, `e = sqrt(ecosw**2 + esinw**2)` and `omega = degrees(atan2(esinw, ecosw))`. The latter keeps the named batman convention characterized in R15a. LISA's `getaoverr` converts period in days and transit density in solar density units to `a/Rstar` with its existing eccentric correction. Batman receives the radius ratio and both quadratic coefficients in their original order as `u = [ldc1, ldc2]`. These coefficients directly describe the law `I(mu)/I(1) = 1 - u1*(1-mu) - u2*(1-mu)**2`. The reported component is relative flux minus one. Its observation times and epoch share the native time origin. For supersampling greater than one, batman averages its evenly spaced native exposure subsamples between the two exposure edges. [Angle evidence](RV_ORBITAL_CONVENTION.md) · [Generated component](../../lisa/posterior/exoplanet/model/gravgroup/datasim_creator_lc.py#L2201) · [Density conversion](../../lisa/posterior/exoplanet/model/convert.py#L296)
+
+Installed batman-package 2.5.3 creates the supersampled grid in `TransitModel.__init__`. `light_curve` refreshes its projected separation for changed orbital state and supplies the current radius and coefficients to the quadratic kernel. A native call trace confirmed that a change in radius and LD alone changed flux without recomputing separation, while an orbit change recomputed separation. The R07 evaluator creates one private TransitModel and TransitParams per visit and reuses them across serial calls. It precomputes the inclination, eccentricity pair and scaled axis when their dependencies are entirely fixed.
+
+The legacy guard `a/Rstar < 1.5/(1-e) + Rp/Rstar` and an evaluation-time native RuntimeError both yield a vector of negative infinities. Valid missed transits yield zero perturbation. Outside the finite elliptic input domain, R07 reports ValueError before sending invalid coordinates to batman. The legacy raw component showed inconsistent behavior for out-of-domain coordinates, including a divide-by-zero exception for `e=1`, NaNs above one, and numerical flux for negative density or period. Those out-of-domain outputs are outside the qualified parity contract.
+
+### Scientific and state qualification
+
+- The matched legacy functions are the generated `b_tr` callables with the observed grid already bound. The comparison harness maps names using each callable's own order. A, B and C cover five qualified visit/configuration pairs with 148 or 177 rows. Each circular and unequal-component eccentric reference produces a nonconstant transit. Perturbations exercise period, epoch, density, inclination, radius, each LD coefficient and an unequal-component eccentric orbit in a different quadrant.
+- A complementary deterministic grid spans both contacts and uses nonmonotonic row order, seven exposure subsamples and the R03 exposure of 0.02043402778 days. The result matches the actual generated supersampled component and an explicit average of seven point predictions on each exposure. Ingress and egress differ measurably from instantaneous predictions while retaining zero out-of-transit flux.
+- Both mixed and all-fixed bindings preserve the named physical values and outputs. The measured fixed eccentricity and density conversions each run once. For the all-fixed R07 component, all nine values are supplied in the corresponding free legacy vector at the same physical point due to the fixed-LD issue below.
+- Repeating identical inputs, alternating A/B/A and B/A/B, and recovering after guard failures, RuntimeError and rejected inputs restored the expected predictions. Separate evaluators and visits retained independent native state. Input vectors, earlier outputs and resolved records retained their values. A pickle-round-tripped RunSpec built and evaluated after the original sources were removed and the legacy instrument registry was cleared. The test disabled the configuration, observation reader and generated-code paths during that build and evaluation. [Maintained tests](../../tests/architecture_refactoring/test_configured_transit.py)
+
+### KI-22 legacy limb-darkening bindings
+
+The generated batman preamble constructs its LD list by concatenating text from `FunctionBuilder.get_text_4_parameter`. A fixed coefficient returns a float and raises TypeError during concatenation. With `duplicates['A_LDNG_ldc1'] = ['A_LDNG_ldc2']`, the emitter's default parameter listing skips the aliased coefficient. The resulting single-element list raises IndexError in installed batman's quadratic evaluation. R07 supports fixed LD from resolved physical values. It rejects aliased LD until the scientific contract is qualified and retains both legacy findings for separate owner disposition. [Emitter](../../lisa/posterior/exoplanet/model/gravgroup/datasim_creator_lc.py#L2248) · [Issue register](KNOWN_ISSUES.md)
+
+### Initialization and warmed transit timing
+
+Two serial benchmark runs used qualified macOS ARM64, Python 3.11.11, pandas 2.3.3, batman-package 2.5.3 and the one-thread launch settings. Each repeats five warm-process builds and seven calibrated batches per operation with a 100 ms calibration target. The legacy and configured hot callbacks alternate identical named inputs. The alternate changes period, epoch, density, radius and the quadratic coefficient so the tests include orbital separation refresh and coefficient updates. The reference is the direct observed-grid generated component for the same visit and uses its already initialized batman model. [Benchmark command](../../tests/architecture_refactoring/benchmark_configured_transit.py) · [Raw samples from both runs](../../tests/architecture_refactoring/benchmark_results/configured_transit_macos_arm64.json)
+
+| Operation | R03 visit 0 (148 rows), µs | R03 visit 1 (177 rows), µs |
+| --- | ---: | ---: |
+| Configured initialization from resolved inputs | 35.62 [33.29–59.04] | 47.29 [32.21–84.46] |
+| Legacy generated LC family initialization | 2997.88 [2854.08–3390.29] | 3322.19 [2946.79–4626.96] |
+| Configured global-to-local projection | 0.24 [0.23–0.25] | 0.25 [0.24–0.36] |
+| Configured local-to-physical binding | 0.39 [0.38–0.41] | 0.44 [0.40–0.59] |
+| Configured transformations, guard and transit from physical inputs | 22.90 [22.08–52.10] | 26.61 [25.07–41.34] |
+| Configured transit from local inputs | 23.01 [22.69–27.55] | 26.52 [25.93–34.05] |
+| Legacy transit from local inputs | 22.26 [21.67–28.20] | 25.09 [24.72–25.58] |
+| Configured projection, binding and transit from global inputs | 24.65 [22.97–37.97] | 26.46 [25.84–28.44] |
+| Legacy projection and transit from global inputs | 24.35 [22.06–27.96] | 24.92 [24.70–26.45] |
+
+The table shows pooled medians and full sample ranges. The configured initialization includes transit binding and native construction from RunSpec with a prebuilt layout. The legacy initializer reads the observation grid, generates the LC family, and initializes its native models before selecting `b_tr`. The two initialization workloads therefore have different scope. The global legacy timing includes a precomputed positional gather. Each operation was measured in its own batches, so medians are not additive. The warm timings show a small configured overhead at the pooled local-input medians and run-to-run variation, with formal posterior performance left to R09.
+
+### Maintained regression qualification
+
+A comparison trace counted 58 finite legacy comparisons over 9,164 flux values with maximum absolute difference zero. Geometry sentinels and output masks also matched. The maintained suite passed 39 tests on pandas 2.3.3 and 39 on pandas 3.0.0, including seven R07 tests. Both corrected-reference reports matched approved R15b output byte for byte with SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. The original R03 fixtures and R01 and R15b inputs, assertions and reports retain their provenance.
+
+### Reproduce R07
+
+Use the qualified Python, pandas overlays and numerical environment from [Reproduce R04b](#reproduce-r04b). Run the tests and corrected-reference command on each overlay with a distinct output file for comparison. Run the benchmark serially under pandas 2.3.3. The sandboxed runs reused the R05 scratch redirection for ArviZ's per-user warning cache.
+
+```sh
+python -m unittest -v tests.architecture_refactoring.test_configured_transit
+python -m unittest discover -s tests/architecture_refactoring -t .
+python -m tests.architecture_refactoring.reader_compatibility --reference corrected > /tmp/lisa-r07.json
+python -m tests.architecture_refactoring.benchmark_configured_transit
+```
