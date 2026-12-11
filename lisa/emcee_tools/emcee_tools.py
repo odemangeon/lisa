@@ -31,7 +31,7 @@ from os import makedirs, getcwd
 from os.path import isfile, join
 from pandas import read_table, DataFrame
 from corner import corner as corner_dfm
-from emcee import EnsembleSampler
+from emcee import EnsembleSampler, State
 
 # import pprint
 
@@ -161,19 +161,33 @@ def explore_v0(sampler, p0, nsteps, save_to_file=False, filename_chain="chain.da
 
 default_blobs_dtype = [("log_likelihood", float), ("log_prior", float)]
 
-def explore(sampler:EnsembleSampler, initial_state, nsteps:int, 
-            check_convergence_every:None|int=None, ntau:None|float=None, tol:None|float=None, 
-            sample_kwargs:None|dict=None):
-    """Perform an emcee exploration.
+def explore(sampler: EnsembleSampler, initial_state: State | np.ndarray | None, nsteps: int,
+            check_convergence_every: int | None = None, ntau: float | None = None, tol: float | None = None,
+            sample_kwargs: dict | None = None, *, progress: bool = True) -> State:
+    """Advance an emcee sampler using the existing exploration loop.
 
-    :param emcee.EnsembleSampler sampler: EnsembleSampler instance
-    :param array p0: Initial position for each walker and each parameter
-    :param bool save_to_file: If True the status of the chains are stored at each iteration in .dat files
-    :param str filename_chain: File name to use to save the chains (if save_to_file is True)
-    :param str filename_acceptfrac: File name to use to save the acceptance fraction of the chains (if save_to_file is True)
-    :param str dat_folder: Folder where the chain and acceptance fraction dat file will be (if save_to_file is True)
-    :param bool overwrite: If True already existing .dat files with the same names are automatically overwritten
-    :param list_of_str l_param_name: List of the parameter names
+    Parameters
+    ----------
+    sampler : emcee.EnsembleSampler
+        Initialized sampler with its selected moves, map and backend.
+    initial_state : emcee.State, ndarray or None
+        Starting state or walker-major coordinates. The ordinary emcee
+        run_mcmc path accepts None to continue its previous in-memory state.
+    nsteps : int
+        Number of iterations to run.
+    check_convergence_every : int or None, optional
+        Cadence for the legacy autocorrelation stopping criterion.
+    ntau, tol : float or None, optional
+        Legacy autocorrelation length and relative-change thresholds.
+    sample_kwargs : dict or None, optional
+        Extra sample arguments for the convergence-check path.
+    progress : bool, optional
+        Show the parent progress bar.
+
+    Returns
+    -------
+    emcee.State
+        Last state yielded by the sampler.
     """
     if (check_convergence_every is not None) and (check_convergence_every > 0):
         # We'll track how the average autocorrelation time estimate changes
@@ -192,7 +206,7 @@ def explore(sampler:EnsembleSampler, initial_state, nsteps:int,
             sample_kwargs = {}
 
         # Now we'll sample for up to max_n steps
-        for state in sampler.sample(initial_state, iterations=nsteps, progress=True, **sample_kwargs):
+        for state in sampler.sample(initial_state, iterations=nsteps, progress=progress, **sample_kwargs):
             # Only check convergence every 100 steps
             if sampler.iteration % check_convergence_every:
                 continue
@@ -211,7 +225,7 @@ def explore(sampler:EnsembleSampler, initial_state, nsteps:int,
                 break
             old_tau = tau
     else:
-        state = sampler.run_mcmc(initial_state=initial_state, nsteps=nsteps, progress=True)
+        state = sampler.run_mcmc(initial_state=initial_state, nsteps=nsteps, progress=progress)
     return state
 
 
