@@ -20,3 +20,7 @@ For a normal prior with finite bounds, the current scalar density integrates to 
 ## Post-migration cleanup
 
 Once the configured engine is fully qualified, adopted and operationally validated, separately authorize cleanup to retire the legacy scientific engine and simplify the transitional interface. Review `Posterior` naming and class responsibilities, and the historical division between generic posterior infrastructure and exoplanet code. LISA's scientific scope is exoplanets and stellar systems, with potential binary-star use and related observables. Use that scope to assess the concrete value of modularity and any repository changes. Preserve the supported analysis and diagnostic workflows established in their scientific migrations and R24. [Owner decisions](DECISIONS.md)
+
+## Consistent prior operations
+
+Independent random sampling from marginal and joint priors is a permanent operation for simulation and analysis. Keep its measure and canonical bindings consistent with log-density evaluation and future deterministic unit-cube transformations. A configured numerical draw uses the proposed sample-major two-dimensional shape even for one sample, with a consistent rule across marginal and joint families. Document normalization differences and use the scheduled prior tasks to qualify support, dependence, distribution and transformation. Walker placement filters and restart semantics belong to the sampler boundary. [Prior operations decision](DECISIONS.md) · [R25a evidence](VALIDATION.md#r25a-prior-draw-and-initialization-investigation)

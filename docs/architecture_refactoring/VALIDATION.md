@@ -908,3 +908,72 @@ shasum -a 256 "$r25_dir/r01.json" "$r25_dir/corrected-2.3.3.json" "$r25_dir/corr
 ### R25 gate recommendation
 
 R25 is ready for approval on the qualified local ARM64 environment. The process layer has exact scalar and blob parity with serial for all three fixtures, bounded initializer failure handling and verified cleanup. Batch watchdog behavior is documented as KI-25. Cross-platform production use and formal scaling retain their scheduled validation. R25a remains a separate authorization for KI-06. R26 requires approved R25 and R25a disposition before sampler integration. The production backend and scientific equations continue unchanged.
+
+## R25a prior-draw and initialization investigation
+
+R25a began on clean `dev` at approved R25 checkpoint `7f85559`. The probe uses the public HELIOS and EulerCam fixtures and the same posterior entries that existing callers use. Legacy calls reset `np.random.seed(2506)` for each observed operation, with `PYTHONHASHSEED=77` for the legacy walker's set-derived fallback parameter order. The explicit-ensemble check uses `np.random.default_rng(2526)`. All matrices below are float64 unless the operation raises. [Reproducible focused probe](../../tests/architecture_refactoring/probe_prior_draws.py)
+
+### KI-06 reproduction and binding
+
+`posterior.model.get_initial_values(list_paramnames=names, nb_values=1)` on HELIOS raises NumPy `ValueError: setting an array element with a sequence` with detected leading shape `(12,)`. Calling the public `generate_random_init_pos(1, posterior)` produces the same failure. The dictionary call succeeds. The configured ten marginal uniforms return `numpy.float64` because `ravs` collapses a length-one result. The joint `tauP` call returns the two `ndarray` values of shape `(1,)`, even though its docstring promises a singleton float. The model appends both kinds to a list and calls NumPy `array` without homogenizing the sample axis. With two or more draws both types are one-dimensional arrays and the numerical assembly returns parameter-major rows. [Model aggregation](../../lisa/posterior/core/model/core_model.py#L726) · [Marginal and joint draws](../../lisa/posterior/core/prior/prior_function.py)
+
+| Legacy `get_initial_values` numerical request | One draw | Two draws | 64 draws |
+| --- | --- | --- | --- |
+| HELIOS all, default or specified or reversed order | ValueError | (12, 2) | (12, 64) |
+| HELIOS two marginals | (2,) | (2, 2) | (2, 64) |
+| HELIOS joint pair, requested `RV_P, RV_tau` | (2, 1) | (2, 2) | (2, 64) |
+| HELIOS `RV_tau` subset | (1, 1) | (1, 2) | (1, 64) |
+| HELIOS mixed subset, `RV_tau, RV_A` | ValueError | (2, 2) | (2, 64) |
+| EulerCam A and B all, default or specified or reversed order | (11,) | (11, 2) | (11, 64) |
+| EulerCam C all, default or specified or reversed order | (13,) | (13, 2) | (13, 64) |
+| EulerCam two marginals | (2,) | (2, 2) | (2, 64) |
+
+Dictionary values are scalar for a singleton marginal (both Normal and Uniform), arrays of length one for a singleton HELIOS joint coordinate, and arrays of length `nb_values` for either kind on batch draws. The model groups joint members by prior reference and draws the whole joint pair once even for a subset. Subsetting one HELIOS joint member currently leaves an empty-string key in the dictionary for the omitted member. Numerical output indexes requested names and omits that unintended dictionary entry. Dictionary iteration order can differ from requested order because the joint values are inserted after marginals, in `sup, inf` order. At identical seeds every successful numerical result matched dictionary values reordered by the declared names. Reversing the *request* can change which random variate is drawn for each marginal. The order guarantee concerns parameter identities and assembly, and the probe compares at identical draw order.
+
+The HELIOS posterior's order is `A_v0, IND-Ha_HELIOS_inst_C0, IND-CaHK_HELIOS_inst_C0, RV_HELIOS_inst_jitter, RV_A, RV_P, RV_tau, RV_gamma, IND-Ha_HELIOS_inst_jitter, Ha_A, IND-CaHK_HELIOS_inst_jitter, CaHK_A`. The joint prior internally binds `RV_tau` (decay timescale) before `RV_P` (period), both in days on the native time grid. Their legacy unit attributes are unset. The Hα and CaHK constants retain their native indicator units. The other HELIOS free records also have unset legacy unit metadata, and the draw path makes no unit conversion. The fixed RV offset and the CaHK/Ha aliases of RV period, decay time and gamma add no free coordinates. Explicit `CaHK_tau`, fixed `RV_HELIOS_inst_DeltaRV`, and the EulerCam B fixed contamination and visit-1 aliases are rejected by the legacy lookup. Use canonical free names. For an eligible free marginal with a stored value, source inspection shows the initializer repeats that value instead of drawing. [Parameter lookup](../../lisa/posterior/core/paramcontainer.py#L188)
+
+EulerCam A/B legacy posterior order is `A_LDNG_ldc1, A_LDNG_ldc2, b_Rrat, b_P, b_tic, b_ecosw, b_esinw, b_cosinc, A_rho, LC_EulerCam_inst0_DeltaF, LC_EulerCam_inst0_jitter`. C inserts `LC_EulerCam_inst1_DeltaF` after the visit-0 offset and appends `LC_EulerCam_inst1_jitter`. The configured layout sorts canonical names independently. It records days for `b_P` and `b_tic`, solar density for `A_rho`, normalized flux for offsets and jitters, and dimensionless LD, radius ratio, inclination cosine and eccentricity components. The probe emits both layout records and metadata with the actual prior arguments.
+
+### Statistical checks
+
+The HELIOS joint distribution proposes both hidden Uniform(10,100) variables independently and redraws both coordinates of any pair with `tau < P`. For this fixture that gives the uniform distribution on the triangle `10 <= P <= tau <= 100`. The expected means are 70 and 40 days, the standard deviations are 21.213 days and the correlation is 0.5. In 16,384 seeded pairs the means were 69.987 and 39.925 days, the standard deviations were 21.143 and 21.177 days, and the correlation was 0.4983. All pairs satisfied support. The requested model rows `RV_P, RV_tau` exactly matched the direct joint sampler's arrays in reverse order. The active generated density gave `-8.99961934066053 = -2 log(90)` at (70,40) and rejected the swapped and out-of-bounds inputs. The density retains the product uniform normalization inside the triangle, which integrates to one half. Rejection draws follow the corresponding conditional law. The constant and the generated likelihood/posterior remain unchanged. This establishes the binding and law for the HELIOS fixture and leaves other joint families for prior migration.
+
+A distinct initialization issue occurs when a caller overrides only one member of a joint group. With the override `RV_tau ~ Normal(40,1)` and the fallback joint draw supplying `RV_P`, 31 of 64 walkers violated `tau >= P`. The two coordinates now come from independent proposal sources and the wrapper performs no joint support check. This is separate from KI-06 and from direct joint-prior drawing.
+
+For EulerCam, `NormalPrior.ravs` proposes Gaussian values and resamples draws outside configured bounds. `UniformPrior.ravs` uses its interval directly. Endpoint comparisons are inclusive in the active scalar density closures. The numerical upper endpoint of a continuous draw does not carry probability mass. In 16,384 draws per canonical free coordinate in each fixture, every coordinate was within support. The measured `Pr(b_cosinc <= 0.1)` was 0.6797 in A/B and 0.6804 in C, compared with the truncated-normal expectation 0.6827. Visit-0 mean jitter was 0.02483 normalized flux against an expected 0.025. The first 512 vectors in each case had finite configured prior and posterior scores. That fixture result supplies no general guarantee of valid initial proposals. The checks preserve KI-23. [Existing normalization conventions](#r09-statistical-conventions)
+
+### Consumers and minimum R26 contract
+
+| Consumer | Actual path and result |
+| --- | --- |
+| Legacy exploration driver and supported example helpers | `generate_random_init_pos` takes the legacy all-posterior names, draws unspecified parameters by a set-derived name order, adds optional normal overrides and reassembles in the posterior's order. It transposes parameter-major arrays into walker-major arrays. With 2 or 64 walkers it returns `(nwalker, n_free)` and matches identically seeded dictionary draws in that column order. HELIOS fails for one walker and EulerCam returns a flattened `(n_free,)` vector. The driver creates an even multiple of dimension for its default moves. Its fitted-value overrides and optional pre-minimization apply only to new starts. The utility itself has no check for nonfinite points, valid priors, model validity or ensemble rank. |
+| Single-vector analysis | `generate_param_vector_from_priors` invokes the one-draw API, reorders by recorded posterior names and feeds `generate_param_dataframe_from_priors`. The repository prior-dispersion LC plotting script calls that wrapper once per sample. With a probe-only NumPy alias during analysis import, EulerCam produces a named `(n_free, 1)` DataFrame and HELIOS reproduces KI-06. This is an actual one-sample consumer even though ordinary emcee runs use multiple walkers. |
+| Existing restart | The driver obtains `initial_state` from the last HDF sample or an in-memory last state. This path does not call prior draws. It is separate from initialization with new positions. Older split scripts with obsolete persistence calls create no additional compatibility requirement. |
+| Qualified NumPy 2 import path | In both overlays, importing `lisa.explore_analyze.misc` directly raises `ImportError` on the removed `numpy.float_` alias. The current driver imports its output-folder helper from that module. The independently importable walker helper still reproduces KI-06 without an analysis shim. Resolve or avoid the incompatible driver import under explicitly authorized R26 work, and revisit broader analysis compatibility in R24. [KI-26](KNOWN_ISSUES.md) |
+
+The qualified ConfiguredPosterior exposes density evaluation and canonical metadata through `layout.names` and `free_parameters`. RunSpec gives prior family and arguments in physical units. Resolved Normal and Uniform definitions can support direct draws by reusing their distribution semantics without consulting a legacy registry or building a legacy posterior. The current `ravs` methods use global NumPy state and squeeze a single sample. Any future configured draw entry point should give RNG ownership to the caller, normalize each sampled column to one sample axis, and assemble `(n_samples, n_free_parameters)`. Joint draws must preserve their pairwise correspondence even when projecting subsets. This shape matches walker-major orientation but carries direct-prior semantics. Random prior sampling, scoped walker placement, and later deterministic prior transformations remain separate operations.
+
+**Recommendation B.** Retain KI-06 as a documented legacy defect. R26 can qualify the configured EulerCam sampler with explicit reproducible finite ensembles and has no dependency on legacy sampling. The probe built explicit trial ensembles around qualified named points with independently seeded small coordinate perturbations from the resolved prior scales. All 22, 22 and 26 walkers in A, B and C respectively had finite posteriors and passed emcee 3.1.6's installed independence check without running a chain. A new R26 run needs ordered float64 `(n_walkers, n_free)` positions, canonical metadata validation, finite posterior support and a suitably independent ensemble, with at least twice the dimension for the default red-blue move. Use the same positions and sampler seed in serial and spawn. A restart needs saved layout validation and resumes the persisted state. General prior drawing can be migrated and qualified separately. The approved R26 batch timeout and chain recovery checks remain explicit dependencies. [Implementation plan](IMPLEMENTATION_PLAN.md#milestone-a--spawn-and-emcee-proof)
+
+### Reproduction and maintained regressions
+
+The probe and maintained suite ran on macOS ARM64, Python 3.11.11, NumPy 2.1.3, SciPy 1.17.1 and emcee 3.1.6 under pandas 2.3.3 and 3.0.0, with numerical-library thread limits of one. The focused JSON reports matched apart from environment metadata. Both maintained runs passed **57 tests**. Corrected R15b reports matched one another and the accepted SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. The scientific implementation, R25 executor, approved fixtures, reference inputs and numerical tolerances retain their provenance.
+
+Use the interpreter, pandas overlays, thread limits, hash seed and cache adapter established in [R09 reproduction](#maintained-suite-references-and-reproduction). From the repository root, with that environment set up, run:
+
+```sh
+r25a_dir=$(mktemp -d /private/tmp/lisa-r25a.XXXXXX)
+for r25a_version in 2.3.3 3.0.0; do
+  r25a_overlay=$r09_pandas2
+  if [ "$r25a_version" = 3.0.0 ]; then
+    r25a_overlay=$r09_pandas3
+  fi
+  export PYTHONPATH="$PWD:$r09_dir/bootstrap:$r25a_overlay"
+  "$r09_python" -m tests.architecture_refactoring.probe_prior_draws > "$r25a_dir/probe-$r25a_version.json"
+  "$r09_python" -m unittest discover -s tests/architecture_refactoring -t .
+  "$r09_python" -m tests.architecture_refactoring.reader_compatibility --reference corrected \
+    > "$r25a_dir/corrected-$r25a_version.json"
+done
+cmp "$r25a_dir/corrected-2.3.3.json" "$r25a_dir/corrected-3.0.0.json"
+shasum -a 256 "$r25a_dir"/corrected-*.json
+```
