@@ -357,7 +357,8 @@ def bind_visits(spec: RunSpec, layout: ParameterLayout) -> tuple[ParameterProjec
         If dataset membership is inconsistent or local requirements cannot
         be bound to the layout.
     """
-    if layout._definitions != {definition.name: definition for definition in spec.parameters}:
+    if (len(layout._definitions) != len(spec.parameters)
+            or layout._definitions != {definition.name: definition for definition in spec.parameters}):
         raise ValueError("The parameter layout does not match the RunSpec definitions.")
     names = tuple(dataset.name for dataset in spec.datasets)
     if not names or len(set(names)) != len(names):

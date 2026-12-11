@@ -44,13 +44,22 @@ The global likelihood owns this sequence. A composer supplies reference levels a
 
 The standard-pickle load is the plain-data reconstruction path. It requires the installed record classes and the payload. Scientific construction will consume these records without running the configuration, reading the observations again or consulting mutable legacy registries. R05 retains only the single-transit slice and reports unsupported active settings. [R05 qualification](VALIDATION.md#r05-resolved-configuration)
 
+
+### R06 parameter layout and binding
+
+For the qualified transit slice, RunSpec now supplies ordered tuples of transit and Gaussian records paired with the dataset records. The two-visit path requires one target and instrument, distinct instrument models and shared astrophysical input identities. The two instrument models can tie their offsets and jitters explicitly or give each its own canonical definitions. Single-visit accessors remain available.
+
+`ParameterLayout(spec.parameters)` validates resolved definitions and assigns the independent canonical free parameters in lexicographic identity order. The ordered records carry names, meanings and physical units suitable for future chain-layout validation. `layout.bind(requirements)` takes ordered local identities. It precomputes the global gather, the mapping from local free slots to physical inputs and an immutable template of fixed values. `bind_visits(spec, layout)` uses that same interface and checks the dataset associations before compiling each EulerCam visit.
+
+`projection.project(theta)` gathers the unique local free inputs from a one-dimensional global float64 vector. The local free metadata follows first occurrence of each canonical identity in the requested physical order. `projection.physical_values(local_theta)` expands to the full requested order, with fresh arrays for the caller. Aliases share one coordinate, and fixed parameters occupy no free slots. Model factories can request a subset in their own order, including an empty local free vector. The projection also supports a scalar transform with declared dependencies. Fully fixed dependencies are evaluated once, while varying transforms receive the relevant physical values at each call. The scientific formula and output units belong to its evaluator. [R06 qualification](VALIDATION.md#r06-parameter-layout-and-binding)
+
 ## Four evaluations, from configuration to result
 
 The following is interface pseudocode. Model names represent existing scientific choices. Names of the builders are proposals.
 
 ```python
 spec = resolve_run(config_path)             # parent resolves the legacy configuration
-layout = bind_parameters(spec)              # canonical names, constants, local indices
+layout = ParameterLayout(spec.parameters)   # canonical global coordinates
 posterior = build_posterior(spec, layout)   # registries supply the selected implementations
 theta = vector_in_order(layout.names, named_test_values)
 logp = posterior(theta)

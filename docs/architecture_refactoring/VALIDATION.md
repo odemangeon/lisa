@@ -434,3 +434,63 @@ python -m tests.architecture_refactoring.reader_compatibility --reference correc
 ```
 
 The sandboxed runs redirected ArviZ's macOS per-user warning cache to the writable scratch cache with a temporary `sitecustomize.py` adapter for `platformdirs.user_cache_dir("arviz", "arviz")`. This was a process environment adjustment outside the checkout.
+
+## R06 parameter layout and binding
+
+R06 ran on `dev` from the approved R05 checkpoint `bf4d7d4`. Implementation checkpoint `d108303` adds deterministic global free slots and build-time local projections over the resolved scientific records. The paired-visit extension keeps the existing Python front end, native observation records, batman transit and additive Gaussian scope. The original R03 fixture builder, its observations and its assertions are preserved. [Layout](../../lisa/posterior/core/parameter_layout.py) · [Paired fixture](../../tests/architecture_refactoring/euler_cam_independent.py)
+
+| EulerCam fixture | Visits | Shared or single-visit astrophysical coordinates | Independent offsets | Independent jitters | Global free | Free per visit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A · R03 single visit | 1 | 9 | 1 | 1 | 11 | 11 |
+| B · R03 shared nuisance parameters | 2 | 9 | 1 | 1 | 11 | 11 each |
+| C · R06 independent nuisance parameters | 2 | 9 | 2 | 2 | 13 | 11 each |
+
+- Both visit-specific contamination values are fixed in the two-visit fixtures. The physical vector has 12 entries per visit. Aliases retain their local identity and canonical target, while the independent root carries the prior or fixed value. The tests compare the new global and local coordinates with the legacy callable metadata and compare numerical values by identity in their scientific units. They reverse a local requirement order and confirm that the exposed metadata follows its actual positions.
+- Independent equivalent resolutions and a reversed record iterable yield equivalent layouts. Reversing the authored dataset list reverses the observation and model records while preserving the parameter identities. Returned arrays can be changed independently of the input vector, separately constructed layouts and serialized RunSpec records.
+- An all-fixed resolved EulerCam variant has zero global and local free coordinates and supplies every required physical value. A synthetic scalar transform over explicit dependencies runs once when fully fixed. A varying transform uses its precomputed dependency projection for each evaluation. The tests exercise aliases to both fixed and varying values.
+- Construction rejects duplicate canonical definitions, alias chains and cycles, missing roots, unit conflicts, aliases with a second value or prior, unknown or repeated local identities, and inconsistent visit membership. The numerical entry points check the length, shape and float64 dtype. Scientific formulas and sampler integration remain later work.
+
+### C fixture scientific checks
+
+C reuses the hash-verified R03 observations, astrophysical models, frozen contamination values and prior definitions. It removes the two nuisance aliases and gives visit 1 its own copies of the normal flux-offset prior and uniform additive-jitter prior. The circular and eccentric points retain visit 0's R03 nuisance values. Visit 1 uses an offset larger by 0.003 and a jitter larger by 0.001 in normalized flux.
+
+| Point | Visit 0 log likelihood | Visit 1 log likelihood | Joint log likelihood | Joint log prior |
+| --- | ---: | ---: | ---: | ---: |
+| Eccentric | -7066.8240034970295 | -6429.057229660448 | -13495.881233157477 | 34.470272296609494 |
+| Circular | -6892.131534510578 | -6229.767808782681 | -13121.899343293258 | 35.81283700849716 |
+
+The existing legacy evaluators and comparison harness established the reference means, normalized densities, Gaussian membership and posterior blobs. The independent Gaussian oracle used each observation's quoted error and the jitter bound from C's local projection. It agreed per visit and jointly under the existing tolerances. The marginal prior sum had 13 terms. With the nuisance values set equal, C reproduced B's means, residuals and joint likelihood for both orbital points. Changing the shared radius ratio changed both visit projections and transit means. Perturbing either offset moved only its visit's mean by the expected amount. Perturbing either jitter changed only its visit's likelihood and left both means unchanged. The original point reproduced after the perturbations. [Maintained tests](../../tests/architecture_refactoring/test_parameter_layout.py)
+
+### KI-07 legacy construction diagnostics
+
+A scoped probe wrapped `FunctionBuilder.add_parameter` and `add_variable_to_ldict` at legacy construction, classifying repeated parameters by canonical object identity and repeated time bindings by the equality of each complete array. It observed 2 equal-copy `t` bindings for A, 2 `t` plus 1 `l_t` each for B and C, and 9 `t` plus 3 `l_t` for WASP-151. The HELIOS probe found 6 repeat registrations through alias roots with `exist_ok=True`. B had 3 alias-root repeats, of which 2 emitted warnings. C had no alias-root repeats and shared the same 21 repeated astrophysical-object registrations as B. WASP-151 had 4 alias-root and 122 same-object repeats, with 4 warnings across them. No sampled repeat paired distinct same-name parameter objects or different time values.
+
+The time helper requests data arrays during legacy construction. The variable builder's equal-copy branch still emits the “different content” message when overwrite is disabled despite the equal values. The repeat parameter registrations use shared objects or configured aliases. The legacy generator retains these diagnostics. R06 consolidates repeated bindings only when they use the same local role and object, validates canonical targets and rejects conflicting declarations. Its runtime path holds only positional mappings and constants. [Time helper](../../lisa/posterior/core/model/datasimulator_timeseries_toolbox.py#L27) · [Legacy variable registration](../../lisa/tools/function_from_text_toolbox.py#L353) · [Historical evidence](VALIDATION.md#existing-failures-and-diagnostics)
+
+### Warmed projection and binding costs
+
+Measured on qualified macOS ARM64 with Python 3.11.11, NumPy 2.1.3, SciPy 1.17.1 and pandas 2.3.3. The settings use one numerical thread. The R04 timing helper calibrated each callback against a 100 ms batch target and retained seven warmed samples with cyclic GC disabled. Times include Python dispatch, NumPy allocations and validation of vector shape and dtype. A callback covers all visits of its fixture. Binding alone starts with pre-gathered local vectors. Combined timing gathers and expands each vector together. [Raw R06 samples](../../tests/architecture_refactoring/benchmark_results/parameter_layout_macos_arm64.json)
+
+| Fixture | R04 synthetic four gathers, µs | R06 gather, µs | R06 physical binding, µs | R06 gather and bind, µs |
+| --- | ---: | ---: | ---: | ---: |
+| A | 0.41 | 0.373 [0.370–0.376] | 0.529 [0.527–0.538] | 0.762 [0.757–0.770] |
+| B | 0.40 | 0.610 [0.605–0.625] | 0.922 [0.919–0.931] | 1.394 [1.381–1.419] |
+| C | — | 0.610 [0.604–0.611] | 0.937 [0.936–0.944] | 1.410 [1.399–1.418] |
+
+R06 columns report median and full batch range. The R04 controls are four bare indexed NumPy gathers of legacy callable vectors. R06 measures actual visit bindings, including construction of their physical input arrays. The workloads and gather counts differ. These samples characterize overhead without asserting a performance threshold. Formal posterior performance remains R09. [R04 projection control](VALIDATION.md#results-on-apple-m3)
+
+
+### Maintained regression qualification
+
+The maintained suite passed 32 tests on pandas 2.3.3 and 32 on pandas 3.0.0, including seven R06 tests. The corrected-reference command succeeded on both overlays and matched each approved R15b output byte for byte. Both reports have SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. The comparison policy, R03 fixtures and numerical assertions, corrected R15b records and immutable historical R01 records were preserved. R05's analysis of serialized RunSpec records remains covered by the maintained independent-process test in the current revision.
+
+### Reproduce R06
+
+Use the qualified Python, pandas overlays and numerical environment from [Reproduce R04b](#reproduce-r04b). Run the tests and corrected-reference command on each overlay with a distinct output file for comparison. Run the warmed benchmark serially under pandas 2.3.3. The sandboxed runs reused the R05 scratch redirection for ArviZ's per-user warning cache.
+
+```sh
+python -m unittest -v tests.architecture_refactoring.test_parameter_layout
+python -m unittest discover -s tests/architecture_refactoring -t .
+python -m tests.architecture_refactoring.reader_compatibility --reference corrected > /tmp/lisa-r06.json
+python -m tests.architecture_refactoring.benchmark_parameter_layout
+```
