@@ -28,6 +28,8 @@ from copy import copy, deepcopy
 from pprint import pformat
 from collections import OrderedDict
 from numbers import Integral
+from pathlib import Path
+from typing import TYPE_CHECKING, Literal
 
 from .config_file import ConfigFileAttr
 from .dataset_and_instrument.manager_dataset_instrument import Manager_Inst_Dataset
@@ -45,6 +47,9 @@ from ...tools.function_w_doc import DocFunction
 from ...tools.human_machine_interface.standard_questions import ask4CreationDefaultFile
 from ...tools.time_series_toolbox import get_time_supersampled, average_supersampled_values
 from ...tools.miscellaneous import spacestring_like, look4file_withdeffolder
+
+if TYPE_CHECKING:
+    from .configured_posterior import ConfiguredPosterior
 
 
 manager_inst_dst = Manager_Inst_Dataset()
@@ -121,6 +126,51 @@ class Posterior(Named, RunFolderAttr, DstDbLockAttr, ConfigFileAttr):
         # Initialize the configuration file attribute
         ConfigFileAttr.__init__(self)        
         
+    @classmethod
+    def from_config(
+        cls, config_path: str | Path, *, backend: Literal["legacy", "configured"] = "legacy",
+    ) -> "Posterior | ConfiguredPosterior":
+        """Build a scientific posterior from an executable Python configuration.
+
+        Parameters
+        ----------
+        config_path : str or pathlib.Path
+            Python configuration path. Relative paths in the configuration
+            follow the legacy working-directory rules.
+        backend : {'legacy', 'configured'}, optional
+            The default uses the legacy configuration and authoring workflow.
+            Select 'configured' to build the serial batman/Gaussian proof
+            from a complete configuration without progressive authoring.
+
+        Returns
+        -------
+        Posterior or ConfiguredPosterior
+            The legacy facade with its scalar function family, or the
+            configured evaluator with canonical input order in `layout.names`,
+            independent prior and likelihood methods, and `with_blobs`.
+
+        Raises
+        ------
+        ValueError
+            If the backend is unknown or the selected configuration is invalid
+            or outside the selected backend's supported scope.
+        FileNotFoundError
+            If the configured backend cannot find the configuration file.
+        ImportError
+            If the selected scientific implementation is unavailable.
+        """
+        if backend == "configured":
+            from .configured_posterior import ConfiguredPosterior
+            from .resolve_run import resolve_run
+
+            return ConfiguredPosterior(resolve_run(config_path))
+        if backend != "legacy":
+            raise ValueError(f"Unknown posterior backend {backend!r}. Choose 'legacy' or 'configured'.")
+        posterior = cls()
+        posterior.configure_posterior(str(config_path))
+        posterior.create_allfunctions()
+        return posterior
+
     def configure_posterior(self, path_config_file=None, ask_before_adding=False, config_logger=None, cluster=False):
         """Configure the whole posterior using the configuration file.
 
