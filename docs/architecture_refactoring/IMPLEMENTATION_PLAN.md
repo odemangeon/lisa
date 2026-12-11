@@ -53,6 +53,8 @@ Future new-backend comparisons of the two qualified systems use the [R15b correc
 | R25 · medium / high | R09,D04 | Add sampler-neutral process initializer, module-level theta worker and pool lifecycle alongside the serial evaluator. Support validated spec round trip and worker-local construction. | No sampler I/O, MPI or threads. | Guarded spawn test with two workers matches serial fixed vectors; instrument initialization counts/PIDs, bounded failure/interrupt cleanup, and task payload size independent of observation count. | Respawn loops or captured data. Disable process backend. |
 | R26 · small / medium | R25,R25a (approved disposition),D05 | Wire optional pool into script_EmceeExploration.py behind a guarded main and existing emcee_tools.explore. Keep scalar/blob modes, moves, seeds, initial positions and parent-owned HDF backend. | No dynesty or convergence-length runs. | Start serial and spawn emcee from the same named states. Compare fixed-vector likelihoods/blobs and validate chain shapes and walker metadata in a short run. Save ordered names to JSON, reconstruct the layout from config, verify HDF5 restart and reject incompatible layouts before interpreting the samples. | Double-start/backend races. Restore serial driver path. |
 
+R25 uses named fixed vectors and has no initialization-draw dependency. R25a supplies the approved KI-06 disposition for R26. The R09 fresh-interpreter reconstruction establishes the resolved input and builder contracts for the R25 spawn proof. [R09 gate](VALIDATION.md#r09-gate-recommendation)
+
 ## Milestones B and C · Scientific and diagnostic slices
 
 | ID · size / reasoning | Depends | Scope, source and expected change | Exclusions | Acceptance check | Main risk and rollback |

@@ -69,6 +69,12 @@ Multi-planet LC modeling is required in the general composer. The star and plane
 
 The R08 visit currently takes one transit perturbation. Dataset-level reference flux, contamination and offset are applied to that perturbation, and its visit-level jitter and Gaussian scoring are separate. The current RunSpec transit record carries the visit's calibration references for the qualified slice. At R10, use a per-dataset set of component records and one dataset-level calibration binding so the composer can aggregate planetary contributions before applying those terms. The R06 layout and R07 factory already support multiple independent bindings on the same grid. R10 will compare shared stellar and independent planetary inputs, whole and per-planet curves, and independent evaluator state against representative legacy multi-planet setups. The same task qualifies aliased LD. [R08 validation](VALIDATION.md#r08-configured-eulercam-posterior)
 
+### Public proof entry and process inputs
+
+`Posterior.from_config(path, backend="configured")` builds the configured serial evaluator from a complete executable Python configuration. The backend selector defaults to `"legacy"`, which builds the legacy scalar function family. The existing `Posterior.configure_posterior` authoring workflow also remains available. Configured users pass the float64 vector in `engine.layout.names` order and can request `engine.log_prior(theta)`, `engine.log_likelihood(theta)`, `engine(theta)` or `engine.with_blobs(theta)`. The sampler and analysis migrations have their own acceptance tasks. [R09 qualification](VALIDATION.md#r09-independent-qualification)
+
+For process initialization, resolve the configuration in the parent and pass the serialized RunSpec to an importable construction path using `ConfiguredPosterior(spec)`. The prepared layout, marginal closures and native batman objects are rebuilt per process. Package import still performs legacy setup and loads a wider dependency stack. The scientific constructor and bound calls consume resolved data independently of those registries. R25 owns spawn lifecycle, worker-local initialization, numerical thread limits and bounded error handling. [Process lifecycle](#serial-and-multiprocessing-lifecycle-d04)
+
 ## Four evaluations, from configuration to result
 
 The following is interface pseudocode. Model names represent existing scientific choices. Names of the builders are proposals.

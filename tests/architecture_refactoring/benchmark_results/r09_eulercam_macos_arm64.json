@@ -1,0 +1,6257 @@
+{
+  "bare_interpreter_ns": [
+    17911792,
+    17718208,
+    17381459,
+    17373083,
+    17324541
+  ],
+  "settings": {
+    "init_repeats": 5,
+    "hot_repeats": 2,
+    "batches": 7,
+    "batch_seconds": 0.1,
+    "cold": null,
+    "hot": null,
+    "case": null
+  },
+  "cases": {
+    "A": {
+      "cold": {
+        "legacy": [
+          {
+            "resolve_ns": 19805083,
+            "build_ns": 14828209,
+            "config_execution_ns": [
+              419667,
+              390542,
+              382958,
+              375542,
+              377459,
+              389541,
+              392709,
+              379667,
+              370708,
+              377875,
+              376916,
+              380584,
+              371666,
+              371917,
+              371792,
+              374208
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                878208,
+                376333,
+                322625,
+                353958,
+                307041,
+                298125,
+                364625,
+                327125,
+                299417,
+                284541,
+                276625,
+                286958,
+                278167,
+                291000,
+                276125,
+                288792,
+                276500
+              ]
+            },
+            "package_import_ns": 2594124000,
+            "backend_import_ns": 250,
+            "fixture_staging_ns": 7183000,
+            "first_scalar_ns": 98083,
+            "first_scalar": -7036.938716187256,
+            "parent_wall_ns": 3044536542
+          },
+          {
+            "resolve_ns": 19786417,
+            "build_ns": 14628583,
+            "config_execution_ns": [
+              421041,
+              388750,
+              388417,
+              375375,
+              391959,
+              380917,
+              396959,
+              381583,
+              385541,
+              375416,
+              371417,
+              429167,
+              370833,
+              358708,
+              348958,
+              344125
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                852500,
+                381458,
+                318791,
+                326958,
+                277875,
+                269375,
+                349875,
+                315875,
+                288625,
+                275916,
+                267125,
+                277792,
+                269708,
+                288291,
+                278459,
+                296875,
+                266125
+              ]
+            },
+            "package_import_ns": 2620994625,
+            "backend_import_ns": 208,
+            "fixture_staging_ns": 6668458,
+            "first_scalar_ns": 94750,
+            "first_scalar": -7036.938716187256,
+            "parent_wall_ns": 3069148750
+          },
+          {
+            "resolve_ns": 19702792,
+            "build_ns": 14758084,
+            "config_execution_ns": [
+              416375,
+              383333,
+              376125,
+              370667,
+              372625,
+              379042,
+              386875,
+              371375,
+              393958,
+              374625,
+              368042,
+              371417,
+              363625,
+              366792,
+              367250,
+              363375
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                875834,
+                425375,
+                339458,
+                358167,
+                301000,
+                297833,
+                349666,
+                324583,
+                295542,
+                287916,
+                271333,
+                285291,
+                273792,
+                291000,
+                272125,
+                287000,
+                268625
+              ]
+            },
+            "package_import_ns": 2629794833,
+            "backend_import_ns": 333,
+            "fixture_staging_ns": 6564291,
+            "first_scalar_ns": 93625,
+            "first_scalar": -7036.938716187256,
+            "parent_wall_ns": 3058917125
+          },
+          {
+            "resolve_ns": 19749834,
+            "build_ns": 14735667,
+            "config_execution_ns": [
+              418458,
+              383708,
+              375375,
+              368625,
+              373250,
+              376542,
+              384416,
+              369208,
+              377958,
+              372708,
+              369292,
+              376083,
+              369500,
+              370625,
+              372875,
+              368666
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                853958,
+                424375,
+                346167,
+                351958,
+                308125,
+                297375,
+                359000,
+                331833,
+                300208,
+                291625,
+                278292,
+                285375,
+                279500,
+                292542,
+                276375,
+                291459,
+                272708
+              ]
+            },
+            "package_import_ns": 2640258667,
+            "backend_import_ns": 208,
+            "fixture_staging_ns": 6501958,
+            "first_scalar_ns": 93625,
+            "first_scalar": -7036.938716187256,
+            "parent_wall_ns": 3087817292
+          },
+          {
+            "resolve_ns": 19701916,
+            "build_ns": 15332417,
+            "config_execution_ns": [
+              464083,
+              369500,
+              357041,
+              352875,
+              385625,
+              356625,
+              372666,
+              370000,
+              365958,
+              371542,
+              369208,
+              377583,
+              369291,
+              370875,
+              369833,
+              365542
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                1122458,
+                439042,
+                330709,
+                334250,
+                286125,
+                276958,
+                332958,
+                298500,
+                293625,
+                275375,
+                274875,
+                280292,
+                270042,
+                345542,
+                318667,
+                424084,
+                369416
+              ]
+            },
+            "package_import_ns": 2630263542,
+            "backend_import_ns": 250,
+            "fixture_staging_ns": 7208792,
+            "first_scalar_ns": 92291,
+            "first_scalar": -7036.938716187256,
+            "parent_wall_ns": 3084110417
+          }
+        ],
+        "configured": [
+          {
+            "resolve_ns": 16847542,
+            "build_ns": 237667,
+            "config_execution_ns": [
+              404125
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                863291
+              ],
+              "build": []
+            },
+            "package_import_ns": 2642375333,
+            "backend_import_ns": 8465792,
+            "fixture_staging_ns": 6867834,
+            "first_scalar_ns": 72292,
+            "first_scalar": -7036.938716187267,
+            "parent_wall_ns": 3077109584
+          },
+          {
+            "resolve_ns": 17218125,
+            "build_ns": 264625,
+            "config_execution_ns": [
+              422459
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                897666
+              ],
+              "build": []
+            },
+            "package_import_ns": 2703377916,
+            "backend_import_ns": 8535125,
+            "fixture_staging_ns": 6926333,
+            "first_scalar_ns": 78833,
+            "first_scalar": -7036.938716187267,
+            "parent_wall_ns": 3144152125
+          },
+          {
+            "resolve_ns": 16923208,
+            "build_ns": 253250,
+            "config_execution_ns": [
+              418583
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                897541
+              ],
+              "build": []
+            },
+            "package_import_ns": 2602306500,
+            "backend_import_ns": 8535709,
+            "fixture_staging_ns": 6913750,
+            "first_scalar_ns": 74625,
+            "first_scalar": -7036.938716187267,
+            "parent_wall_ns": 3020573250
+          },
+          {
+            "resolve_ns": 16928125,
+            "build_ns": 254334,
+            "config_execution_ns": [
+              416417
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                865709
+              ],
+              "build": []
+            },
+            "package_import_ns": 2621168042,
+            "backend_import_ns": 8547834,
+            "fixture_staging_ns": 6769292,
+            "first_scalar_ns": 77417,
+            "first_scalar": -7036.938716187267,
+            "parent_wall_ns": 3046484667
+          },
+          {
+            "resolve_ns": 17398875,
+            "build_ns": 268958,
+            "config_execution_ns": [
+              423000
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                1090667
+              ],
+              "build": []
+            },
+            "package_import_ns": 2725024417,
+            "backend_import_ns": 8718917,
+            "fixture_staging_ns": 7014125,
+            "first_scalar_ns": 78000,
+            "first_scalar": -7036.938716187267,
+            "parent_wall_ns": 3245372334
+          }
+        ]
+      },
+      "hot_runs": [
+        {
+          "environment": {
+            "platform": "macOS-26.7.3-arm64-arm-64bit",
+            "python": "3.11.11",
+            "versions": {
+              "numpy": "2.1.3",
+              "scipy": "1.17.1",
+              "pandas": "2.3.3",
+              "george": "0.4.4",
+              "celerite2": "0.3.2",
+              "batman-package": "2.5.3",
+              "radvel": "1.5.1",
+              "emcee": "3.1.6",
+              "astropy": "7.2.0",
+              "loguru": "0.7.3",
+              "dill": "0.4.0",
+              "PyAstronomy": "0.24.0",
+              "PyTransit": "2.6.18",
+              "numba": "0.61.0",
+              "llvmlite": "0.44.0",
+              "ldtk": "1.8.5",
+              "kelp": "0.5.1.dev32+g219a92284",
+              "jax": "0.7.2",
+              "jaxlib": "0.7.2",
+              "arviz": "0.23.4",
+              "matplotlib": "3.10.8",
+              "h5py": "3.13.0"
+            },
+            "numerical_libraries": {
+              "numpy": {
+                "blas": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                }
+              },
+              "scipy": {
+                "blas": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "pybind11": {
+                  "name": "pybind11",
+                  "version": "3.0.2"
+                }
+              }
+            },
+            "launch_settings": {
+              "OPENBLAS_NUM_THREADS": "1",
+              "OMP_NUM_THREADS": "1",
+              "VECLIB_MAXIMUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "NUMBA_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "77"
+            }
+          },
+          "hot": {
+            "repeat": {
+              "legacy_model": {
+                "iterations": 16384,
+                "elapsed_ns": [
+                  169601791,
+                  170783375,
+                  170845291,
+                  172988583,
+                  170393667,
+                  170023833,
+                  170727833
+                ]
+              },
+              "configured_model": {
+                "iterations": 16384,
+                "elapsed_ns": [
+                  173300417,
+                  173258167,
+                  174107542,
+                  173158375,
+                  172790000,
+                  174124333,
+                  173744583
+                ]
+              },
+              "legacy_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  182294125,
+                  175572292,
+                  171757292,
+                  169029625,
+                  167832042,
+                  168366458,
+                  170430000
+                ]
+              },
+              "configured_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  189634500,
+                  183168333,
+                  341845584,
+                  192592000,
+                  183536584,
+                  185062541,
+                  183257750
+                ]
+              },
+              "legacy_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  101914917,
+                  102922875,
+                  102864875,
+                  102990542,
+                  103102541,
+                  102754583,
+                  117431500
+                ]
+              },
+              "configured_likelihood": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  142031084,
+                  141370625,
+                  141743917,
+                  143117375,
+                  141436583,
+                  140368666,
+                  138950250
+                ]
+              },
+              "legacy_scalar": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  117415084,
+                  117797333,
+                  118237375,
+                  118085625,
+                  118410250,
+                  118529125,
+                  118252417
+                ]
+              },
+              "configured_scalar": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  165199958,
+                  166270750,
+                  164627833,
+                  163503958,
+                  163464458,
+                  165458167,
+                  172829292
+                ]
+              },
+              "legacy_blob": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  121218000,
+                  119397125,
+                  118660042,
+                  118568625,
+                  118288916,
+                  118388459,
+                  118508041
+                ]
+              },
+              "configured_blob": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  162750209,
+                  164081792,
+                  177976958,
+                  170698916,
+                  278690583,
+                  189850500,
+                  170382125
+                ]
+              },
+              "legacy_projection": {
+                "iterations": 524288,
+                "elapsed_ns": [
+                  170967334,
+                  169204541,
+                  170570958,
+                  169894333,
+                  169214084,
+                  169028334,
+                  171062667
+                ]
+              },
+              "configured_projection": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  143542250,
+                  144091709,
+                  142745417,
+                  143047750,
+                  141845917,
+                  141454917,
+                  142346958
+                ]
+              }
+            },
+            "alternate": {
+              "legacy_model": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  108718250,
+                  108681541,
+                  108754666,
+                  138924541,
+                  111223041,
+                  109242250,
+                  108834166
+                ]
+              },
+              "configured_model": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  109747292,
+                  112623500,
+                  111356875,
+                  109780416,
+                  110534583,
+                  110278000,
+                  110119041
+                ]
+              },
+              "legacy_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  169899208,
+                  169553250,
+                  167889833,
+                  175419417,
+                  168105333,
+                  168142250,
+                  167224459
+                ]
+              },
+              "configured_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  181901167,
+                  182078875,
+                  181618417,
+                  180947709,
+                  180560416,
+                  188877084,
+                  190860958
+                ]
+              },
+              "legacy_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  174961375,
+                  169197125,
+                  169558833,
+                  177831584,
+                  176003417,
+                  167956417,
+                  170795250
+                ]
+              },
+              "configured_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  137066333,
+                  138473917,
+                  144048750,
+                  136510708,
+                  136670125,
+                  136858834,
+                  136784917
+                ]
+              },
+              "legacy_scalar": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  187792584,
+                  185555375,
+                  185963375,
+                  186053416,
+                  185889709,
+                  185642667,
+                  186162875
+                ]
+              },
+              "configured_scalar": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  149704458,
+                  149894708,
+                  149652125,
+                  149658834,
+                  149583500,
+                  149387042,
+                  149985958
+                ]
+              },
+              "legacy_blob": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  185002959,
+                  188220042,
+                  184887708,
+                  184403792,
+                  184843083,
+                  186536250,
+                  187331709
+                ]
+              },
+              "configured_blob": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  149979000,
+                  150719708,
+                  149657667,
+                  148904250,
+                  149526250,
+                  150828375,
+                  148704208
+                ]
+              },
+              "legacy_projection": {
+                "iterations": 524288,
+                "elapsed_ns": [
+                  169419292,
+                  168195000,
+                  168642959,
+                  168070084,
+                  168160958,
+                  168390792,
+                  168287333
+                ]
+              },
+              "configured_projection": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  145974166,
+                  144670334,
+                  143962792,
+                  143546291,
+                  143215708,
+                  144234209,
+                  145703958
+                ]
+              }
+            }
+          },
+          "noise_controls": {
+            "recomputed_sigma": {
+              "iterations": 32768,
+              "elapsed_ns": [
+                184126542,
+                181480375,
+                180715917,
+                181229375,
+                185741959,
+                184076625,
+                181809667
+              ]
+            },
+            "recomputed_variance": {
+              "iterations": 32768,
+              "elapsed_ns": [
+                164387792,
+                164263125,
+                164045458,
+                164071708,
+                163951708,
+                163241250,
+                162949667
+              ]
+            },
+            "precomputed_sigma": {
+              "iterations": 32768,
+              "elapsed_ns": [
+                173356833,
+                172854792,
+                172380208,
+                172527625,
+                172291916,
+                172054625,
+                171632042
+              ]
+            },
+            "precomputed_variance": {
+              "iterations": 32768,
+              "elapsed_ns": [
+                152804834,
+                162028041,
+                168227667,
+                157819666,
+                155311291,
+                162246333,
+                223125333
+              ]
+            }
+          },
+          "warm_builds": {
+            "legacy": [
+              {
+                "resolve_ns": 20619291,
+                "build_ns": 14810666,
+                "config_execution_ns": [
+                  392125,
+                  357375,
+                  370625,
+                  371042,
+                  374750,
+                  385875,
+                  389375,
+                  382333,
+                  382333,
+                  386584,
+                  398000,
+                  503042,
+                  447125,
+                  386792,
+                  376750,
+                  368375
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    900375,
+                    383875,
+                    327875,
+                    353958,
+                    310833,
+                    299958,
+                    356041,
+                    332917,
+                    299250,
+                    294083,
+                    279042,
+                    323333,
+                    293208,
+                    347791,
+                    281083,
+                    347334,
+                    265042
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 19697125,
+                "build_ns": 13089875,
+                "config_execution_ns": [
+                  437375,
+                  396291,
+                  398208,
+                  375375,
+                  371417,
+                  376125,
+                  372667,
+                  365875,
+                  361917,
+                  371417,
+                  383209,
+                  444625,
+                  391208,
+                  379833,
+                  376708,
+                  371166
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    419166,
+                    311625,
+                    298583,
+                    300625,
+                    283250,
+                    274209,
+                    282542,
+                    290541,
+                    283208,
+                    276583,
+                    277875,
+                    279209,
+                    278042,
+                    292334,
+                    277917,
+                    283792,
+                    276041
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 19728292,
+                "build_ns": 12795042,
+                "config_execution_ns": [
+                  421667,
+                  387458,
+                  381916,
+                  373375,
+                  375958,
+                  378583,
+                  375500,
+                  374417,
+                  365291,
+                  374750,
+                  368041,
+                  374625,
+                  372667,
+                  393750,
+                  419958,
+                  368375
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    339875,
+                    276709,
+                    265166,
+                    337666,
+                    274958,
+                    270583,
+                    274834,
+                    265583,
+                    288500,
+                    279084,
+                    276667,
+                    281417,
+                    275250,
+                    290250,
+                    274458,
+                    284959,
+                    273334
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 19384333,
+                "build_ns": 12842417,
+                "config_execution_ns": [
+                  414958,
+                  384250,
+                  378292,
+                  377541,
+                  376167,
+                  375542,
+                  375083,
+                  369500,
+                  366791,
+                  374125,
+                  371208,
+                  374250,
+                  368000,
+                  371292,
+                  374500,
+                  369500
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    371667,
+                    297083,
+                    286375,
+                    298709,
+                    285792,
+                    276542,
+                    280584,
+                    277125,
+                    288667,
+                    285666,
+                    271583,
+                    280208,
+                    275209,
+                    287000,
+                    274750,
+                    284542,
+                    276791
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 20579500,
+                "build_ns": 14110042,
+                "config_execution_ns": [
+                  408750,
+                  383417,
+                  375416,
+                  371500,
+                  374000,
+                  383708,
+                  375500,
+                  376334,
+                  381583,
+                  379042,
+                  375375,
+                  598709,
+                  426708,
+                  411000,
+                  398500,
+                  387167
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    642417,
+                    395834,
+                    455209,
+                    459583,
+                    319000,
+                    319084,
+                    333375,
+                    289833,
+                    277834,
+                    282375,
+                    281667,
+                    281958,
+                    290208,
+                    295541,
+                    295291,
+                    297166,
+                    295208
+                  ]
+                }
+              }
+            ],
+            "configured": [
+              {
+                "resolve_ns": 16592125,
+                "build_ns": 249792,
+                "config_execution_ns": [
+                  457959
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    517125
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 16566875,
+                "build_ns": 220875,
+                "config_execution_ns": [
+                  469833
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    478541
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 16253666,
+                "build_ns": 216416,
+                "config_execution_ns": [
+                  420292
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    328166
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 16432458,
+                "build_ns": 200458,
+                "config_execution_ns": [
+                  402209
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    329667
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 17227000,
+                "build_ns": 226917,
+                "config_execution_ns": [
+                  502292
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    496875
+                  ],
+                  "build": []
+                }
+              }
+            ]
+          },
+          "named_points": [
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.00885442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09121399748031464,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.004785625830619356
+            },
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.01085442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09721399748031465,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.006285625830619356
+            }
+          ],
+          "input_sha256": {
+            "LC_WASP-151_EulerCam.txt": "927bcf56b3b16c761924d6a07b8c7f442e6623a46b370bbb98c8ecf23095a648"
+          },
+          "orders": {
+            "legacy": [
+              "A_LDNG_ldc1",
+              "A_LDNG_ldc2",
+              "b_Rrat",
+              "b_P",
+              "b_tic",
+              "b_ecosw",
+              "b_esinw",
+              "b_cosinc",
+              "A_rho",
+              "LC_EulerCam_inst0_DeltaF",
+              "LC_EulerCam_inst0_jitter"
+            ],
+            "configured": [
+              "A_LDNG_ldc1",
+              "A_LDNG_ldc2",
+              "A_rho",
+              "LC_EulerCam_inst0_DeltaF",
+              "LC_EulerCam_inst0_jitter",
+              "b_P",
+              "b_Rrat",
+              "b_cosinc",
+              "b_ecosw",
+              "b_esinw",
+              "b_tic"
+            ]
+          },
+          "legacy_external_gathers": [
+            "model"
+          ],
+          "rows": [
+            148
+          ]
+        },
+        {
+          "environment": {
+            "platform": "macOS-26.7.3-arm64-arm-64bit",
+            "python": "3.11.11",
+            "versions": {
+              "numpy": "2.1.3",
+              "scipy": "1.17.1",
+              "pandas": "2.3.3",
+              "george": "0.4.4",
+              "celerite2": "0.3.2",
+              "batman-package": "2.5.3",
+              "radvel": "1.5.1",
+              "emcee": "3.1.6",
+              "astropy": "7.2.0",
+              "loguru": "0.7.3",
+              "dill": "0.4.0",
+              "PyAstronomy": "0.24.0",
+              "PyTransit": "2.6.18",
+              "numba": "0.61.0",
+              "llvmlite": "0.44.0",
+              "ldtk": "1.8.5",
+              "kelp": "0.5.1.dev32+g219a92284",
+              "jax": "0.7.2",
+              "jaxlib": "0.7.2",
+              "arviz": "0.23.4",
+              "matplotlib": "3.10.8",
+              "h5py": "3.13.0"
+            },
+            "numerical_libraries": {
+              "numpy": {
+                "blas": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                }
+              },
+              "scipy": {
+                "blas": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "pybind11": {
+                  "name": "pybind11",
+                  "version": "3.0.2"
+                }
+              }
+            },
+            "launch_settings": {
+              "OPENBLAS_NUM_THREADS": "1",
+              "OMP_NUM_THREADS": "1",
+              "VECLIB_MAXIMUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "NUMBA_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "77"
+            }
+          },
+          "hot": {
+            "alternate": {
+              "configured_model": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  109297791,
+                  108653166,
+                  109544708,
+                  108809375,
+                  109228375,
+                  108858041,
+                  109425292
+                ]
+              },
+              "legacy_model": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  109051375,
+                  109235084,
+                  108676417,
+                  108440041,
+                  108493459,
+                  108702208,
+                  109566792
+                ]
+              },
+              "configured_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  189611542,
+                  181051875,
+                  182943208,
+                  182196791,
+                  183431958,
+                  354495208,
+                  192448167
+                ]
+              },
+              "legacy_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  171371750,
+                  178082875,
+                  177391333,
+                  173329584,
+                  166792125,
+                  171859000,
+                  167311875
+                ]
+              },
+              "configured_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  137542666,
+                  136922292,
+                  136882000,
+                  135718166,
+                  137850625,
+                  135608500,
+                  136203750
+                ]
+              },
+              "legacy_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  168247250,
+                  168752041,
+                  168142125,
+                  170854083,
+                  169867792,
+                  169490083,
+                  167692000
+                ]
+              },
+              "configured_scalar": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  149561250,
+                  148206708,
+                  148905083,
+                  150690417,
+                  148782042,
+                  148080875,
+                  148624000
+                ]
+              },
+              "legacy_scalar": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  184980250,
+                  184263917,
+                  184882166,
+                  183842834,
+                  183594292,
+                  184045458,
+                  183901584
+                ]
+              },
+              "configured_blob": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  148234750,
+                  148172666,
+                  148186084,
+                  148063500,
+                  148557167,
+                  147991625,
+                  147789792
+                ]
+              },
+              "legacy_blob": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  183964875,
+                  181846583,
+                  181690667,
+                  181676916,
+                  185778959,
+                  184396375,
+                  186042959
+                ]
+              },
+              "configured_projection": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  138203750,
+                  137452000,
+                  137293708,
+                  142677000,
+                  141172542,
+                  138399500,
+                  138159000
+                ]
+              },
+              "legacy_projection": {
+                "iterations": 524288,
+                "elapsed_ns": [
+                  168810250,
+                  166987833,
+                  166888583,
+                  166958750,
+                  168724917,
+                  173441084,
+                  166814542
+                ]
+              }
+            },
+            "repeat": {
+              "configured_model": {
+                "iterations": 16384,
+                "elapsed_ns": [
+                  176841459,
+                  173735375,
+                  172910917,
+                  173943417,
+                  172671334,
+                  178454291,
+                  171792208
+                ]
+              },
+              "legacy_model": {
+                "iterations": 16384,
+                "elapsed_ns": [
+                  169310250,
+                  171263333,
+                  169574417,
+                  170084792,
+                  199503834,
+                  167391875,
+                  167631833
+                ]
+              },
+              "configured_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  181836000,
+                  182094667,
+                  182656542,
+                  180791166,
+                  178878333,
+                  178944458,
+                  361056708
+                ]
+              },
+              "legacy_prior": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  92878875,
+                  86707417,
+                  84162875,
+                  83324792,
+                  84543542,
+                  84558708,
+                  88472458
+                ]
+              },
+              "configured_likelihood": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  144152625,
+                  144158625,
+                  144311250,
+                  235211584,
+                  142483833,
+                  140284167,
+                  142456875
+                ]
+              },
+              "legacy_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  102198666,
+                  103179959,
+                  126886500,
+                  104632542,
+                  100901583,
+                  100963125,
+                  102351708
+                ]
+              },
+              "configured_scalar": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  163719500,
+                  164691167,
+                  163503833,
+                  163627583,
+                  165039125,
+                  163110083,
+                  312835584
+                ]
+              },
+              "legacy_scalar": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  118319334,
+                  118612625,
+                  118464375,
+                  120034708,
+                  118288209,
+                  119481541,
+                  118154167
+                ]
+              },
+              "configured_blob": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  161879583,
+                  163248875,
+                  168128209,
+                  168533083,
+                  163521417,
+                  162592542,
+                  161724333
+                ]
+              },
+              "legacy_blob": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  115868333,
+                  115865042,
+                  116896625,
+                  115725709,
+                  116740125,
+                  117195125,
+                  116865000
+                ]
+              },
+              "configured_projection": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  141239208,
+                  145095875,
+                  138986958,
+                  146116291,
+                  139639334,
+                  140888583,
+                  137713125
+                ]
+              },
+              "legacy_projection": {
+                "iterations": 524288,
+                "elapsed_ns": [
+                  231655125,
+                  176426917,
+                  172512417,
+                  174212792,
+                  172651083,
+                  169370375,
+                  171887875
+                ]
+              }
+            }
+          },
+          "noise_controls": {
+            "recomputed_sigma": {
+              "iterations": 32768,
+              "elapsed_ns": [
+                180754416,
+                179464750,
+                177752458,
+                178616292,
+                179444083,
+                179863167,
+                182338708
+              ]
+            },
+            "recomputed_variance": {
+              "iterations": 32768,
+              "elapsed_ns": [
+                162565042,
+                164374458,
+                163271084,
+                163679875,
+                163344750,
+                162658708,
+                158663916
+              ]
+            },
+            "precomputed_sigma": {
+              "iterations": 32768,
+              "elapsed_ns": [
+                172581041,
+                171953084,
+                172888666,
+                171722041,
+                174198750,
+                171894000,
+                172991458
+              ]
+            },
+            "precomputed_variance": {
+              "iterations": 32768,
+              "elapsed_ns": [
+                155449292,
+                157826083,
+                157350500,
+                151860584,
+                151662125,
+                152753667,
+                152821708
+              ]
+            }
+          },
+          "warm_builds": {
+            "legacy": [
+              {
+                "resolve_ns": 20387166,
+                "build_ns": 13801042,
+                "config_execution_ns": [
+                  625542,
+                  501000,
+                  391792,
+                  380375,
+                  449625,
+                  503708,
+                  387792,
+                  397750,
+                  428375,
+                  494458,
+                  458208,
+                  452084,
+                  389500,
+                  374708,
+                  372208,
+                  363833
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    590333,
+                    361667,
+                    319041,
+                    328292,
+                    298458,
+                    340958,
+                    309750,
+                    285042,
+                    285417,
+                    277458,
+                    268084,
+                    271208,
+                    266958,
+                    277208,
+                    268500,
+                    285458,
+                    269125
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 20764667,
+                "build_ns": 13646208,
+                "config_execution_ns": [
+                  481584,
+                  386584,
+                  377500,
+                  375416,
+                  373416,
+                  380917,
+                  373958,
+                  364333,
+                  363333,
+                  369667,
+                  369750,
+                  370542,
+                  369500,
+                  365958,
+                  365958,
+                  1745750
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    436167,
+                    337542,
+                    312834,
+                    281250,
+                    270000,
+                    268542,
+                    282667,
+                    271708,
+                    293250,
+                    273583,
+                    275209,
+                    273791,
+                    267041,
+                    445292,
+                    338167,
+                    331709,
+                    268834
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 20414542,
+                "build_ns": 13142209,
+                "config_execution_ns": [
+                  488708,
+                  420792,
+                  574458,
+                  399500,
+                  396666,
+                  515250,
+                  397375,
+                  357625,
+                  347750,
+                  353583,
+                  377417,
+                  464875,
+                  394792,
+                  410375,
+                  385209,
+                  373375
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    516125,
+                    306125,
+                    290917,
+                    305334,
+                    278416,
+                    272250,
+                    341209,
+                    290833,
+                    268708,
+                    253167,
+                    253667,
+                    273208,
+                    270958,
+                    279792,
+                    269417,
+                    272667,
+                    271500
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 23204542,
+                "build_ns": 14338000,
+                "config_execution_ns": [
+                  521375,
+                  409917,
+                  381416,
+                  383166,
+                  396542,
+                  415875,
+                  405708,
+                  636916,
+                  440083,
+                  605333,
+                  1583958,
+                  542208,
+                  397000,
+                  393292,
+                  389333,
+                  369417
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    817792,
+                    409417,
+                    319208,
+                    291667,
+                    280583,
+                    283208,
+                    291542,
+                    261167,
+                    287083,
+                    278667,
+                    275500,
+                    288625,
+                    275917,
+                    465625,
+                    297709,
+                    309750,
+                    302750
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 20824000,
+                "build_ns": 13907000,
+                "config_execution_ns": [
+                  489375,
+                  395625,
+                  379000,
+                  855709,
+                  402833,
+                  357250,
+                  353416,
+                  389833,
+                  390250,
+                  381750,
+                  389000,
+                  569333,
+                  373292,
+                  360333,
+                  354083,
+                  360917
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    566292,
+                    350708,
+                    294416,
+                    358209,
+                    280500,
+                    286083,
+                    291000,
+                    275708,
+                    408916,
+                    324958,
+                    266333,
+                    267708,
+                    257000,
+                    304250,
+                    280833,
+                    290792,
+                    272209
+                  ]
+                }
+              }
+            ],
+            "configured": [
+              {
+                "resolve_ns": 18642583,
+                "build_ns": 312000,
+                "config_execution_ns": [
+                  416125
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    1560125
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 16958166,
+                "build_ns": 211791,
+                "config_execution_ns": [
+                  415750
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    541417
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 17465916,
+                "build_ns": 224958,
+                "config_execution_ns": [
+                  525000
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    558750
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 16908250,
+                "build_ns": 224625,
+                "config_execution_ns": [
+                  463708
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    476292
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 16551792,
+                "build_ns": 212167,
+                "config_execution_ns": [
+                  474375
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    470959
+                  ],
+                  "build": []
+                }
+              }
+            ]
+          },
+          "named_points": [
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.00885442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09121399748031464,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.004785625830619356
+            },
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.01085442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09721399748031465,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.006285625830619356
+            }
+          ],
+          "input_sha256": {
+            "LC_WASP-151_EulerCam.txt": "927bcf56b3b16c761924d6a07b8c7f442e6623a46b370bbb98c8ecf23095a648"
+          },
+          "orders": {
+            "legacy": [
+              "A_LDNG_ldc1",
+              "A_LDNG_ldc2",
+              "b_Rrat",
+              "b_P",
+              "b_tic",
+              "b_ecosw",
+              "b_esinw",
+              "b_cosinc",
+              "A_rho",
+              "LC_EulerCam_inst0_DeltaF",
+              "LC_EulerCam_inst0_jitter"
+            ],
+            "configured": [
+              "A_LDNG_ldc1",
+              "A_LDNG_ldc2",
+              "A_rho",
+              "LC_EulerCam_inst0_DeltaF",
+              "LC_EulerCam_inst0_jitter",
+              "b_P",
+              "b_Rrat",
+              "b_cosinc",
+              "b_ecosw",
+              "b_esinw",
+              "b_tic"
+            ]
+          },
+          "legacy_external_gathers": [
+            "model"
+          ],
+          "rows": [
+            148
+          ]
+        }
+      ]
+    },
+    "B": {
+      "cold": {
+        "legacy": [
+          {
+            "resolve_ns": 32605709,
+            "build_ns": 25025000,
+            "config_execution_ns": [
+              519208,
+              451334,
+              436375,
+              430167,
+              433875,
+              434334,
+              438958,
+              422333,
+              422208,
+              422958,
+              422291,
+              434666,
+              437333,
+              420917,
+              420584,
+              415500
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                865417,
+                405750,
+                344625,
+                347791,
+                306583,
+                293417,
+                361334,
+                311542,
+                278292,
+                290792,
+                283459,
+                289792,
+                275375,
+                275916,
+                280000,
+                276458,
+                275959,
+                275250,
+                273167,
+                269000,
+                264333,
+                268250,
+                270041,
+                271334,
+                266542,
+                266791,
+                281792,
+                264958,
+                271125,
+                266042,
+                283416,
+                270542,
+                280083,
+                265541
+              ]
+            },
+            "package_import_ns": 3383643541,
+            "backend_import_ns": 209,
+            "fixture_staging_ns": 7767917,
+            "first_scalar_ns": 140917,
+            "first_scalar": -15529.994868957669,
+            "parent_wall_ns": 3909050667
+          },
+          {
+            "resolve_ns": 32661875,
+            "build_ns": 25459833,
+            "config_execution_ns": [
+              538583,
+              449083,
+              436042,
+              426584,
+              432291,
+              434000,
+              440458,
+              423375,
+              422458,
+              424625,
+              422875,
+              429625,
+              433291,
+              423167,
+              427125,
+              416417
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                918084,
+                404708,
+                339666,
+                356625,
+                315000,
+                294333,
+                360583,
+                308625,
+                275709,
+                282208,
+                281125,
+                292542,
+                280959,
+                278250,
+                288958,
+                295958,
+                280375,
+                281833,
+                293542,
+                285542,
+                265292,
+                275625,
+                269000,
+                283334,
+                265708,
+                286583,
+                281625,
+                267667,
+                267875,
+                269042,
+                284167,
+                273167,
+                281458,
+                264500
+              ]
+            },
+            "package_import_ns": 2692138458,
+            "backend_import_ns": 125,
+            "fixture_staging_ns": 7281584,
+            "first_scalar_ns": 151041,
+            "first_scalar": -15529.994868957669,
+            "parent_wall_ns": 3178307584
+          },
+          {
+            "resolve_ns": 32915708,
+            "build_ns": 25651042,
+            "config_execution_ns": [
+              518458,
+              443666,
+              431667,
+              425208,
+              426167,
+              432708,
+              442209,
+              440083,
+              421750,
+              423958,
+              421875,
+              567500,
+              462750,
+              443834,
+              432083,
+              425250
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                929750,
+                422042,
+                363666,
+                368750,
+                323041,
+                301125,
+                369291,
+                318334,
+                283167,
+                289666,
+                285750,
+                291125,
+                281667,
+                281584,
+                282792,
+                274917,
+                284000,
+                279583,
+                274500,
+                275584,
+                267458,
+                273375,
+                275416,
+                275584,
+                268917,
+                275125,
+                289833,
+                276208,
+                272041,
+                274250,
+                294417,
+                280125,
+                285042,
+                270167
+              ]
+            },
+            "package_import_ns": 2662169542,
+            "backend_import_ns": 250,
+            "fixture_staging_ns": 6943666,
+            "first_scalar_ns": 142500,
+            "first_scalar": -15529.994868957669,
+            "parent_wall_ns": 3143023084
+          },
+          {
+            "resolve_ns": 34392375,
+            "build_ns": 26627209,
+            "config_execution_ns": [
+              521750,
+              469625,
+              483334,
+              430000,
+              450292,
+              477916,
+              470875,
+              470625,
+              438500,
+              482375,
+              444375,
+              733958,
+              538084,
+              448125,
+              429250,
+              429917
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                1090458,
+                502875,
+                398000,
+                373000,
+                315792,
+                297708,
+                366500,
+                329458,
+                287583,
+                311208,
+                300209,
+                294041,
+                278667,
+                273125,
+                277083,
+                273042,
+                276375,
+                274166,
+                267667,
+                270416,
+                264917,
+                275500,
+                282417,
+                275458,
+                289375,
+                269209,
+                287500,
+                269333,
+                267125,
+                269250,
+                293125,
+                269292,
+                503583,
+                363875
+              ]
+            },
+            "package_import_ns": 3043570000,
+            "backend_import_ns": 250,
+            "fixture_staging_ns": 6915417,
+            "first_scalar_ns": 154583,
+            "first_scalar": -15529.994868957669,
+            "parent_wall_ns": 3539587125
+          },
+          {
+            "resolve_ns": 32768333,
+            "build_ns": 27001667,
+            "config_execution_ns": [
+              482333,
+              440334,
+              434500,
+              427458,
+              431708,
+              432666,
+              438917,
+              423208,
+              417959,
+              423917,
+              421292,
+              480791,
+              441083,
+              429041,
+              429333,
+              436542
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                908916,
+                440542,
+                352167,
+                380958,
+                325709,
+                320084,
+                387583,
+                323084,
+                292875,
+                306958,
+                301000,
+                313292,
+                286459,
+                283625,
+                291792,
+                285958,
+                289750,
+                288750,
+                274250,
+                284583,
+                269750,
+                282417,
+                279291,
+                283833,
+                273834,
+                285375,
+                411542,
+                319250,
+                298292,
+                289208,
+                325458,
+                287167,
+                301375,
+                287750
+              ]
+            },
+            "package_import_ns": 2714513375,
+            "backend_import_ns": 208,
+            "fixture_staging_ns": 7011500,
+            "first_scalar_ns": 155708,
+            "first_scalar": -15529.994868957669,
+            "parent_wall_ns": 3276622041
+          }
+        ],
+        "configured": [
+          {
+            "resolve_ns": 31049292,
+            "build_ns": 345500,
+            "config_execution_ns": [
+              500250
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                1202334,
+                436000
+              ],
+              "build": []
+            },
+            "package_import_ns": 2669236792,
+            "backend_import_ns": 10438375,
+            "fixture_staging_ns": 7128375,
+            "first_scalar_ns": 147833,
+            "first_scalar": -15529.994868957687,
+            "parent_wall_ns": 3125831209
+          },
+          {
+            "resolve_ns": 30633000,
+            "build_ns": 324208,
+            "config_execution_ns": [
+              479583
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                1105583,
+                389583
+              ],
+              "build": []
+            },
+            "package_import_ns": 2676567791,
+            "backend_import_ns": 8546375,
+            "fixture_staging_ns": 7119208,
+            "first_scalar_ns": 132416,
+            "first_scalar": -15529.994868957687,
+            "parent_wall_ns": 3131175209
+          },
+          {
+            "resolve_ns": 31096375,
+            "build_ns": 317500,
+            "config_execution_ns": [
+              500292
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                1064125,
+                413583
+              ],
+              "build": []
+            },
+            "package_import_ns": 2677084000,
+            "backend_import_ns": 9058416,
+            "fixture_staging_ns": 7329000,
+            "first_scalar_ns": 119791,
+            "first_scalar": -15529.994868957687,
+            "parent_wall_ns": 3159771959
+          },
+          {
+            "resolve_ns": 38362667,
+            "build_ns": 608875,
+            "config_execution_ns": [
+              623542
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                1108416,
+                435458
+              ],
+              "build": []
+            },
+            "package_import_ns": 3051051167,
+            "backend_import_ns": 9508166,
+            "fixture_staging_ns": 40199542,
+            "first_scalar_ns": 144000,
+            "first_scalar": -15529.994868957687,
+            "parent_wall_ns": 3581768291
+          },
+          {
+            "resolve_ns": 42828666,
+            "build_ns": 517750,
+            "config_execution_ns": [
+              675708
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                1487083,
+                703917
+              ],
+              "build": []
+            },
+            "package_import_ns": 3165805792,
+            "backend_import_ns": 52571875,
+            "fixture_staging_ns": 9174291,
+            "first_scalar_ns": 174333,
+            "first_scalar": -15529.994868957687,
+            "parent_wall_ns": 3768271084
+          }
+        ]
+      },
+      "hot_runs": [
+        {
+          "environment": {
+            "platform": "macOS-26.7.3-arm64-arm-64bit",
+            "python": "3.11.11",
+            "versions": {
+              "numpy": "2.1.3",
+              "scipy": "1.17.1",
+              "pandas": "2.3.3",
+              "george": "0.4.4",
+              "celerite2": "0.3.2",
+              "batman-package": "2.5.3",
+              "radvel": "1.5.1",
+              "emcee": "3.1.6",
+              "astropy": "7.2.0",
+              "loguru": "0.7.3",
+              "dill": "0.4.0",
+              "PyAstronomy": "0.24.0",
+              "PyTransit": "2.6.18",
+              "numba": "0.61.0",
+              "llvmlite": "0.44.0",
+              "ldtk": "1.8.5",
+              "kelp": "0.5.1.dev32+g219a92284",
+              "jax": "0.7.2",
+              "jaxlib": "0.7.2",
+              "arviz": "0.23.4",
+              "matplotlib": "3.10.8",
+              "h5py": "3.13.0"
+            },
+            "numerical_libraries": {
+              "numpy": {
+                "blas": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                }
+              },
+              "scipy": {
+                "blas": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "pybind11": {
+                  "name": "pybind11",
+                  "version": "3.0.2"
+                }
+              }
+            },
+            "launch_settings": {
+              "OPENBLAS_NUM_THREADS": "1",
+              "OMP_NUM_THREADS": "1",
+              "VECLIB_MAXIMUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "NUMBA_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "77"
+            }
+          },
+          "hot": {
+            "repeat": {
+              "legacy_model": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  145911750,
+                  145618750,
+                  145627208,
+                  146029750,
+                  145213333,
+                  146757542,
+                  148406125
+                ]
+              },
+              "configured_model": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  175335291,
+                  171625792,
+                  171340125,
+                  172407083,
+                  177001375,
+                  177487042,
+                  173139417
+                ]
+              },
+              "legacy_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  169577417,
+                  169043958,
+                  168810667,
+                  168173917,
+                  168354959,
+                  167883333,
+                  167473542
+                ]
+              },
+              "configured_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  183815792,
+                  185646417,
+                  183051834,
+                  182784292,
+                  181281500,
+                  180532833,
+                  180425500
+                ]
+              },
+              "legacy_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  178545875,
+                  179162792,
+                  179654666,
+                  179336417,
+                  180889792,
+                  179975959,
+                  179913250
+                ]
+              },
+              "configured_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  140321500,
+                  141589750,
+                  141080167,
+                  140764458,
+                  141860000,
+                  140560500,
+                  140109334
+                ]
+              },
+              "legacy_scalar": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  105375750,
+                  98455584,
+                  107003667,
+                  151914041,
+                  111094750,
+                  101128000,
+                  98842417
+                ]
+              },
+              "configured_scalar": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  153119875,
+                  154587375,
+                  153577667,
+                  152837292,
+                  156828333,
+                  156534958,
+                  154749709
+                ]
+              },
+              "legacy_blob": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  200673208,
+                  197366334,
+                  195856542,
+                  197517167,
+                  200120292,
+                  195182666,
+                  195200167
+                ]
+              },
+              "configured_blob": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  176918958,
+                  161753042,
+                  154069167,
+                  153598500,
+                  156332833,
+                  421539750,
+                  162055083
+                ]
+              },
+              "legacy_projection": {
+                "iterations": 524288,
+                "elapsed_ns": [
+                  167645042,
+                  171666000,
+                  184768375,
+                  171201458,
+                  171472083,
+                  168148584,
+                  166662125
+                ]
+              },
+              "configured_projection": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  132244042,
+                  134004125,
+                  136519333,
+                  135900208,
+                  134252291,
+                  133499250,
+                  134578334
+                ]
+              }
+            },
+            "alternate": {
+              "legacy_model": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  111526375,
+                  110931792,
+                  111087042,
+                  110357000,
+                  110183583,
+                  109928875,
+                  111459416
+                ]
+              },
+              "configured_model": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  117026750,
+                  117569875,
+                  118467541,
+                  117206000,
+                  117200583,
+                  118601833,
+                  117545584
+                ]
+              },
+              "legacy_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  170116750,
+                  168250833,
+                  168016042,
+                  166831875,
+                  166635167,
+                  166377958,
+                  166482333
+                ]
+              },
+              "configured_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  184116167,
+                  182907542,
+                  183101792,
+                  183037583,
+                  183995666,
+                  184269541,
+                  203834500
+                ]
+              },
+              "legacy_likelihood": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  164417417,
+                  164405958,
+                  164772333,
+                  168987291,
+                  166773833,
+                  166851041,
+                  166979625
+                ]
+              },
+              "configured_likelihood": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  144888958,
+                  145096375,
+                  145512917,
+                  149682833,
+                  146536667,
+                  146138667,
+                  144958917
+                ]
+              },
+              "legacy_scalar": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  172797625,
+                  172383542,
+                  173230875,
+                  173748083,
+                  183945666,
+                  200507667,
+                  176380458
+                ]
+              },
+              "configured_scalar": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  152144291,
+                  303569083,
+                  155053084,
+                  150935584,
+                  151579125,
+                  150571750,
+                  152246708
+                ]
+              },
+              "legacy_blob": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  176926958,
+                  174216833,
+                  286083625,
+                  185022666,
+                  172915542,
+                  173196292,
+                  172289042
+                ]
+              },
+              "configured_blob": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  152687375,
+                  154423791,
+                  153837625,
+                  154164167,
+                  151735041,
+                  152437916,
+                  152266083
+                ]
+              },
+              "legacy_projection": {
+                "iterations": 524288,
+                "elapsed_ns": [
+                  168655417,
+                  168226167,
+                  168637000,
+                  167313875,
+                  169618375,
+                  170945458,
+                  172301333
+                ]
+              },
+              "configured_projection": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  138078167,
+                  135584667,
+                  133372042,
+                  132978875,
+                  133119959,
+                  133249000,
+                  133260000
+                ]
+              }
+            }
+          },
+          "noise_controls": {
+            "recomputed_sigma": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                181591375,
+                177837167,
+                177304208,
+                176610458,
+                177632917,
+                179938292,
+                178649625
+              ]
+            },
+            "recomputed_variance": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                160367791,
+                163034750,
+                164310875,
+                164758917,
+                162665583,
+                161548209,
+                161445291
+              ]
+            },
+            "precomputed_sigma": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                173355625,
+                172756208,
+                172730958,
+                173540292,
+                172031792,
+                172630625,
+                172725750
+              ]
+            },
+            "precomputed_variance": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                152382917,
+                151060583,
+                152664333,
+                151858500,
+                253729750,
+                172289042,
+                152648791
+              ]
+            }
+          },
+          "warm_builds": {
+            "legacy": [
+              {
+                "resolve_ns": 34228000,
+                "build_ns": 26336208,
+                "config_execution_ns": [
+                  524917,
+                  457875,
+                  446000,
+                  445417,
+                  439875,
+                  447541,
+                  461750,
+                  436833,
+                  429750,
+                  435834,
+                  433291,
+                  466709,
+                  449500,
+                  446375,
+                  443834,
+                  438041
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    997750,
+                    516333,
+                    371250,
+                    367333,
+                    330209,
+                    313584,
+                    390750,
+                    342208,
+                    298917,
+                    305750,
+                    307625,
+                    315000,
+                    294916,
+                    289000,
+                    294584,
+                    292041,
+                    295792,
+                    290917,
+                    289583,
+                    286041,
+                    285792,
+                    285625,
+                    288792,
+                    290958,
+                    274416,
+                    289208,
+                    297958,
+                    280667,
+                    282167,
+                    282167,
+                    303167,
+                    282666,
+                    296833,
+                    281875
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 33259292,
+                "build_ns": 24036209,
+                "config_execution_ns": [
+                  499042,
+                  455250,
+                  450208,
+                  442833,
+                  441459,
+                  447459,
+                  441541,
+                  439709,
+                  432875,
+                  434375,
+                  436834,
+                  447875,
+                  441250,
+                  436000,
+                  439917,
+                  429334
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    389000,
+                    312292,
+                    292709,
+                    314500,
+                    299000,
+                    285417,
+                    295875,
+                    285542,
+                    280875,
+                    287333,
+                    282542,
+                    295584,
+                    283792,
+                    281125,
+                    298917,
+                    278708,
+                    288167,
+                    285458,
+                    273750,
+                    282083,
+                    276750,
+                    279792,
+                    288458,
+                    283958,
+                    274833,
+                    279833,
+                    295042,
+                    279583,
+                    281375,
+                    274916,
+                    295292,
+                    277875,
+                    291750,
+                    276958
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 33249209,
+                "build_ns": 23772333,
+                "config_execution_ns": [
+                  504959,
+                  452917,
+                  444833,
+                  441583,
+                  441667,
+                  446209,
+                  437208,
+                  441167,
+                  431334,
+                  442791,
+                  434459,
+                  443167,
+                  439000,
+                  440500,
+                  440208,
+                  433792
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    421833,
+                    304250,
+                    291916,
+                    300084,
+                    285042,
+                    283333,
+                    291959,
+                    279208,
+                    277083,
+                    287416,
+                    278750,
+                    293916,
+                    282500,
+                    278500,
+                    285375,
+                    280917,
+                    286125,
+                    281333,
+                    279375,
+                    280625,
+                    274292,
+                    274208,
+                    282333,
+                    277583,
+                    273708,
+                    276750,
+                    294625,
+                    277666,
+                    280250,
+                    273292,
+                    291334,
+                    278750,
+                    286500,
+                    274583
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 32683000,
+                "build_ns": 23448875,
+                "config_execution_ns": [
+                  617666,
+                  450583,
+                  440583,
+                  429667,
+                  428708,
+                  427709,
+                  430041,
+                  421625,
+                  420041,
+                  422834,
+                  419750,
+                  429666,
+                  423000,
+                  425833,
+                  419708,
+                  417167
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    373000,
+                    324333,
+                    296459,
+                    305125,
+                    286958,
+                    281209,
+                    294083,
+                    288000,
+                    279250,
+                    278250,
+                    282334,
+                    290875,
+                    279417,
+                    277500,
+                    284541,
+                    281041,
+                    286959,
+                    284166,
+                    272166,
+                    279209,
+                    269166,
+                    278041,
+                    279250,
+                    281875,
+                    270625,
+                    278125,
+                    291542,
+                    278041,
+                    279209,
+                    279583,
+                    288959,
+                    281041,
+                    282917,
+                    273667
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 32705417,
+                "build_ns": 23160375,
+                "config_execution_ns": [
+                  501834,
+                  450209,
+                  440541,
+                  439709,
+                  428333,
+                  435209,
+                  432459,
+                  424333,
+                  418916,
+                  428959,
+                  427750,
+                  428250,
+                  422708,
+                  421708,
+                  429083,
+                  418500
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    347125,
+                    301625,
+                    292708,
+                    293875,
+                    283084,
+                    278542,
+                    285125,
+                    275500,
+                    276292,
+                    276542,
+                    274292,
+                    291083,
+                    283333,
+                    279500,
+                    282750,
+                    281042,
+                    280875,
+                    285458,
+                    272166,
+                    277709,
+                    272417,
+                    275875,
+                    280250,
+                    280625,
+                    275667,
+                    276459,
+                    294334,
+                    279166,
+                    281625,
+                    279750,
+                    290334,
+                    280667,
+                    286958,
+                    274833
+                  ]
+                }
+              }
+            ],
+            "configured": [
+              {
+                "resolve_ns": 30556041,
+                "build_ns": 298625,
+                "config_execution_ns": [
+                  512459
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    375791,
+                    320375
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 29586833,
+                "build_ns": 286875,
+                "config_execution_ns": [
+                  561166
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    352750,
+                    318625
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 30585625,
+                "build_ns": 297083,
+                "config_execution_ns": [
+                  502417
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    604667,
+                    362333
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 30200500,
+                "build_ns": 287833,
+                "config_execution_ns": [
+                  621750
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    582500,
+                    350792
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 29509875,
+                "build_ns": 250958,
+                "config_execution_ns": [
+                  477166
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    331084,
+                    304542
+                  ],
+                  "build": []
+                }
+              }
+            ]
+          },
+          "named_points": [
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.00885442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09121399748031464,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.004785625830619356
+            },
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.01085442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09721399748031465,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.006285625830619356
+            }
+          ],
+          "input_sha256": {
+            "LC_WASP-151_EulerCam.txt": "927bcf56b3b16c761924d6a07b8c7f442e6623a46b370bbb98c8ecf23095a648",
+            "LC_WASP-151_EulerCam_1.txt": "5b6998f4cd13ed23af419aa4215640f38daf214918360407683759ecdbaa5081"
+          },
+          "orders": {
+            "legacy": [
+              "A_LDNG_ldc1",
+              "A_LDNG_ldc2",
+              "b_Rrat",
+              "b_P",
+              "b_tic",
+              "b_ecosw",
+              "b_esinw",
+              "b_cosinc",
+              "A_rho",
+              "LC_EulerCam_inst0_DeltaF",
+              "LC_EulerCam_inst0_jitter"
+            ],
+            "configured": [
+              "A_LDNG_ldc1",
+              "A_LDNG_ldc2",
+              "A_rho",
+              "LC_EulerCam_inst0_DeltaF",
+              "LC_EulerCam_inst0_jitter",
+              "b_P",
+              "b_Rrat",
+              "b_cosinc",
+              "b_ecosw",
+              "b_esinw",
+              "b_tic"
+            ]
+          },
+          "legacy_external_gathers": [
+            "model"
+          ],
+          "rows": [
+            148,
+            177
+          ]
+        },
+        {
+          "environment": {
+            "platform": "macOS-26.7.3-arm64-arm-64bit",
+            "python": "3.11.11",
+            "versions": {
+              "numpy": "2.1.3",
+              "scipy": "1.17.1",
+              "pandas": "2.3.3",
+              "george": "0.4.4",
+              "celerite2": "0.3.2",
+              "batman-package": "2.5.3",
+              "radvel": "1.5.1",
+              "emcee": "3.1.6",
+              "astropy": "7.2.0",
+              "loguru": "0.7.3",
+              "dill": "0.4.0",
+              "PyAstronomy": "0.24.0",
+              "PyTransit": "2.6.18",
+              "numba": "0.61.0",
+              "llvmlite": "0.44.0",
+              "ldtk": "1.8.5",
+              "kelp": "0.5.1.dev32+g219a92284",
+              "jax": "0.7.2",
+              "jaxlib": "0.7.2",
+              "arviz": "0.23.4",
+              "matplotlib": "3.10.8",
+              "h5py": "3.13.0"
+            },
+            "numerical_libraries": {
+              "numpy": {
+                "blas": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                }
+              },
+              "scipy": {
+                "blas": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "pybind11": {
+                  "name": "pybind11",
+                  "version": "3.0.2"
+                }
+              }
+            },
+            "launch_settings": {
+              "OPENBLAS_NUM_THREADS": "1",
+              "OMP_NUM_THREADS": "1",
+              "VECLIB_MAXIMUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "NUMBA_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "77"
+            }
+          },
+          "hot": {
+            "alternate": {
+              "configured_model": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  116417000,
+                  116596791,
+                  116520875,
+                  116637542,
+                  116399792,
+                  118198583,
+                  117892667
+                ]
+              },
+              "legacy_model": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  110227000,
+                  110622958,
+                  110505250,
+                  110063375,
+                  111017542,
+                  110250791,
+                  111729167
+                ]
+              },
+              "configured_prior": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  90793625,
+                  90216042,
+                  90990417,
+                  92317333,
+                  91693917,
+                  90470875,
+                  91596291
+                ]
+              },
+              "legacy_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  167331458,
+                  170004167,
+                  169092541,
+                  170941667,
+                  171448458,
+                  171421958,
+                  172409542
+                ]
+              },
+              "configured_likelihood": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  145708167,
+                  150176958,
+                  144758083,
+                  144690709,
+                  145032042,
+                  150780458,
+                  143654625
+                ]
+              },
+              "legacy_likelihood": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  163291709,
+                  164467167,
+                  163810500,
+                  163778667,
+                  163719833,
+                  163671125,
+                  163733375
+                ]
+              },
+              "configured_scalar": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  151761875,
+                  151925292,
+                  151859334,
+                  152025542,
+                  151502459,
+                  151656834,
+                  151404000
+                ]
+              },
+              "legacy_scalar": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  173845833,
+                  172684583,
+                  172343666,
+                  173648458,
+                  173699667,
+                  172099541,
+                  172333541
+                ]
+              },
+              "configured_blob": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  151649500,
+                  150721500,
+                  151558958,
+                  151913292,
+                  150998250,
+                  150484333,
+                  149989417
+                ]
+              },
+              "legacy_blob": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  174658291,
+                  174085542,
+                  173355125,
+                  173281000,
+                  174761292,
+                  172016667,
+                  173382083
+                ]
+              },
+              "configured_projection": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  134376875,
+                  134548125,
+                  134359250,
+                  159917042,
+                  132481000,
+                  131584625,
+                  134361708
+                ]
+              },
+              "legacy_projection": {
+                "iterations": 524288,
+                "elapsed_ns": [
+                  169597959,
+                  165442041,
+                  171597667,
+                  168226292,
+                  167911125,
+                  172074375,
+                  170709209
+                ]
+              }
+            },
+            "repeat": {
+              "configured_model": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  173335666,
+                  172471417,
+                  172881500,
+                  172829500,
+                  174507000,
+                  172707042,
+                  174901208
+                ]
+              },
+              "legacy_model": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  146139292,
+                  146694125,
+                  147926791,
+                  146856583,
+                  146199667,
+                  146011208,
+                  145298417
+                ]
+              },
+              "configured_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  179768500,
+                  182289625,
+                  184936167,
+                  184448208,
+                  182616333,
+                  181980333,
+                  182115000
+                ]
+              },
+              "legacy_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  166068625,
+                  166309125,
+                  165613084,
+                  166913167,
+                  168557875,
+                  168108417,
+                  168156542
+                ]
+              },
+              "configured_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  140111250,
+                  139955125,
+                  139727334,
+                  141199292,
+                  142259459,
+                  140825000,
+                  141244292
+                ]
+              },
+              "legacy_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  178979250,
+                  179582916,
+                  180354709,
+                  205875083,
+                  180973375,
+                  181136125,
+                  180913250
+                ]
+              },
+              "configured_scalar": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  152746042,
+                  152645208,
+                  151359417,
+                  155026417,
+                  152892708,
+                  151497541,
+                  152039167
+                ]
+              },
+              "legacy_scalar": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  199642875,
+                  197938500,
+                  198141792,
+                  197864584,
+                  202033584,
+                  198464833,
+                  196551708
+                ]
+              },
+              "configured_blob": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  151669792,
+                  151006625,
+                  160466625,
+                  150880875,
+                  150755250,
+                  150565916,
+                  150400625
+                ]
+              },
+              "legacy_blob": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  196268667,
+                  195857584,
+                  201072875,
+                  197602875,
+                  197397500,
+                  195832542,
+                  195099084
+                ]
+              },
+              "configured_projection": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  134768833,
+                  144062625,
+                  134016208,
+                  135510667,
+                  146894125,
+                  145394750,
+                  140334833
+                ]
+              },
+              "legacy_projection": {
+                "iterations": 524288,
+                "elapsed_ns": [
+                  170568125,
+                  252334542,
+                  181974042,
+                  166900708,
+                  163882250,
+                  164358959,
+                  164260709
+                ]
+              }
+            }
+          },
+          "noise_controls": {
+            "recomputed_sigma": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                180713750,
+                180500500,
+                180037792,
+                179509833,
+                180437583,
+                180570375,
+                180077417
+              ]
+            },
+            "recomputed_variance": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                160281250,
+                160257041,
+                163582041,
+                161374750,
+                159202042,
+                158907541,
+                158906083
+              ]
+            },
+            "precomputed_sigma": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                169928375,
+                169246417,
+                168692750,
+                168207625,
+                168167459,
+                166781583,
+                166612708
+              ]
+            },
+            "precomputed_variance": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                149081250,
+                151337333,
+                151272583,
+                150145458,
+                156030292,
+                153081625,
+                150860666
+              ]
+            }
+          },
+          "warm_builds": {
+            "legacy": [
+              {
+                "resolve_ns": 32314875,
+                "build_ns": 23919209,
+                "config_execution_ns": [
+                  492542,
+                  442167,
+                  428666,
+                  424416,
+                  426000,
+                  437416,
+                  426250,
+                  422709,
+                  414625,
+                  420625,
+                  418500,
+                  425667,
+                  418625,
+                  417541,
+                  422792,
+                  427542
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    426500,
+                    378458,
+                    315833,
+                    316250,
+                    358375,
+                    309791,
+                    309000,
+                    277125,
+                    273584,
+                    280250,
+                    277167,
+                    286875,
+                    273291,
+                    276000,
+                    280584,
+                    276417,
+                    277750,
+                    276000,
+                    265709,
+                    271250,
+                    262167,
+                    268416,
+                    276167,
+                    269792,
+                    261125,
+                    269792,
+                    278708,
+                    266709,
+                    272000,
+                    266791,
+                    293542,
+                    270792,
+                    277750,
+                    264584
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 32553334,
+                "build_ns": 22745917,
+                "config_execution_ns": [
+                  479708,
+                  444458,
+                  428333,
+                  424250,
+                  427750,
+                  430250,
+                  436375,
+                  421791,
+                  420333,
+                  422083,
+                  418708,
+                  422250,
+                  429375,
+                  419375,
+                  425792,
+                  425875
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    372042,
+                    290375,
+                    280834,
+                    282708,
+                    272125,
+                    271833,
+                    276584,
+                    265292,
+                    266875,
+                    277833,
+                    267416,
+                    287042,
+                    274625,
+                    274959,
+                    280917,
+                    270708,
+                    282042,
+                    274542,
+                    264417,
+                    273208,
+                    265209,
+                    271333,
+                    275417,
+                    278542,
+                    261916,
+                    269083,
+                    280250,
+                    272042,
+                    273500,
+                    265750,
+                    280958,
+                    270541,
+                    273666,
+                    266125
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 32700500,
+                "build_ns": 23734083,
+                "config_execution_ns": [
+                  469833,
+                  439584,
+                  440083,
+                  431833,
+                  434167,
+                  431917,
+                  432250,
+                  421292,
+                  416791,
+                  421166,
+                  419542,
+                  423792,
+                  422542,
+                  420333,
+                  425250,
+                  415375
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    340584,
+                    295542,
+                    282916,
+                    287250,
+                    272167,
+                    272583,
+                    280417,
+                    266375,
+                    266708,
+                    271292,
+                    269000,
+                    279625,
+                    268292,
+                    272084,
+                    277417,
+                    271792,
+                    273042,
+                    272583,
+                    262250,
+                    269792,
+                    258709,
+                    276833,
+                    268375,
+                    269500,
+                    265209,
+                    265542,
+                    276166,
+                    265291,
+                    268500,
+                    277208,
+                    280208,
+                    269667,
+                    478166,
+                    533500
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 32850708,
+                "build_ns": 22895250,
+                "config_execution_ns": [
+                  609625,
+                  464417,
+                  476459,
+                  431250,
+                  431250,
+                  438250,
+                  525250,
+                  443167,
+                  436625,
+                  430416,
+                  427125,
+                  436250,
+                  425584,
+                  421667,
+                  422375,
+                  418916
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    477500,
+                    293084,
+                    277084,
+                    279041,
+                    269542,
+                    266416,
+                    292042,
+                    264875,
+                    265750,
+                    272083,
+                    263000,
+                    275250,
+                    272708,
+                    267542,
+                    278833,
+                    269292,
+                    268041,
+                    271250,
+                    264625,
+                    271667,
+                    261667,
+                    267459,
+                    270000,
+                    270167,
+                    263667,
+                    273000,
+                    283250,
+                    264458,
+                    272834,
+                    269166,
+                    282500,
+                    269458,
+                    290208,
+                    262708
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 32428250,
+                "build_ns": 23342833,
+                "config_execution_ns": [
+                  559792,
+                  452333,
+                  435125,
+                  432083,
+                  425709,
+                  451083,
+                  430625,
+                  421041,
+                  416375,
+                  422959,
+                  419208,
+                  424583,
+                  430750,
+                  418959,
+                  420875,
+                  419417
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    375375,
+                    318916,
+                    298458,
+                    299542,
+                    286334,
+                    281750,
+                    301167,
+                    280125,
+                    279833,
+                    282958,
+                    277666,
+                    293417,
+                    275875,
+                    278792,
+                    293541,
+                    281167,
+                    285584,
+                    280292,
+                    265125,
+                    276916,
+                    266208,
+                    276375,
+                    273417,
+                    279667,
+                    268709,
+                    274583,
+                    286542,
+                    276083,
+                    283917,
+                    270166,
+                    289875,
+                    279917,
+                    285750,
+                    271166
+                  ]
+                }
+              }
+            ],
+            "configured": [
+              {
+                "resolve_ns": 30558959,
+                "build_ns": 325583,
+                "config_execution_ns": [
+                  474417
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    911834,
+                    403625
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 29030125,
+                "build_ns": 254083,
+                "config_execution_ns": [
+                  474458
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    305750,
+                    292041
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 29162833,
+                "build_ns": 243209,
+                "config_execution_ns": [
+                  476500
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    346084,
+                    292875
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 29427417,
+                "build_ns": 282958,
+                "config_execution_ns": [
+                  492875
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    369583,
+                    305542
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 30767791,
+                "build_ns": 266250,
+                "config_execution_ns": [
+                  517375
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    906875,
+                    350667
+                  ],
+                  "build": []
+                }
+              }
+            ]
+          },
+          "named_points": [
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.00885442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09121399748031464,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.004785625830619356
+            },
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.01085442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09721399748031465,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.006285625830619356
+            }
+          ],
+          "input_sha256": {
+            "LC_WASP-151_EulerCam.txt": "927bcf56b3b16c761924d6a07b8c7f442e6623a46b370bbb98c8ecf23095a648",
+            "LC_WASP-151_EulerCam_1.txt": "5b6998f4cd13ed23af419aa4215640f38daf214918360407683759ecdbaa5081"
+          },
+          "orders": {
+            "legacy": [
+              "A_LDNG_ldc1",
+              "A_LDNG_ldc2",
+              "b_Rrat",
+              "b_P",
+              "b_tic",
+              "b_ecosw",
+              "b_esinw",
+              "b_cosinc",
+              "A_rho",
+              "LC_EulerCam_inst0_DeltaF",
+              "LC_EulerCam_inst0_jitter"
+            ],
+            "configured": [
+              "A_LDNG_ldc1",
+              "A_LDNG_ldc2",
+              "A_rho",
+              "LC_EulerCam_inst0_DeltaF",
+              "LC_EulerCam_inst0_jitter",
+              "b_P",
+              "b_Rrat",
+              "b_cosinc",
+              "b_ecosw",
+              "b_esinw",
+              "b_tic"
+            ]
+          },
+          "legacy_external_gathers": [
+            "model"
+          ],
+          "rows": [
+            148,
+            177
+          ]
+        }
+      ]
+    },
+    "C": {
+      "cold": {
+        "legacy": [
+          {
+            "resolve_ns": 32397333,
+            "build_ns": 25529208,
+            "config_execution_ns": [
+              483875,
+              457833,
+              446709,
+              449750,
+              442167,
+              445667,
+              453875,
+              439458,
+              430916,
+              439083,
+              437292,
+              442083,
+              435292,
+              437708,
+              435750,
+              432125
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                882042,
+                402166,
+                339750,
+                345125,
+                304916,
+                292583,
+                357291,
+                307625,
+                278125,
+                282292,
+                282500,
+                285875,
+                273917,
+                272625,
+                277833,
+                272292,
+                273667,
+                274958,
+                264708,
+                267583,
+                263416,
+                264792,
+                271542,
+                269667,
+                264709,
+                268667,
+                281833,
+                266875,
+                272250,
+                268959,
+                281042,
+                274083,
+                281250,
+                264167
+              ]
+            },
+            "package_import_ns": 3645558041,
+            "backend_import_ns": 250,
+            "fixture_staging_ns": 8988292,
+            "first_scalar_ns": 146291,
+            "first_scalar": -13461.410960860867,
+            "parent_wall_ns": 4160949375
+          },
+          {
+            "resolve_ns": 32306250,
+            "build_ns": 25949500,
+            "config_execution_ns": [
+              481542,
+              448958,
+              443625,
+              439000,
+              439416,
+              444500,
+              446583,
+              436458,
+              428458,
+              432542,
+              437709,
+              439666,
+              431750,
+              431375,
+              429666,
+              422917
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                864667,
+                401959,
+                344500,
+                348125,
+                303709,
+                292583,
+                359375,
+                315417,
+                280375,
+                283416,
+                282042,
+                285250,
+                276334,
+                269167,
+                276459,
+                283834,
+                275875,
+                276000,
+                265708,
+                267833,
+                262333,
+                264916,
+                270625,
+                271125,
+                266375,
+                267583,
+                280625,
+                535833,
+                273500,
+                271292,
+                288709,
+                272167,
+                283917,
+                277125
+              ]
+            },
+            "package_import_ns": 2657854875,
+            "backend_import_ns": 250,
+            "fixture_staging_ns": 8019292,
+            "first_scalar_ns": 153541,
+            "first_scalar": -13461.410960860867,
+            "parent_wall_ns": 3142234917
+          },
+          {
+            "resolve_ns": 32337375,
+            "build_ns": 25845708,
+            "config_execution_ns": [
+              488167,
+              454375,
+              443209,
+              437958,
+              436750,
+              444375,
+              446584,
+              431542,
+              429791,
+              432750,
+              431083,
+              438583,
+              431667,
+              432792,
+              431875,
+              426417
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                903042,
+                406958,
+                344083,
+                349500,
+                354125,
+                292542,
+                364083,
+                313541,
+                278458,
+                282833,
+                280458,
+                289125,
+                277625,
+                280166,
+                282125,
+                275916,
+                277291,
+                279709,
+                264917,
+                273416,
+                264791,
+                273375,
+                269292,
+                271125,
+                262833,
+                269875,
+                285166,
+                269500,
+                269583,
+                270542,
+                294750,
+                270250,
+                281250,
+                263750
+              ]
+            },
+            "package_import_ns": 2813226083,
+            "backend_import_ns": 250,
+            "fixture_staging_ns": 8309000,
+            "first_scalar_ns": 146166,
+            "first_scalar": -13461.410960860867,
+            "parent_wall_ns": 3312456083
+          },
+          {
+            "resolve_ns": 32668791,
+            "build_ns": 26185166,
+            "config_execution_ns": [
+              501292,
+              463458,
+              447583,
+              443292,
+              443084,
+              443166,
+              451375,
+              436417,
+              432875,
+              437458,
+              436250,
+              442959,
+              437833,
+              436792,
+              438000,
+              431750
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                907042,
+                412458,
+                349792,
+                367291,
+                314459,
+                303125,
+                372292,
+                318792,
+                288542,
+                293583,
+                289250,
+                294500,
+                282250,
+                281084,
+                286625,
+                281084,
+                284125,
+                281333,
+                272708,
+                276750,
+                270333,
+                277500,
+                278584,
+                281917,
+                270000,
+                273625,
+                285500,
+                273083,
+                275833,
+                276791,
+                290792,
+                278541,
+                286125,
+                270291
+              ]
+            },
+            "package_import_ns": 2790876000,
+            "backend_import_ns": 250,
+            "fixture_staging_ns": 7629083,
+            "first_scalar_ns": 145750,
+            "first_scalar": -13461.410960860867,
+            "parent_wall_ns": 3329371625
+          },
+          {
+            "resolve_ns": 33868208,
+            "build_ns": 26512125,
+            "config_execution_ns": [
+              550417,
+              480834,
+              451083,
+              444750,
+              443625,
+              507083,
+              468834,
+              460792,
+              432625,
+              435500,
+              434500,
+              574667,
+              449250,
+              440458,
+              437416,
+              429833
+            ],
+            "observation_read_ns": {
+              "resolution": [],
+              "build": [
+                911708,
+                399375,
+                335917,
+                338834,
+                301583,
+                290208,
+                359416,
+                315084,
+                273333,
+                288125,
+                285375,
+                287625,
+                280875,
+                269833,
+                281750,
+                268166,
+                354083,
+                396292,
+                333209,
+                309458,
+                293833,
+                288792,
+                292458,
+                291792,
+                282708,
+                275375,
+                298834,
+                279458,
+                280833,
+                283708,
+                299458,
+                280834,
+                289792,
+                285792
+              ]
+            },
+            "package_import_ns": 2969764458,
+            "backend_import_ns": 250,
+            "fixture_staging_ns": 7748834,
+            "first_scalar_ns": 144416,
+            "first_scalar": -13461.410960860867,
+            "parent_wall_ns": 3564926333
+          }
+        ],
+        "configured": [
+          {
+            "resolve_ns": 29869667,
+            "build_ns": 340083,
+            "config_execution_ns": [
+              492708
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                866917,
+                403250
+              ],
+              "build": []
+            },
+            "package_import_ns": 2792886375,
+            "backend_import_ns": 10978542,
+            "fixture_staging_ns": 8072000,
+            "first_scalar_ns": 124833,
+            "first_scalar": -13461.41096086087,
+            "parent_wall_ns": 3250147333
+          },
+          {
+            "resolve_ns": 30332958,
+            "build_ns": 349875,
+            "config_execution_ns": [
+              504708
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                1023125,
+                456625
+              ],
+              "build": []
+            },
+            "package_import_ns": 2743684167,
+            "backend_import_ns": 8944084,
+            "fixture_staging_ns": 8476833,
+            "first_scalar_ns": 125167,
+            "first_scalar": -13461.41096086087,
+            "parent_wall_ns": 3209212791
+          },
+          {
+            "resolve_ns": 34594541,
+            "build_ns": 364334,
+            "config_execution_ns": [
+              614500
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                1003375,
+                420208
+              ],
+              "build": []
+            },
+            "package_import_ns": 2911831125,
+            "backend_import_ns": 8803959,
+            "fixture_staging_ns": 9073709,
+            "first_scalar_ns": 132875,
+            "first_scalar": -13461.41096086087,
+            "parent_wall_ns": 3408279500
+          },
+          {
+            "resolve_ns": 29629000,
+            "build_ns": 339292,
+            "config_execution_ns": [
+              532125
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                877708,
+                398292
+              ],
+              "build": []
+            },
+            "package_import_ns": 3061813375,
+            "backend_import_ns": 8655167,
+            "fixture_staging_ns": 7833583,
+            "first_scalar_ns": 130583,
+            "first_scalar": -13461.41096086087,
+            "parent_wall_ns": 3528108500
+          },
+          {
+            "resolve_ns": 30308834,
+            "build_ns": 341208,
+            "config_execution_ns": [
+              492542
+            ],
+            "observation_read_ns": {
+              "resolution": [
+                876667,
+                396708
+              ],
+              "build": []
+            },
+            "package_import_ns": 2697052916,
+            "backend_import_ns": 10432958,
+            "fixture_staging_ns": 7764541,
+            "first_scalar_ns": 123250,
+            "first_scalar": -13461.41096086087,
+            "parent_wall_ns": 3145310458
+          }
+        ]
+      },
+      "hot_runs": [
+        {
+          "environment": {
+            "platform": "macOS-26.7.3-arm64-arm-64bit",
+            "python": "3.11.11",
+            "versions": {
+              "numpy": "2.1.3",
+              "scipy": "1.17.1",
+              "pandas": "2.3.3",
+              "george": "0.4.4",
+              "celerite2": "0.3.2",
+              "batman-package": "2.5.3",
+              "radvel": "1.5.1",
+              "emcee": "3.1.6",
+              "astropy": "7.2.0",
+              "loguru": "0.7.3",
+              "dill": "0.4.0",
+              "PyAstronomy": "0.24.0",
+              "PyTransit": "2.6.18",
+              "numba": "0.61.0",
+              "llvmlite": "0.44.0",
+              "ldtk": "1.8.5",
+              "kelp": "0.5.1.dev32+g219a92284",
+              "jax": "0.7.2",
+              "jaxlib": "0.7.2",
+              "arviz": "0.23.4",
+              "matplotlib": "3.10.8",
+              "h5py": "3.13.0"
+            },
+            "numerical_libraries": {
+              "numpy": {
+                "blas": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                }
+              },
+              "scipy": {
+                "blas": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "pybind11": {
+                  "name": "pybind11",
+                  "version": "3.0.2"
+                }
+              }
+            },
+            "launch_settings": {
+              "OPENBLAS_NUM_THREADS": "1",
+              "OMP_NUM_THREADS": "1",
+              "VECLIB_MAXIMUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "NUMBA_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "77"
+            }
+          },
+          "hot": {
+            "repeat": {
+              "legacy_model": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  146942875,
+                  148394833,
+                  148138583,
+                  147193000,
+                  149058875,
+                  148961000,
+                  148089334
+                ]
+              },
+              "configured_model": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  172842834,
+                  171882959,
+                  171451625,
+                  171317416,
+                  174853792,
+                  266657042,
+                  170524250
+                ]
+              },
+              "legacy_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  190487667,
+                  192387000,
+                  194438000,
+                  193559167,
+                  192689167,
+                  194476459,
+                  191839458
+                ]
+              },
+              "configured_prior": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  102312958,
+                  101901875,
+                  101675875,
+                  101531291,
+                  101329208,
+                  101227125,
+                  102678750
+                ]
+              },
+              "legacy_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  183107708,
+                  181014000,
+                  180534292,
+                  180474583,
+                  182676917,
+                  187867625,
+                  182106459
+                ]
+              },
+              "configured_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  166645125,
+                  140491084,
+                  140079334,
+                  138733833,
+                  140880291,
+                  138823750,
+                  139385375
+                ]
+              },
+              "legacy_scalar": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  200261709,
+                  199682833,
+                  200197541,
+                  198262500,
+                  196495000,
+                  196524292,
+                  197169333
+                ]
+              },
+              "configured_scalar": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  156476166,
+                  155496500,
+                  155842417,
+                  156200750,
+                  155124083,
+                  153307416,
+                  157399417
+                ]
+              },
+              "legacy_blob": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  102123584,
+                  101915500,
+                  100919209,
+                  100592542,
+                  100385708,
+                  101594333,
+                  102800167
+                ]
+              },
+              "configured_blob": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  154957333,
+                  157703667,
+                  155785500,
+                  157143083,
+                  158648667,
+                  158340292,
+                  157225042
+                ]
+              },
+              "legacy_projection": {
+                "iterations": 524288,
+                "elapsed_ns": [
+                  170572708,
+                  258301875,
+                  178643041,
+                  170220125,
+                  169673542,
+                  169750959,
+                  205448709
+                ]
+              },
+              "configured_projection": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  152497125,
+                  148536708,
+                  144471917,
+                  136544416,
+                  135533417,
+                  136548750,
+                  174112000
+                ]
+              }
+            },
+            "alternate": {
+              "legacy_model": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  110266875,
+                  110175917,
+                  112243042,
+                  109952875,
+                  110502333,
+                  110010666,
+                  109943083
+                ]
+              },
+              "configured_model": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  119516875,
+                  117710708,
+                  118554917,
+                  121880417,
+                  118930500,
+                  118086292,
+                  118370542
+                ]
+              },
+              "legacy_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  192310541,
+                  192941667,
+                  198037334,
+                  191147042,
+                  193226000,
+                  193013084,
+                  190919750
+                ]
+              },
+              "configured_prior": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  102668042,
+                  103009541,
+                  103387208,
+                  102187625,
+                  102811833,
+                  102652292,
+                  103946583
+                ]
+              },
+              "legacy_likelihood": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  165114333,
+                  167506458,
+                  167608209,
+                  164846500,
+                  165803916,
+                  165196125,
+                  164645750
+                ]
+              },
+              "configured_likelihood": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  144319583,
+                  146727833,
+                  193686000,
+                  147578334,
+                  146899250,
+                  145095542,
+                  145848042
+                ]
+              },
+              "legacy_scalar": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  173676500,
+                  172822583,
+                  174908042,
+                  173893250,
+                  174943209,
+                  172574042,
+                  172467458
+                ]
+              },
+              "configured_scalar": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  152175417,
+                  152372250,
+                  153136291,
+                  152223875,
+                  151717333,
+                  152743875,
+                  189196250
+                ]
+              },
+              "legacy_blob": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  172788750,
+                  174085250,
+                  685717375,
+                  509337250,
+                  173512958,
+                  173315375,
+                  174534959
+                ]
+              },
+              "configured_blob": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  150609125,
+                  152628416,
+                  153350917,
+                  154234750,
+                  153638125,
+                  151980916,
+                  151541917
+                ]
+              },
+              "legacy_projection": {
+                "iterations": 524288,
+                "elapsed_ns": [
+                  169024250,
+                  168658750,
+                  168701625,
+                  167885875,
+                  169403542,
+                  170182875,
+                  169037000
+                ]
+              },
+              "configured_projection": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  133090834,
+                  135230042,
+                  134567125,
+                  135187458,
+                  134714625,
+                  135086458,
+                  134416000
+                ]
+              }
+            }
+          },
+          "noise_controls": {
+            "recomputed_sigma": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                176597958,
+                179400250,
+                179692583,
+                180716583,
+                182066292,
+                180611916,
+                181261667
+              ]
+            },
+            "recomputed_variance": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                164205291,
+                164194334,
+                162545792,
+                164030542,
+                163788541,
+                163416208,
+                162840750
+              ]
+            },
+            "precomputed_sigma": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                168806875,
+                167856542,
+                168168208,
+                167747542,
+                166839584,
+                166442833,
+                170366208
+              ]
+            },
+            "precomputed_variance": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                149000250,
+                150527709,
+                151795000,
+                151760584,
+                151375083,
+                152647500,
+                151010458
+              ]
+            }
+          },
+          "warm_builds": {
+            "legacy": [
+              {
+                "resolve_ns": 35530042,
+                "build_ns": 26546750,
+                "config_execution_ns": [
+                  541875,
+                  485750,
+                  519167,
+                  472125,
+                  473875,
+                  578084,
+                  482291,
+                  447625,
+                  436708,
+                  437792,
+                  450166,
+                  602459,
+                  475042,
+                  555375,
+                  505000,
+                  445333
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    1160334,
+                    542750,
+                    374458,
+                    364709,
+                    321375,
+                    314291,
+                    381834,
+                    326917,
+                    289083,
+                    297375,
+                    294250,
+                    304416,
+                    284792,
+                    283208,
+                    286208,
+                    281250,
+                    282125,
+                    282709,
+                    276833,
+                    274834,
+                    271875,
+                    275208,
+                    288042,
+                    276125,
+                    274208,
+                    273708,
+                    290917,
+                    276667,
+                    278625,
+                    277208,
+                    297125,
+                    279875,
+                    289583,
+                    280375
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 32218375,
+                "build_ns": 25009875,
+                "config_execution_ns": [
+                  489167,
+                  451958,
+                  444708,
+                  439334,
+                  441500,
+                  443125,
+                  440916,
+                  437625,
+                  431458,
+                  450125,
+                  442209,
+                  438209,
+                  443667,
+                  435125,
+                  436125,
+                  431625
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    372708,
+                    317042,
+                    303916,
+                    311834,
+                    294375,
+                    291833,
+                    306417,
+                    285750,
+                    284417,
+                    288834,
+                    280792,
+                    298917,
+                    298916,
+                    281708,
+                    290209,
+                    287042,
+                    287708,
+                    292625,
+                    282125,
+                    290083,
+                    283334,
+                    289916,
+                    342875,
+                    295417,
+                    298125,
+                    288750,
+                    299459,
+                    285292,
+                    286083,
+                    283916,
+                    297625,
+                    286834,
+                    293125,
+                    277833
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 32751292,
+                "build_ns": 26172459,
+                "config_execution_ns": [
+                  539583,
+                  458917,
+                  460792,
+                  444958,
+                  443542,
+                  558667,
+                  443958,
+                  435791,
+                  443917,
+                  438583,
+                  438125,
+                  560625,
+                  466375,
+                  451709,
+                  445042,
+                  439625
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    577375,
+                    353375,
+                    308167,
+                    317000,
+                    299792,
+                    287167,
+                    292583,
+                    281250,
+                    276042,
+                    288500,
+                    284750,
+                    300000,
+                    279542,
+                    287959,
+                    288958,
+                    281291,
+                    289084,
+                    284042,
+                    289166,
+                    278041,
+                    289958,
+                    278459,
+                    295750,
+                    292250,
+                    295458,
+                    275417,
+                    386250,
+                    318208,
+                    310375,
+                    315334,
+                    333209,
+                    309958,
+                    329250,
+                    297208
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 34127167,
+                "build_ns": 27168084,
+                "config_execution_ns": [
+                  549334,
+                  471625,
+                  450875,
+                  479083,
+                  543750,
+                  483958,
+                  455250,
+                  442833,
+                  435541,
+                  440125,
+                  437208,
+                  671666,
+                  486459,
+                  468000,
+                  458125,
+                  448084
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    592375,
+                    466500,
+                    351417,
+                    350084,
+                    300625,
+                    292167,
+                    414667,
+                    293791,
+                    278666,
+                    284917,
+                    274541,
+                    306083,
+                    289333,
+                    281334,
+                    288541,
+                    446375,
+                    412583,
+                    335292,
+                    379416,
+                    386417,
+                    304834,
+                    296917,
+                    305833,
+                    301209,
+                    286125,
+                    288709,
+                    362375,
+                    302750,
+                    294125,
+                    291000,
+                    313000,
+                    288333,
+                    315792,
+                    497125
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 34063459,
+                "build_ns": 26275541,
+                "config_execution_ns": [
+                  800000,
+                  477792,
+                  469250,
+                  460250,
+                  458042,
+                  468792,
+                  463125,
+                  453125,
+                  454667,
+                  453500,
+                  498875,
+                  568708,
+                  478958,
+                  476000,
+                  465250,
+                  453416
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    537833,
+                    358125,
+                    314500,
+                    328125,
+                    302583,
+                    291709,
+                    334833,
+                    293792,
+                    306625,
+                    298916,
+                    285125,
+                    312166,
+                    291417,
+                    287375,
+                    301875,
+                    287917,
+                    295666,
+                    294167,
+                    279416,
+                    283500,
+                    277708,
+                    282417,
+                    288000,
+                    284208,
+                    279666,
+                    282625,
+                    307583,
+                    286708,
+                    283708,
+                    286042,
+                    304875,
+                    284417,
+                    499208,
+                    346084
+                  ]
+                }
+              }
+            ],
+            "configured": [
+              {
+                "resolve_ns": 29624334,
+                "build_ns": 320833,
+                "config_execution_ns": [
+                  539250
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    522917,
+                    370708
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 28803459,
+                "build_ns": 275750,
+                "config_execution_ns": [
+                  524500
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    383542,
+                    332542
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 29727084,
+                "build_ns": 317125,
+                "config_execution_ns": [
+                  532000
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    518500,
+                    322792
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 30555500,
+                "build_ns": 300667,
+                "config_execution_ns": [
+                  559333
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    591792,
+                    409375
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 34192125,
+                "build_ns": 304833,
+                "config_execution_ns": [
+                  575917
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    549834,
+                    1035166
+                  ],
+                  "build": []
+                }
+              }
+            ]
+          },
+          "named_points": [
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.00885442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09121399748031464,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.004785625830619356,
+              "LC_EulerCam_inst1_DeltaF": 0.04937312158792913,
+              "LC_EulerCam_inst1_jitter": 0.005785625830619356
+            },
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.01085442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09721399748031465,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.006285625830619356,
+              "LC_EulerCam_inst1_DeltaF": 0.04937312158792913,
+              "LC_EulerCam_inst1_jitter": 0.005785625830619356
+            }
+          ],
+          "input_sha256": {
+            "LC_WASP-151_EulerCam.txt": "927bcf56b3b16c761924d6a07b8c7f442e6623a46b370bbb98c8ecf23095a648",
+            "LC_WASP-151_EulerCam_1.txt": "5b6998f4cd13ed23af419aa4215640f38daf214918360407683759ecdbaa5081"
+          },
+          "orders": {
+            "legacy": [
+              "A_LDNG_ldc1",
+              "A_LDNG_ldc2",
+              "b_Rrat",
+              "b_P",
+              "b_tic",
+              "b_ecosw",
+              "b_esinw",
+              "b_cosinc",
+              "A_rho",
+              "LC_EulerCam_inst0_DeltaF",
+              "LC_EulerCam_inst1_DeltaF",
+              "LC_EulerCam_inst0_jitter",
+              "LC_EulerCam_inst1_jitter"
+            ],
+            "configured": [
+              "A_LDNG_ldc1",
+              "A_LDNG_ldc2",
+              "A_rho",
+              "LC_EulerCam_inst0_DeltaF",
+              "LC_EulerCam_inst0_jitter",
+              "LC_EulerCam_inst1_DeltaF",
+              "LC_EulerCam_inst1_jitter",
+              "b_P",
+              "b_Rrat",
+              "b_cosinc",
+              "b_ecosw",
+              "b_esinw",
+              "b_tic"
+            ]
+          },
+          "legacy_external_gathers": [
+            "model"
+          ],
+          "rows": [
+            148,
+            177
+          ]
+        },
+        {
+          "environment": {
+            "platform": "macOS-26.7.3-arm64-arm-64bit",
+            "python": "3.11.11",
+            "versions": {
+              "numpy": "2.1.3",
+              "scipy": "1.17.1",
+              "pandas": "2.3.3",
+              "george": "0.4.4",
+              "celerite2": "0.3.2",
+              "batman-package": "2.5.3",
+              "radvel": "1.5.1",
+              "emcee": "3.1.6",
+              "astropy": "7.2.0",
+              "loguru": "0.7.3",
+              "dill": "0.4.0",
+              "PyAstronomy": "0.24.0",
+              "PyTransit": "2.6.18",
+              "numba": "0.61.0",
+              "llvmlite": "0.44.0",
+              "ldtk": "1.8.5",
+              "kelp": "0.5.1.dev32+g219a92284",
+              "jax": "0.7.2",
+              "jaxlib": "0.7.2",
+              "arviz": "0.23.4",
+              "matplotlib": "3.10.8",
+              "h5py": "3.13.0"
+            },
+            "numerical_libraries": {
+              "numpy": {
+                "blas": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                }
+              },
+              "scipy": {
+                "blas": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "lapack": {
+                  "name": "Accelerate",
+                  "version": "unknown",
+                  "openblas configuration": "unknown"
+                },
+                "pybind11": {
+                  "name": "pybind11",
+                  "version": "3.0.2"
+                }
+              }
+            },
+            "launch_settings": {
+              "OPENBLAS_NUM_THREADS": "1",
+              "OMP_NUM_THREADS": "1",
+              "VECLIB_MAXIMUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "NUMBA_NUM_THREADS": "1",
+              "PYTHONHASHSEED": "77"
+            }
+          },
+          "hot": {
+            "alternate": {
+              "configured_model": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  117405125,
+                  118045750,
+                  116637458,
+                  117686708,
+                  118445208,
+                  116811792,
+                  117866291
+                ]
+              },
+              "legacy_model": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  109714542,
+                  159277041,
+                  117981667,
+                  110333291,
+                  111154833,
+                  109993584,
+                  111475750
+                ]
+              },
+              "configured_prior": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  101761333,
+                  102766416,
+                  101747750,
+                  102785625,
+                  102098833,
+                  102185000,
+                  101932792
+                ]
+              },
+              "legacy_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  189385750,
+                  190365167,
+                  189467000,
+                  189264042,
+                  190407584,
+                  190089458,
+                  189260833
+                ]
+              },
+              "configured_likelihood": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  143385166,
+                  144472208,
+                  144409708,
+                  143843458,
+                  143494709,
+                  143350000,
+                  144910375
+                ]
+              },
+              "legacy_likelihood": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  163451334,
+                  164883500,
+                  165542333,
+                  166387916,
+                  165897458,
+                  164745541,
+                  164760916
+                ]
+              },
+              "configured_scalar": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  152341917,
+                  151241250,
+                  152232709,
+                  183088708,
+                  151596916,
+                  151814000,
+                  151953041
+                ]
+              },
+              "legacy_scalar": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  173436500,
+                  172404416,
+                  172438666,
+                  172511291,
+                  172516041,
+                  173187250,
+                  173055208
+                ]
+              },
+              "configured_blob": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  151833166,
+                  156897125,
+                  155686000,
+                  156313042,
+                  151489542,
+                  150880917,
+                  150782208
+                ]
+              },
+              "legacy_blob": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  172025208,
+                  171872000,
+                  174490417,
+                  173730792,
+                  173687750,
+                  173938583,
+                  172639167
+                ]
+              },
+              "configured_projection": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  132380834,
+                  131682000,
+                  132092125,
+                  133941791,
+                  133723209,
+                  133207083,
+                  134405541
+                ]
+              },
+              "legacy_projection": {
+                "iterations": 524288,
+                "elapsed_ns": [
+                  171806500,
+                  171486584,
+                  170666500,
+                  170851000,
+                  169020875,
+                  166688958,
+                  168764667
+                ]
+              }
+            },
+            "repeat": {
+              "configured_model": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  173405417,
+                  174862292,
+                  172936666,
+                  172776666,
+                  173491083,
+                  171657375,
+                  172370416
+                ]
+              },
+              "legacy_model": {
+                "iterations": 8192,
+                "elapsed_ns": [
+                  146013417,
+                  144981625,
+                  146729417,
+                  147398458,
+                  145824791,
+                  146049125,
+                  146604208
+                ]
+              },
+              "configured_prior": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  102209041,
+                  102980167,
+                  103202125,
+                  102565750,
+                  102567417,
+                  103520833,
+                  103518750
+                ]
+              },
+              "legacy_prior": {
+                "iterations": 65536,
+                "elapsed_ns": [
+                  190294041,
+                  190838000,
+                  191255583,
+                  191262708,
+                  193433375,
+                  190670125,
+                  190218625
+                ]
+              },
+              "configured_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  140923708,
+                  141678667,
+                  140729750,
+                  139915959,
+                  139946167,
+                  143836042,
+                  141583125
+                ]
+              },
+              "legacy_likelihood": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  180620000,
+                  185162667,
+                  187429708,
+                  185245708,
+                  184437625,
+                  184381500,
+                  184524666
+                ]
+              },
+              "configured_scalar": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  155198125,
+                  156935125,
+                  156239167,
+                  171283250,
+                  162790125,
+                  156947292,
+                  159598667
+                ]
+              },
+              "legacy_scalar": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  102170875,
+                  108418584,
+                  141974417,
+                  99638750,
+                  99824083,
+                  100196000,
+                  101030209
+                ]
+              },
+              "configured_blob": {
+                "iterations": 4096,
+                "elapsed_ns": [
+                  155180708,
+                  155864584,
+                  156485166,
+                  157511875,
+                  155512125,
+                  154628625,
+                  155304541
+                ]
+              },
+              "legacy_blob": {
+                "iterations": 2048,
+                "elapsed_ns": [
+                  99334000,
+                  100952042,
+                  100729209,
+                  99866625,
+                  99725625,
+                  101991125,
+                  100813125
+                ]
+              },
+              "configured_projection": {
+                "iterations": 32768,
+                "elapsed_ns": [
+                  133825542,
+                  132878000,
+                  131881625,
+                  132621500,
+                  131747583,
+                  132297292,
+                  134815875
+                ]
+              },
+              "legacy_projection": {
+                "iterations": 524288,
+                "elapsed_ns": [
+                  178332708,
+                  168885000,
+                  167387041,
+                  169684958,
+                  166776542,
+                  168977208,
+                  170302417
+                ]
+              }
+            }
+          },
+          "noise_controls": {
+            "recomputed_sigma": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                182166917,
+                183922875,
+                183115250,
+                194432459,
+                181400375,
+                182634042,
+                182500833
+              ]
+            },
+            "recomputed_variance": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                167155042,
+                164314458,
+                164508208,
+                166983458,
+                162812500,
+                165074708,
+                162973666
+              ]
+            },
+            "precomputed_sigma": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                171241292,
+                172129333,
+                173056375,
+                174283000,
+                178048792,
+                175138083,
+                173691209
+              ]
+            },
+            "precomputed_variance": {
+              "iterations": 16384,
+              "elapsed_ns": [
+                150416875,
+                154221417,
+                152723708,
+                154794250,
+                153359791,
+                156199250,
+                152655625
+              ]
+            }
+          },
+          "warm_builds": {
+            "legacy": [
+              {
+                "resolve_ns": 32518709,
+                "build_ns": 24554083,
+                "config_execution_ns": [
+                  499792,
+                  456833,
+                  447042,
+                  442542,
+                  440417,
+                  450708,
+                  445500,
+                  434000,
+                  432375,
+                  446125,
+                  435250,
+                  440625,
+                  433750,
+                  436458,
+                  433583,
+                  427833
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    458625,
+                    339583,
+                    316833,
+                    312083,
+                    352708,
+                    312333,
+                    303875,
+                    279958,
+                    270500,
+                    277750,
+                    281792,
+                    289667,
+                    270709,
+                    273708,
+                    279083,
+                    273625,
+                    276750,
+                    278042,
+                    264167,
+                    270834,
+                    265458,
+                    270292,
+                    275666,
+                    273208,
+                    263125,
+                    270417,
+                    277833,
+                    267416,
+                    270375,
+                    272458,
+                    287166,
+                    273333,
+                    282792,
+                    265416
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 32216834,
+                "build_ns": 23283000,
+                "config_execution_ns": [
+                  493959,
+                  455292,
+                  443583,
+                  438583,
+                  438542,
+                  438333,
+                  444917,
+                  431958,
+                  428333,
+                  435250,
+                  433958,
+                  439834,
+                  433208,
+                  440542,
+                  451000,
+                  428541
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    368958,
+                    296916,
+                    283916,
+                    282584,
+                    275042,
+                    271625,
+                    275875,
+                    270792,
+                    267625,
+                    280500,
+                    270792,
+                    280000,
+                    282708,
+                    271334,
+                    279833,
+                    272459,
+                    270833,
+                    270666,
+                    261084,
+                    270250,
+                    259125,
+                    269625,
+                    273875,
+                    272667,
+                    260917,
+                    268750,
+                    279208,
+                    268083,
+                    274917,
+                    268791,
+                    278750,
+                    271542,
+                    274833,
+                    267708
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 32661125,
+                "build_ns": 23516959,
+                "config_execution_ns": [
+                  497084,
+                  457333,
+                  445917,
+                  441791,
+                  439333,
+                  439333,
+                  439708,
+                  432417,
+                  428625,
+                  441042,
+                  439542,
+                  441875,
+                  433125,
+                  437709,
+                  437750,
+                  431541
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    326041,
+                    290875,
+                    282709,
+                    280000,
+                    276042,
+                    273750,
+                    277042,
+                    265417,
+                    267750,
+                    269666,
+                    265375,
+                    277709,
+                    273125,
+                    270000,
+                    277500,
+                    273708,
+                    270000,
+                    272292,
+                    263250,
+                    269417,
+                    262083,
+                    269958,
+                    269959,
+                    269500,
+                    263625,
+                    267708,
+                    278208,
+                    272750,
+                    269708,
+                    268458,
+                    282208,
+                    270709,
+                    277000,
+                    267500
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 32692750,
+                "build_ns": 23359416,
+                "config_execution_ns": [
+                  480458,
+                  449208,
+                  453583,
+                  439333,
+                  440583,
+                  440958,
+                  445000,
+                  437959,
+                  435333,
+                  437833,
+                  439417,
+                  439667,
+                  438333,
+                  438000,
+                  434708,
+                  428458
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    317500,
+                    289458,
+                    280125,
+                    277958,
+                    268916,
+                    268666,
+                    273667,
+                    268625,
+                    265500,
+                    269792,
+                    267458,
+                    276083,
+                    274667,
+                    267500,
+                    278584,
+                    272833,
+                    272875,
+                    272250,
+                    270042,
+                    281875,
+                    262750,
+                    270458,
+                    267875,
+                    271625,
+                    261000,
+                    268625,
+                    284375,
+                    265167,
+                    273750,
+                    272083,
+                    279250,
+                    273167,
+                    274875,
+                    264792
+                  ]
+                }
+              },
+              {
+                "resolve_ns": 32328167,
+                "build_ns": 23494208,
+                "config_execution_ns": [
+                  493459,
+                  451583,
+                  443083,
+                  437750,
+                  481333,
+                  446500,
+                  439875,
+                  437917,
+                  429833,
+                  437708,
+                  434875,
+                  447375,
+                  444125,
+                  442250,
+                  436833,
+                  431708
+                ],
+                "observation_read_ns": {
+                  "resolution": [],
+                  "build": [
+                    323125,
+                    287875,
+                    281583,
+                    284833,
+                    277083,
+                    270125,
+                    279291,
+                    268625,
+                    263917,
+                    274959,
+                    269916,
+                    275625,
+                    277042,
+                    270500,
+                    275792,
+                    273875,
+                    273084,
+                    276708,
+                    262792,
+                    271000,
+                    261167,
+                    271083,
+                    273625,
+                    279334,
+                    266875,
+                    269708,
+                    277833,
+                    268708,
+                    274375,
+                    268500,
+                    288750,
+                    274750,
+                    279250,
+                    273084
+                  ]
+                }
+              }
+            ],
+            "configured": [
+              {
+                "resolve_ns": 30392666,
+                "build_ns": 335416,
+                "config_execution_ns": [
+                  486833
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    889584,
+                    389250
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 29202208,
+                "build_ns": 275542,
+                "config_execution_ns": [
+                  489292
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    312125,
+                    294834
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 29270125,
+                "build_ns": 264458,
+                "config_execution_ns": [
+                  487166
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    329625,
+                    298292
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 28920667,
+                "build_ns": 277292,
+                "config_execution_ns": [
+                  489959
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    320458,
+                    299000
+                  ],
+                  "build": []
+                }
+              },
+              {
+                "resolve_ns": 28451375,
+                "build_ns": 245750,
+                "config_execution_ns": [
+                  490583
+                ],
+                "observation_read_ns": {
+                  "resolution": [
+                    311250,
+                    296042
+                  ],
+                  "build": []
+                }
+              }
+            ]
+          },
+          "named_points": [
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.00885442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09121399748031464,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.004785625830619356,
+              "LC_EulerCam_inst1_DeltaF": 0.04937312158792913,
+              "LC_EulerCam_inst1_jitter": 0.005785625830619356
+            },
+            {
+              "b_P": 4.5334,
+              "b_tic": 57741.01085442065,
+              "b_ecosw": -0.03394430758110272,
+              "b_esinw": 0.0745694813062144,
+              "b_cosinc": 0.045,
+              "b_Rrat": 0.09721399748031465,
+              "A_rho": 0.7502026948939439,
+              "A_LDNG_ldc1": 0.4876484740093821,
+              "A_LDNG_ldc2": 0.48413474887635494,
+              "LC_EulerCam_inst0_DeltaF": 0.046373121587929125,
+              "LC_EulerCam_inst0_jitter": 0.006285625830619356,
+              "LC_EulerCam_inst1_DeltaF": 0.04937312158792913,
+              "LC_EulerCam_inst1_jitter": 0.005785625830619356
+            }
+          ],
+          "input_sha256": {
+            "LC_WASP-151_EulerCam.txt": "927bcf56b3b16c761924d6a07b8c7f442e6623a46b370bbb98c8ecf23095a648",
+            "LC_WASP-151_EulerCam_1.txt": "5b6998f4cd13ed23af419aa4215640f38daf214918360407683759ecdbaa5081"
+          },
+          "orders": {
+            "legacy": [
+              "A_LDNG_ldc1",
+              "A_LDNG_ldc2",
+              "b_Rrat",
+              "b_P",
+              "b_tic",
+              "b_ecosw",
+              "b_esinw",
+              "b_cosinc",
+              "A_rho",
+              "LC_EulerCam_inst0_DeltaF",
+              "LC_EulerCam_inst1_DeltaF",
+              "LC_EulerCam_inst0_jitter",
+              "LC_EulerCam_inst1_jitter"
+            ],
+            "configured": [
+              "A_LDNG_ldc1",
+              "A_LDNG_ldc2",
+              "A_rho",
+              "LC_EulerCam_inst0_DeltaF",
+              "LC_EulerCam_inst0_jitter",
+              "LC_EulerCam_inst1_DeltaF",
+              "LC_EulerCam_inst1_jitter",
+              "b_P",
+              "b_Rrat",
+              "b_cosinc",
+              "b_ecosw",
+              "b_esinw",
+              "b_tic"
+            ]
+          },
+          "legacy_external_gathers": [
+            "model"
+          ],
+          "rows": [
+            148,
+            177
+          ]
+        }
+      ]
+    }
+  }
+}

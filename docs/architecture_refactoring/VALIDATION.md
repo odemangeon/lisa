@@ -609,3 +609,201 @@ python -m unittest discover -s tests/architecture_refactoring -t .
 python -m tests.architecture_refactoring.reader_compatibility --reference corrected > /tmp/lisa-r08.json
 python -m tests.architecture_refactoring.benchmark_configured_posterior
 ```
+
+## R09 independent qualification
+
+R09 reviews the approved R05–R08 implementation on `dev` from `be961be`. The bridge is `Posterior.from_config(path, backend="configured")`. This calls the existing resolver and configured constructor. Omitting the backend selects the legacy function family. The configuration remains executable Python and progressive authoring remains available through the existing facade. New qualification code is confined to the reference, diagnostic, reconstruction and timing paths. [Public entry](../../lisa/posterior/core/posterior.py) · [Gate scope](IMPLEMENTATION_PLAN.md#milestone-a--single-transit-proof)
+
+### Architectural assessment against D01–D06
+
+| Decision | Qualified evidence and boundary |
+| --- | --- |
+| D01 · Construction and execution | The resolver executes the Python source, uses shared configuration checks, and snapshots numeric columns and scalar/tuple definitions. Scientific construction takes resolved records and selects the batman factory before the first evaluation. Local gathers, constants and transformations use positional bindings. The evaluator owns its batman parameters and model per visit. Runtime visits compose and score directly with the bound components. The R06 aggregate `bind_visits` path remains a projection qualification helper. Runtime component selection and ordering use the narrower `layout.bind` interface. |
+| D02 · Configuration and metadata | Authoring and read-only resolution share loaders. Resolution supplies independent copies of recognized sections, isolates the instrument registry during loading, and releases the legacy objects. Deterministic canonical ordering is independent of dataset order. Local order derives from the science role and bound identities. The supported simple aliases, freezes and derived dependencies have structural checks. Sampler states and future persistence must use the actual published layout. The resolved dataclasses and Python pickle serve the present same-code reconstruction contract. |
+| D03 · Predictions and dependence | The single primary perturbation is separate from the visit's reference level, contamination and offset, and the Gaussian term owns its quoted variance. In A/B/C, one visit is scored per instrument model. B shares nuisance values via canonical slots while scoring both visits independently. C has distinct nuisance values and scores. The current score loop computes and scores one visit at a time. Shared residual adjustments or common GP groups will need a prediction pass over their dependencies before scoring. The proposed group interface can keep the posterior and sampler contracts. |
+| D04 · Worker-local construction | RunSpec contains the input columns and resolved settings, while native models, compiled bindings and marginal closures are built per evaluator. The fresh-interpreter check reconstructs two engines from plain data with the sources removed. Package import still initializes the legacy setup and wider dependencies. R25 must qualify spawn initialization, thread settings, result ordering, bounded failure/interrupt cleanup and transport. |
+| D05 · Statistical and sampler boundary | Independent prior and likelihood methods use the same canonical coordinates as the scalar posterior and the numeric/optional blob adapter. Gaussian likelihood is normalized and separable in the proof. Priors contribute once per free canonical root. Prior families, their required argument order, draws and transforms belong to the prior migrations. Current normalization implications are recorded below. |
+| D06 · Explicit compatibility | Named-vector comparisons preserve fixture provenance and approved tolerances. The opt-in engine diagnoses active unsupported settings before evaluation. The remaining production scientific families and diagnostics continue on the legacy path and retain their scheduled acceptance tasks. |
+
+### Extensibility and classified findings
+
+| Classification | Evidence and consequence | Disposition |
+| --- | --- | --- |
+| Nonblocking implementation concern | The same-grid multi-planet structural control builds two batman models and two parameter objects with one stellar density and ordered LD slots plus distinct planetary slots. Changes in planet c leave planet b intact. Shared stellar changes reach both, and interleaving restores both base predictions. The visit composer and diagnostic record currently hold one transit, and the transit record carries dataset calibration references. | In R10, group components by dataset and apply calibration once after aggregating contributions. Separate per-dataset calibration from individual model records and retain per-component identities. The existing factory, layout and global callbacks can serve that design. Qualify whole and planet-only multi-planet parity on representative legacy configurations. |
+| Known limitation of the qualified subset | The resolver accepts one or two visits of one target and instrument, with distinct instrument models and shared astrophysics. Different visits and implementations are identified separately from canonical stellar, planetary and instrument parameters. Shared bandpass LD and independent planetary inputs can use existing name bindings. Aliased LD is representable but rejected explicitly by the current factory. | R10 covers further visits/instruments, bandpass LD, aliased LD, calibration and per-planet outputs. R12–R14 extend the component model for eclipse masking and phase contributions, which need explicit flux composition rules. |
+| Nonblocking implementation concern | The proof's visit association and per-visit score loop are intentionally specialized. Component bindings leave room for multiple model instances of one implementation. The current resolved records for transits and Gaussians have no common GP membership or dependency-only observations, and no separate shared residual adjustment stage. | Use R15/R16 for joint LC/RV/IND records, R19–R21 for independent/common covariance groups, and R22/R23 for scheduled ordered residual operations. Declare scored and read datasets independently, including shared hyperparameters without group merger. Qualify common groups against corrected legacy covariance references. |
+| Deferred scientific or architectural development | Currently `ParameterLayout` uses each root's marginal prior to mark a sampled slot. A joint-only coordinate will need free status independent of marginal participation, and a joint density will need its own ordered binding. The bounded normal log density and draws agree on measure only after accounting for the retained mass. | Address joint and transformed terms in R18a/R18b. A future nested sampler can reuse the likelihood and layout after prior normalization, support and transforms have their own acceptance. Preserve the convention in R09. |
+| Nonblocking implementation concern | Legacy setup happens at package import, and the parent resolver temporarily uses shared framework configuration infrastructure. Scientific evaluation owns no such state. Resolved inputs are pickleable within the qualified code/environment, and no durable or portable schema was established. | In R25 initialize via the resolved-data construction boundary and measure fresh-worker imports. Let R26 and R24 handle sampler persistence and analysis compatibility in their own tasks. |
+| Deferred scientific or architectural development | KI-06 affects a HELIOS single-draw initialization with joint priors. Fixed-vector R25 supplies named coordinates, so it has no dependency on that shape issue. | R25a investigates KI-06 for the approved disposition required before R26. R26 retains its independent dependencies on R25 and R25a. |
+
+### R09 statistical conventions
+
+EulerCam jitter is an additive standard deviation in normalized flux. The variance and Gaussian density are defined in the R08 equations above. R09 checks with a rowwise scalar sum that includes `log(2*pi*v)` at every datum. With additive jitter, negating jitter preserves the standalone Gaussian score. Prior support can reject that same sampled point. Canonical fixed values provide physical inputs without marginal density terms, and B's shared free nuisance values contribute one offset prior and one jitter prior. Scalar Uniform and Normal density closures include both support endpoints. The separate legacy array-prior methods have differing endpoint behavior. Qualification uses the scalar closures that actually enter the posterior.
+
+The bounded normal closure computes the ordinary normal density inside the configured support. Its integral is `Z = Phi((upper - mu)/sigma) - Phi((lower - mu)/sigma)`. The EulerCam inclination case has `Z ≈ 0.5`, so the normalized truncated log density is higher by `log(2)`. The existing rejection draws have the conditional distribution. With fixed limits and hyperparameters the constant cancels in within-run Metropolis ratios and the normalized posterior over the same fixed coordinates. A predictive or evidence calculation must use the intended normalized prior measure, especially across different supports or if the support probability depends on other fitted parameters. The density, draws and future prior transformations must use consistent measures in the prior and nested-sampling tasks. [KI-23](KNOWN_ISSUES.md)
+
+Prior failure skips scientific scoring and yields scalar `-inf` or `(-inf, None, None)`. Model rejection with a finite prior yields `(-inf, -inf, prior)`. Standalone likelihood maps invalid transit domain and nonfinite density to `-inf`. Array shape or dtype mismatches raise ValueError. An observed-grid model diagnostic can retain the transit sentinel or raise a geometry exception. Recovery, returned-array ownership, equivalent resolved records and alternating vectors are covered separately.
+
+### Independent scientific results
+
+A uses one 148-row visit and 11 free coordinates. B and C use the same two 148- and 177-row visits, with 11 tied and 13 independent coordinates respectively. The oracle reads explicit physical names and the fixture's prior/calibration declarations. It constructs a fresh batman model from independently calculated eccentricity, periastron angle, inclination and scaled axis. It checks row-ordered transit, mean and residual arrays, each normal/uniform prior formula including support, independent normalized Gaussian scores per visit, joint likelihood, scalar and all three blob fields. The A variant has fixed contamination 0.125 and sampled offset 0.021. R07 retains its dense-grid exposure and fixed-LD tests. R08 retains the all-fixed and free-contamination controls.
+
+| Maximum absolute configured/legacy difference | A | B | C |
+| --- | ---: | ---: | ---: |
+| Transit perturbation, normalized flux | 0 | 0 | 0 |
+| Composed mean and residual, normalized flux | 2.22e-16 | 2.22e-16 | 2.22e-16 |
+| One marginal prior, natural log | 0 | 0 | 0 |
+| Total prior and prior blob, natural log | 3.55e-15 | 3.55e-15 | 7.11e-15 |
+| Single visit likelihood, natural log | 1.18e-11 | 1.46e-11 | 1.27e-11 |
+| Joint likelihood, scalar posterior and their blobs, natural log | 1.18e-11 | 2.55e-11 | 2.00e-11 |
+| Nearby posterior change, natural log | 1.73e-11 | 2.91e-11 | 1.64e-11 |
+
+Across the nine circular, unequal-component eccentric and nearby points, the configured/oracle discrepancies were at most `1.45e-15` for transit, `1.56e-15` for mean or residual, `8.89e-16` for a marginal prior, `1.07e-14` for total prior, `7.28e-12` for a visit score and `1.28e-11` for joint likelihood, scalar or posterior blob. Nearby configured posterior changes were about 2652.51, 5852.68 and 2084.67 natural-log units, agreeing with the independent oracle within `1.10e-11`. The held reference input is illustrative and far from a fitted optimum. The numerical policy is the approved R02/R03 policy.
+
+The deliberate-failure controls detect swapped eccentricity-component binding, shifted composed mean/residual, duplicated total prior, missing Gaussian log variance/normalization and collapsing two visit scores under one visit name. These are comparison-harness controls against real outputs. The independent oracles check the calculations themselves. Other maintained regression coverage detects C nuisance leakage, B shared nuisance failure, transit support, exposure integration, incorrect output order and covariance grouping in the legacy fixtures. Extension tests are still required for multi-planet flux composition, shared GP covariance and shared residual predictions. [R09 qualification tests](../../tests/architecture_refactoring/test_r09_qualification.py)
+
+### Public construction and state isolation
+
+The public test exercises both backend selections on executable configurations, verifies one execution for the configured backend and checks a scalar through the default legacy facade. Unsupported active phase, eclipse, decorrelation, joint prior, GP noise and multiplicative jitter cases raise named diagnostics. Missing required configuration fails without an authoring prompt or file edit, and unknown backend names fail at selection. R05 already qualifies data-dependent executable Python and progressive authoring through the existing facade.
+
+The R08 in-process control denies configuration, file access, registry lookup and source generation, checks earlier arrays and inputs, and checks both call orders. R09 additionally takes independently resolved equivalent records, serializes with standard pickle, removes original files by closing the fixture, and starts a fresh interpreter in an empty directory. With the instrument registry cleared and legacy configuration, data, generated function and input hooks disabled, two engines build their own batman state. Their A/B/A and B/A/B blobs exactly reproduce serial parent results and ordered metadata. Invalid prior rejection followed by valid calls also succeeds. The test starts an ordinary interpreter, and the process pool and sampler remain R25/R26 work. [State-isolation tests](../../tests/architecture_refactoring/test_configured_posterior.py) · [Fresh-interpreter test](../../tests/architecture_refactoring/test_r09_qualification.py)
+
+### Serial performance qualification
+
+Controlled runs used macOS 26.7.3 ARM64, Python 3.11.11, pandas 2.3.3, NumPy 2.1.3, SciPy 1.17.1, Accelerate and batman-package 2.5.3. The five numerical-library thread settings were one and the hash seed was 77. Each configuration used the same hash-verified input files and named float64 vectors for both engines. Benchmarks ran serially before the regression suite. There were five fresh starts per case and backend, ten warm-process builds, and two independent hot runs with seven calibrated batches apiece per operation and regime. Calibration targeted 100 ms per batch. The benchmark alternates backend order and uses the R04/R08 helper for warm timing. The full raw distributions include outliers. [Raw timing samples](../../tests/architecture_refactoring/benchmark_results/r09_eulercam_macos_arm64.json)
+
+The bare interpreter launch median was 17.38 ms (17.33–17.91). Fresh package imports overlapped across backends, with an overall 2.59–3.65 s span. The additional configured modules took about 9 ms by case median. These are new-interpreter imports with a warm filesystem cache. Configuration timings include sixteen legacy executions versus one configured execution. Configured resolution reads each observation table once. Scientific build consumes RunSpec with zero additional reads. The legacy build includes the wider diagnostic function family and loaded the 1-visit and 2-visit tables 17 and 34 times respectively. Standalone staging and Python process teardown are outside the stage table. The construction figures therefore describe different responsibilities. Rows report medians.
+
+| Stage (ms) | A legacy / configured | B legacy / configured | C legacy / configured |
+| --- | ---: | ---: | ---: |
+| Package import, fresh interpreter | 2629.795 / 2642.375 | 2714.513 / 2677.084 | 2813.226 / 2792.886 |
+| Additional configured imports | 0.000 / 8.536 | 0.000 / 9.508 | 0.000 / 8.944 |
+| Configuration and resolution, cold | 19.750 / 16.928 | 32.768 / 31.096 | 32.397 / 30.309 |
+| Script execution within cold resolution | 6.027 / 0.419 | 6.991 / 0.500 | 7.110 / 0.505 |
+| Scientific build, cold | 14.758 / 0.254 | 25.651 / 0.345 | 25.950 / 0.341 |
+| First scalar evaluation after build | 0.094 / 0.077 | 0.151 / 0.144 | 0.146 / 0.125 |
+| Configuration and resolution, warm | 20.497 / 16.750 | 32.703 / 29.894 | 32.677 / 29.447 |
+| Scientific build, warm | 13.724 / 0.223 | 23.591 / 0.285 | 24.782 / 0.289 |
+
+In the warmed table, each backend starts in its native global sampler order. Each legacy complete posterior takes that order directly. The legacy model receives a precomputed positional gather because it takes a narrower vector. Its separate projection control measures that gather. The configured projection control includes all three actual per-visit gathers and physical expansions (transit, baseline, jitter). It estimates about 5.5–6.0% of the alternating scalar cost and 10.8–11.0% of the repeated scalar cost. Those controls have different contents. Configured model timing includes the transit and baseline bindings. Legacy and configured likelihood timing includes the scientific mean and Gaussian score. The full scalar and blob timings are matched workloads. The timed callback call and vector selection are common to both backends. Brackets give full pooled batch ranges for the posterior rows. The raw samples give per-operation spread and individual calibrated iteration counts.
+
+| Repeat (µs/call) | A legacy / configured | B legacy / configured | C legacy / configured |
+| --- | ---: | ---: | ---: |
+| Projection | 0.33 / 2.17 | 0.32 / 4.12 | 0.32 / 4.13 |
+| Model | 10.39 / 10.59 | 17.83 / 21.12 | 17.95 / 21.09 |
+| Prior | 2.59 / 2.80 | 2.57 / 2.78 | 2.92 / 3.13 |
+| Likelihood | 25.12 / 17.36 | 43.93 / 34.37 | 44.86 / 34.33 |
+| Scalar | 28.88 [28.67–29.31] / 20.10 [19.91–38.19] | 48.60 [47.99–74.18] / 37.36 [36.95–38.29] | 48.81 [47.97–69.32] / 38.17 [37.43–41.82] |
+| Blob | 28.75 [28.25–29.59] / 20.28 [19.74–34.02] | 48.05 [47.63–49.09] / 37.56 [36.72–102.91] | 49.25 [48.50–50.20] / 38.13 [37.75–38.73] |
+
+| Alternate (µs/call) | A legacy / configured | B legacy / configured | C legacy / configured |
+| --- | ---: | ---: | ---: |
+| Projection | 0.32 / 2.18 | 0.32 / 4.09 | 0.32 / 4.09 |
+| Model | 26.56 / 26.77 | 53.99 / 57.23 | 53.86 / 57.65 |
+| Prior | 2.59 / 2.79 | 2.57 / 2.79 | 2.91 / 3.13 |
+| Likelihood | 41.39 / 33.42 | 80.28 / 70.95 | 80.64 / 70.65 |
+| Scalar | 45.23 [44.82–45.85] / 36.52 [36.15–36.79] | 84.69 [84.03–97.90] / 74.13 [73.52–148.23] | 84.44 [84.18–85.42] / 74.33 [73.85–92.38] |
+| Blob | 45.13 [44.35–45.95] / 36.29 [36.08–36.82] | 84.83 [83.99–139.69] / 74.13 [73.24–75.40] | 84.82 [83.92–334.82] / 74.37 [73.54–76.61] |
+
+Both complete posterior interfaces met the serial objective on these fixtures. Pooled medians improved by about 12–20% with alternating vectors and 22–30% with repeated vectors. Each individual run's median showed an improvement despite wide occasional outliers. Standalone priors had a small repeatable slowdown of roughly 0.2 µs (pooled 7–9%). The standalone two-visit mean was 16–19% slower in repeated-vector runs (about 3.2 µs) and 5.5–7.6% slower on alternation. A's mean stayed within about 2.5%. Repeated points exercise batman's separation cache, so binding and composition form a larger fraction of a short evaluation.
+
+The generated Gaussian path gathers by instrument model and formats group parameters, predictions and dataset arguments. It computes quoted error squared and jitter squared on each call, then takes a square root and scores with the resulting standard deviation. It concatenates observation, simulated and error arrays in the generated contribution. The configured Gaussian binds observations at build time, caches quoted error squared, evaluates directly in variance, and calls the simple visit term with already-associated arrays. The arithmetic intervention on identical frozen predictions independently toggled quoted-variance caching and the variance formula. All four variants agreed within the approved Gaussian tolerances. Pooled medians are shown below. [Legacy noise grouping and error calculation](../../lisa/posterior/core/likelihood/gaussian_noisemodels.py#L175) · [Legacy normalization emitter](../../lisa/posterior/core/likelihood/gaussian_noisemodelconfiguration.py#L137) · [Configured Gaussian](../../lisa/posterior/core/likelihood/configured_gaussian.py)
+
+| Gaussian control, µs/call | A | B | C |
+| --- | ---: | ---: | ---: |
+| Recomputed quoted variance, square-root form | 5.52 | 10.99 | 11.09 |
+| Recomputed quoted variance, direct variance | 4.99 | 9.85 | 10.02 |
+| Precomputed quoted variance, square-root form | 5.26 | 10.44 | 10.43 |
+| Precomputed quoted variance, direct variance | 4.77 | 9.28 | 9.29 |
+
+Together the two arithmetic changes saved about 0.75 µs for A and 1.70–1.80 µs for B/C in the frozen-prediction control. Both interventions contributed. The whole alternating likelihood gap was about 8–10 µs, so this control explains only part of it. The source trace shows that the configured path avoids the legacy group-formatting and concatenation and changes where validation runs. Timing was insufficient to apportion the remainder among those changes. These data apply to the qualified independent Gaussian workloads. R28 covers release and cross-platform performance.
+
+The targeted B/C profiling run kept the same native geometry, flux and baseline composition, while substituting pre-expanded transit inputs at the validated fixed point. Its predictions were exactly equal to those of the ordinary configured model. The isolated prior control kept the same scalar marginal closures and bypassed only the global vector validation. The values below are medians with full ranges from two seven-batch runs per case. [Profile samples](../../tests/architecture_refactoring/benchmark_results/r09_model_profile_macos_arm64.json)
+
+| Repeated-vector profile (µs/call) | B | C |
+| --- | ---: | ---: |
+| Legacy model | 17.64 [17.32–22.65] | 17.64 [17.49–17.84] |
+| Configured model | 20.88 [20.51–21.45] | 20.68 [20.40–21.14] |
+| Configured model with pre-expanded transit inputs | 19.58 [19.35–19.84] | 19.53 [19.23–21.59] |
+| Legacy prior | 2.58 [2.53–2.92] | 2.92 [2.89–2.96] |
+| Configured prior | 2.74 [2.71–3.98] | 3.09 [3.05–3.12] |
+| Configured prior with input validation bypassed | 2.59 [2.56–2.64] | 2.93 [2.90–3.37] |
+
+Pre-expansion accounts for about 1.15–1.30 µs of the roughly 3 µs standalone model gap. The ablation leaves the configured per-visit baseline binding, geometry/domain checks and native update path in place. The residual gap is unresolved at the individual-operation level. The prior control attributes most of its small gap to input validation. The standalone model result is a nonblocking **performance concern**. Reassess it when R10 changes the composer and in R28's controlled suite. No optimization was required for the serial posterior performance gate. [KI-24](KNOWN_ISSUES.md)
+
+### Maintained suite, references and reproduction
+
+Both pandas 2.3.3 and 3.0.0 passed **51 maintained tests**. Five new R09 cases cover scientific parity and controls, public selection and diagnostics, nonzero contamination and offset composition, bounded normal support and normalization, and fresh-interpreter reconstruction. The existing same-grid two-planet test now verifies shared stellar changes and chronological restoration as well. The historical tests retain their existing dispositions.
+
+The corrected legacy reports matched each other and the approved R15b SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. From the original trees, the R01 report matched the committed historical reference (SHA-256 `eb1ca04c79bdc6abb6bc751c3d4fd6ebfd39c3c7582707241e67ebf0f747c2fc`) and the R15a experiment matched its accepted output (SHA-256 `427a10968943ece7e675fd63e2f9302865ab05161cfbbe97797f0911718d358b`). These are legacy reproduction checks. The configured A/B/C results use the independent qualification command and tests above. The R03 fixtures and input manifests, R01/R15b references and numerical tolerances retain their provenance.
+
+Use the same qualified macOS ARM64 Python and pandas overlays as R04b. The sandboxed run used a small ArviZ cache adapter in scratch so importing the package did not write into the user cache. These commands recreate that environment. [R04b setup](#reproduce-r04b)
+
+```sh
+r09_root=$PWD
+r09_dir=$(mktemp -d /private/tmp/lisa-r09.XXXXXX)
+r09_python=/opt/homebrew/anaconda3/envs/lisa-dev/bin/python
+r09_pandas2=/opt/homebrew/anaconda3/pkgs/pandas-2.3.3-py311h3f644e9_1/lib/python3.11/site-packages
+r09_pandas3=/opt/homebrew/anaconda3/pkgs/pandas-3.0.0-py311h3f644e9_0/lib/python3.11/site-packages
+
+export MPLCONFIGDIR="$r09_dir/mpl" NUMBA_CACHE_DIR="$r09_dir/numba" XDG_CACHE_HOME="$r09_dir/cache"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=77 LOGURU_LEVEL=WARNING
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+mkdir -p "$r09_dir/bootstrap" "$r09_dir/historical" "$r09_dir/pre-fix"
+cat > "$r09_dir/bootstrap/sitecustomize.py" <<'PY'
+import os
+from pathlib import Path
+import platformdirs
+
+_original = platformdirs.user_cache_dir
+
+def _user_cache_dir(appname=None, *args, **kwargs):
+    if appname == "arviz":
+        return str(Path(os.environ["XDG_CACHE_HOME"]) / "arviz")
+    return _original(appname, *args, **kwargs)
+
+platformdirs.user_cache_dir = _user_cache_dir
+PY
+
+export PYTHONPATH="$r09_root:$r09_dir/bootstrap:$r09_pandas2"
+"$r09_python" -m tests.architecture_refactoring.benchmark_r09 > "$r09_dir/benchmark.json"
+"$r09_python" -m unittest -v tests.architecture_refactoring.test_r09_qualification
+"$r09_python" -m tests.architecture_refactoring.test_r09_qualification > "$r09_dir/science.json"
+for r09_round in 1 2; do
+  for r09_case in B C; do
+    "$r09_python" -m tests.architecture_refactoring.benchmark_r09 --model-profile "$r09_case" \
+      > "$r09_dir/profile-$r09_case-$r09_round.json"
+  done
+done
+
+for r09_version in 2.3.3 3.0.0; do
+  r09_overlay=$r09_pandas2
+  if [ "$r09_version" = 3.0.0 ]; then
+    r09_overlay=$r09_pandas3
+  fi
+  export PYTHONPATH="$r09_root:$r09_dir/bootstrap:$r09_overlay"
+  "$r09_python" -m unittest discover -s tests/architecture_refactoring -t .
+  "$r09_python" -m tests.architecture_refactoring.reader_compatibility --reference corrected \
+    > "$r09_dir/corrected-$r09_version.json"
+done
+cmp "$r09_dir/corrected-2.3.3.json" "$r09_dir/corrected-3.0.0.json"
+
+git archive 68bc766 | tar -xf - -C "$r09_dir/historical"
+git archive ebc2911 | tar -xf - -C "$r09_dir/pre-fix"
+(
+  cd "$r09_dir/historical" || exit
+  export PYTHONPATH="$PWD:$r09_dir/bootstrap:$r09_pandas2"
+  "$r09_python" -m tests.architecture_refactoring.legacy_reference > "$r09_dir/r01.json"
+)
+cmp tests/architecture_refactoring/qualified_reference.json "$r09_dir/r01.json"
+(
+  cd "$r09_dir/pre-fix" || exit
+  export PYTHONPATH="$PWD:$r09_dir/bootstrap:$r09_pandas2"
+  "$r09_python" -m tests.architecture_refactoring.rv_orbital_convention > "$r09_dir/r15a.json"
+)
+shasum -a 256 "$r09_dir/r01.json" "$r09_dir/r15a.json" "$r09_dir/corrected-2.3.3.json"
+```
+
+### R09 gate recommendation
+
+**B. R09 passes with explicitly documented nonblocking limitations and R25 can be authorized.** The review found no blocking scientific or architectural defect in the qualified slice. It established a reconstructible serial evaluator, deterministic data-only inputs, an importable builder and scalar/blob contracts. R25 must still demonstrate actual spawn with two distinct workers, bounded failures and cleanup, and a task payload independent of observation count. R25a's KI-06 disposition applies to R26, which must separately qualify sampler initialization, persistence and restart. The narrower standalone model slowdown, finite-support prior normalization and scientific extrapolations remain recorded above. The existing production driver keeps its legacy backend. R09 ends here pending owner approval and separate authorization.
