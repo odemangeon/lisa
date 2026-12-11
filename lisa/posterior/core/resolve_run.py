@@ -125,11 +125,18 @@ def _check_scope(sections: dict) -> None:
     """
     if "l_dataset" in sections:
         datasets = sections["l_dataset"]
-        if not isinstance(datasets, list) or len(datasets) != 1 or not isinstance(datasets[0], str):
-            raise ValueError("R05 requires l_dataset to contain one light-curve filename.")
-        valid, dataset_class = _manager.validate_dataset_filename(Path(datasets[0]).name)
-        if not valid or dataset_class is not _manager.get_dataset_subclass("LC"):
-            raise ValueError(f"R05 requires one standard LC dataset, got {datasets[0]!r}.")
+        if (not isinstance(datasets, list) or not 1 <= len(datasets) <= 2
+                or not all(isinstance(dataset, str) for dataset in datasets)):
+            raise ValueError("l_dataset must contain one or two light-curve filenames.")
+        names = set()
+        for dataset in datasets:
+            filename = Path(dataset).name
+            valid, dataset_class = _manager.validate_dataset_filename(filename)
+            if not valid or dataset_class is not _manager.get_dataset_subclass("LC"):
+                raise ValueError(f"Expected a standard LC dataset, got {dataset!r}.")
+            names.add(_manager.dataset_name_from_file_name(filename))
+        if len(names) != len(datasets):
+            raise ValueError("l_dataset contains duplicate light-curve identities.")
 
     if sections.get("data_folder") is not None:
         folder = sections["data_folder"]
@@ -269,15 +276,18 @@ def _prior_argument(value: object) -> PriorValue:
     raise ValueError(f"R05 prior arguments require numeric values, got {value!r}.")
 
 
-def _parameter_specs(model: Core_Model, inputs: dict[str, Parameter]) -> tuple[ParameterSpec, ...]:
+def _parameter_specs(
+    model: Core_Model, inputs_by_visit: list[dict[str, Parameter]],
+) -> tuple[ParameterSpec, ...]:
     """Resolve local Parameter identities to canonical names and metadata.
 
     Parameters
     ----------
     model : Core_Model
         Loaded legacy model, used to check coverage of active main parameters.
-    inputs : dict of str to Parameter
-        Scientific roles and their source parameters. No vector slots are used.
+    inputs_by_visit : list of dict of str to Parameter
+        Science roles and source parameters for each visit. Reuse of the
+        same legacy Parameter for the same role denotes shared astrophysics.
 
     Returns
     -------
@@ -290,10 +300,22 @@ def _parameter_specs(model: Core_Model, inputs: dict[str, Parameter]) -> tuple[P
         If identities are ambiguous, a relationship is unsupported, an active
         parameter is unrepresented or a fixed parameter lacks a numeric value.
     """
-    by_name = {_name(parameter): (role, parameter) for role, parameter in inputs.items()}
-    active = {_name(parameter) for parameter in model.get_list_params(main=True, recursive=True, no_duplicate=False)}
-    if len(by_name) != len(inputs) or set(by_name) != active:
-        raise ValueError(f"R05 cannot resolve ambiguous or unrepresented main parameters: {sorted(active ^ set(by_name))}.")
+    by_name = {}
+    for inputs in inputs_by_visit:
+        for role, parameter in inputs.items():
+            name = _name(parameter)
+            existing = by_name.get(name)
+            if existing is not None and (existing[0] != role or existing[1] is not parameter):
+                raise ValueError(f"Ambiguous parameter registration for {name!r}.")
+            by_name[name] = (role, parameter)
+    active = set()
+    for parameter in model.get_list_params(main=True, recursive=True, no_duplicate=False):
+        name = _name(parameter)
+        if name in by_name and by_name[name][1] is not parameter:
+            raise ValueError(f"Ambiguous main parameter identity {name!r}.")
+        active.add(name)
+    if set(by_name) != active:
+        raise ValueError(f"Unrepresented main parameter identities: {sorted(active ^ by_name.keys())}.")
 
     records = []
     for name, (role, parameter) in sorted(by_name.items()):
@@ -319,29 +341,32 @@ def _parameter_specs(model: Core_Model, inputs: dict[str, Parameter]) -> tuple[P
     return tuple(records)
 
 
-def _snapshot(configured: Posterior, sections: dict) -> RunSpec:
-    """Extract owned records from the validated single-visit configuration.
+def _snapshot_visit(
+    model: Core_Model, dataset: Core_DatasetTimeSeries, sections: dict,
+) -> tuple[DatasetSpec, TransitSpec, GaussianSpec, dict[str, Parameter]]:
+    """Extract the observation, selected components and parameters for one visit.
 
     Parameters
     ----------
-    configured : Posterior
-        Transient legacy configuration state before scientific function creation.
+    model : Core_Model
+        Validated, parameterized legacy model.
+    dataset : Core_DatasetTimeSeries
+        Public-reader dataset with an assigned instrument model.
     sections : dict
         Original section values, used where legacy loaders omit option checks.
 
     Returns
     -------
-    RunSpec
-        Resolved data, options, parameter identities and priors.
+    tuple
+        Observation, transit and Gaussian records, followed by legacy
+        Parameter objects by scientific role for build-time identity checks.
 
     Raises
     ------
     ValueError
         If the configured models or numerical options exceed R05 support.
     """
-    model = configured.model
-    dataset, = configured.dataset_db.get_datasets()
-    inst, = model.get_instmodel_objs(inst_fullcat="LC")
+    inst = model.get_instmod(dataset.dataset_name)
     star_name, = model.stars
     planet_name, = model.planets
     lc = model.get_instcat_model("LC")
@@ -370,7 +395,7 @@ def _snapshot(configured: Posterior, sections: dict) -> RunSpec:
     if star_polynomial and star_polynomial["do"]:
         raise ValueError("R05 does not support an active stellar flux polynomial.")
     exposure = sections["SuperSamps_LC"]
-    if set(exposure) != {inst.full_name} or set(exposure[inst.full_name]) != {"supersamp", "exptime"}:
+    if inst.full_name not in exposure or set(exposure[inst.full_name]) != {"supersamp", "exptime"}:
         raise ValueError("R05 requires supersamp and exptime for the selected instrument model.")
     supersampling = lc.SSE4instmodfname.get_supersamp(inst.full_name)
     exptime = lc.SSE4instmodfname.get_exptime(inst.full_name)
@@ -401,11 +426,9 @@ def _snapshot(configured: Posterior, sections: dict) -> RunSpec:
     if offset and offset["do"]:
         inputs["DeltaF"] = inst.parameters["DeltaF"]
 
-    return RunSpec(
-        object_name=configured.object_name,
-        model_category=model.category,
-        datasets=(_observation(dataset, inst.full_name, exptime),),
-        transit=TransitSpec(
+    return (
+        _observation(dataset, inst.full_name, exptime),
+        TransitSpec(
             dataset=dataset.dataset_name, star=star_name, planet=planet_name,
             orbital_model=orbit.model_name, transit_model=transit.model_name, category=transit.category,
             eccentricity_format=orbit.parametrisation["ew_format"], inclination_format=orbit.parametrisation["inc_format"],
@@ -420,11 +443,62 @@ def _snapshot(configured: Posterior, sections: dict) -> RunSpec:
                 for key, value in sorted(transit.TransitModel_kwargs.items())
             ),
         ),
-        gaussian=GaussianSpec(
+        GaussianSpec(
             dataset.dataset_name, inst.full_name, gaussian.category, _name(jitter),
             gaussian.jitter_type, gaussian.log10jitter, gaussian.use_Baluevfactor,
         ),
-        parameters=_parameter_specs(model, inputs),
+        inputs,
+    )
+
+
+def _snapshot(configured: Posterior, sections: dict) -> RunSpec:
+    """Build ordered visit records and consolidate their scientific identities.
+
+    Parameters
+    ----------
+    configured : Posterior
+        Transient legacy state before scientific function creation.
+    sections : dict
+        Independently owned source sections used for proof-scope checks.
+
+    Returns
+    -------
+    RunSpec
+        Observation, model and parameter records for the supported visit set.
+
+    Raises
+    ------
+    ValueError
+        If the paired visits require separate astrophysics or unsupported
+        instrument-model membership.
+    """
+    model = configured.model
+    # Follow the configuration list even if a database groups datasets by instrument.
+    by_name = {dataset.dataset_name: dataset for dataset in configured.dataset_db.get_datasets()}
+    ordered = tuple(by_name[_manager.dataset_name_from_file_name(Path(path).name)]
+                    for path in sections["l_dataset"])
+    instruments = {model.get_instmod(dataset.dataset_name).full_name for dataset in ordered}
+    if len(ordered) == 2:
+        first, second = ordered
+        if first.instrument is not second.instrument or first.object_name != second.object_name or len(instruments) != 2:
+            raise ValueError("Two visits require one target and instrument with distinct instrument models.")
+    if set(sections["SuperSamps_LC"]) != instruments:
+        raise ValueError("SuperSamps_LC must cover the selected instrument models.")
+
+    visits = [_snapshot_visit(model, dataset, sections) for dataset in ordered]
+    if len(visits) == 2:
+        first_inputs, second_inputs = visits[0][3], visits[1][3]
+        # Both views must read the same physical orbital, radius and LD inputs.
+        for role in first_inputs.keys() - {"contam", "jitter", "DeltaF"}:
+            if first_inputs[role] is not second_inputs.get(role):
+                raise ValueError(f"Two visits require shared astrophysical input {role!r}.")
+    return RunSpec(
+        object_name=configured.object_name,
+        model_category=model.category,
+        datasets=tuple(visit[0] for visit in visits),
+        transits=tuple(visit[1] for visit in visits),
+        gaussians=tuple(visit[2] for visit in visits),
+        parameters=_parameter_specs(model, [visit[3] for visit in visits]),
     )
 
 
@@ -441,8 +515,8 @@ def resolve_run(config_path: str | Path) -> RunSpec:
     Returns
     -------
     RunSpec
-        Self-contained scientific inputs for one batman transit and one
-        Gaussian light curve. Standard pickle can reconstruct this result
+        Self-contained scientific inputs for one or two Gaussian light curves
+        of the same batman transit. Standard pickle can reconstruct this result
         independently of the configuration and observation files.
 
     Raises
@@ -451,7 +525,7 @@ def resolve_run(config_path: str | Path) -> RunSpec:
         If the configuration file does not exist.
     ValueError
         If a required configuration section, loader prerequisite, data input
-        or setting is invalid or outside the supported R05 slice.
+        or setting is invalid or outside the supported transit slice.
     """
     path = Path(config_path).expanduser().resolve()
     if not path.is_file():

@@ -151,7 +151,7 @@ class ParameterSpec:
 
 @dataclass(frozen=True)
 class TransitSpec:
-    """Selected mean model for the single light curve.
+    """Selected mean model for one light curve.
 
     Attributes
     ----------
@@ -233,7 +233,7 @@ class GaussianSpec:
 
 @dataclass(frozen=True)
 class RunSpec:
-    """Resolved scientific inputs for one batman transit with Gaussian noise.
+    """Resolved batman transit and Gaussian inputs for one or two visits.
 
     Attributes
     ----------
@@ -241,10 +241,10 @@ class RunSpec:
         Configured system and model category.
     datasets : tuple of DatasetSpec
         Observation records in the configured order.
-    transit : TransitSpec
-        Active mean model, orbit, and linked instrument effects.
-    gaussian : GaussianSpec
-        Active uncertainty model and dataset membership.
+    transits : tuple of TransitSpec
+        Active mean model, orbit and linked instrument effects per dataset.
+    gaussians : tuple of GaussianSpec
+        Active uncertainty model per dataset. Both tuples follow dataset order.
     parameters : tuple of ParameterSpec
         Definitions sorted by identity. This order has no sampling or
         evaluation semantics.
@@ -258,6 +258,40 @@ class RunSpec:
     object_name: str
     model_category: str
     datasets: tuple[DatasetSpec, ...]
-    transit: TransitSpec
-    gaussian: GaussianSpec
+    transits: tuple[TransitSpec, ...]
+    gaussians: tuple[GaussianSpec, ...]
     parameters: tuple[ParameterSpec, ...]
+
+    @property
+    def transit(self) -> TransitSpec:
+        """Return the single-visit transit record.
+
+        Returns
+        -------
+        TransitSpec
+            Mean model for a single-visit run.
+
+        Raises
+        ------
+        ValueError
+            If the run contains multiple visit records.
+        """
+        transit, = self.transits
+        return transit
+
+    @property
+    def gaussian(self) -> GaussianSpec:
+        """Return the single-visit uncertainty record.
+
+        Returns
+        -------
+        GaussianSpec
+            Uncertainty model for a single-visit run.
+
+        Raises
+        ------
+        ValueError
+            If the run contains multiple visit records.
+        """
+        gaussian, = self.gaussians
+        return gaussian
