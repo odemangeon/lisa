@@ -35,6 +35,15 @@ term = group.log_likelihood(group_free_values, predictions)
 
 The global likelihood owns this sequence. A composer supplies reference levels and insertion order. Each group consumes only the observation indices and parameter slots it declared at build time. Provide per-component and arbitrary-grid predictions through the facade as their scientific paths migrate.
 
+
+### R05 single-transit configuration boundary
+
+`lisa.posterior.core.resolve_run.resolve_run(path)` is an opt-in entry point for a complete Python configuration. It executes the file once in the caller's working directory. Legacy section loaders validate copies of the recognized dictionaries and resolve instrument assignments and parameters. The standard LC reader snapshots the selected observation table. A missing section yields an error. Users can continue to generate sections with `Posterior.configure_posterior`.
+
+`RunSpec` owns the native columns as immutable buffers and exposes read-only NumPy views. It retains the observation order, dataset and instrument-model identities, flux uncertainties, time reference and configured exposure. It records the selected batman orbit and transit, quadratic limb darkening, contamination, optional constant instrument offset and one additive Gaussian term. Parameter records preserve their local and canonical identities, scientific units, fixed values and resolved normal or uniform prior arguments. Simple aliases share their canonical value and prior. Records are sorted by identity for reproducibility. Layout slots are a separate R06 responsibility.
+
+The standard-pickle load is the plain-data reconstruction path. It requires the installed record classes and the payload. Scientific construction will consume these records without running the configuration, reading the observations again or consulting mutable legacy registries. R05 retains only the single-transit slice and reports unsupported active settings. [R05 qualification](VALIDATION.md#r05-resolved-configuration)
+
 ## Four evaluations, from configuration to result
 
 The following is interface pseudocode. Model names represent existing scientific choices. Names of the builders are proposals.

@@ -407,3 +407,30 @@ python -m tests.architecture_refactoring.reader_compatibility --reference correc
 ```
 
 For historical verification on pandas 2.3.3, the unchanged `python -m tests.architecture_refactoring.legacy_reference` reproduced `qualified_reference.json` byte for byte from the R04b `68bc766` archive. The unchanged `python -m tests.architecture_refactoring.rv_orbital_convention` from the `ebc2911` archive reproduced the pre-fix R15a JSON byte for byte. Run the latter from its pre-fix tree because it explicitly characterizes the swapped RV output. The corrected tree uses the same oracle in maintained passing tests.
+
+## R05 resolved configuration
+
+R05 qualifies the internal `resolve_run(config_path) -> RunSpec` entry point on the hash-verified single-visit EulerCam fixture. The resolver executes the Python file once per invocation in the caller's working directory. Legacy loaders check independent copies of its recognized sections and resolve the dataset, model, prior and parameter assignments. The resolver reads the selected table with the public LC reader and snapshots its columns in reader order. The original EulerCam fixture and numerical reference inputs are unchanged.
+
+- The snapshot matches every legacy observation column, its numeric dtype, the uncertainty column, native time reference and configured exposure. It records the dataset and instrument-model associations, the named batman orbit and transit, quadratic LD coefficient order, contamination, constant instrument offset and one additive Gaussian jitter model.
+- The eleven free identities and fixed contamination match the qualified fixture. Physical metadata specifies days for period and inferior-conjunction epoch, solar density for stellar density, and normalized flux for the offset and jitter. Every marginal prior category and argument agrees with the legacy loaded parameter. A variant ties the two limb-darkening inputs through one canonical parameter and retains a nonzero fixed contamination value.
+- A Python variant reads the actual observations through LISA during execution, uses NumPy scalars for data-dependent prior arguments and supplies computed integration settings and explicit batman options. Two independent resolutions return equivalent records with different owned buffers. The execution counter advances once per call. Configuration dictionaries, the input table, source files and shared LISA instrument registrations retain their earlier contents.
+- Standard pickle restores the RunSpec in a fresh process with a different working directory after the configuration and observations have been removed. The consumer accesses observation values, assignments, model settings and priors while configuration execution, reader calls and prompts are instrumented to fail. The returned records are equivalent, their buffers are read-only and the consumer directory stays empty.
+- The public authoring test completes a file with a missing joint-prior section and successfully rereads it. This exposed an existing retry call to a missing instance method after appending the section. R05 routes that call through the existing configuration source. Noninteractive resolution of the incomplete input reports the missing section and performs no authoring.
+- KI-12 remains a legacy file-schema requirement. An empty GP1D mapping passes schema validation and supplies no resolved parameter or uncertainty term. The test removes the key, supplies a nonempty value and selects GP noise to verify the respective diagnostics.
+- The regular package setup registers LC and seeds its instrument bucket. EulerCam first use then succeeds with a private default registration. A synthetic empty registry exercises the KI-14 resolver diagnostic. A synthetic registered LC category without instrument instances reaches KI-18 through `Posterior.configure_posterior` and raises `KeyError`. The resolver reports the missing setup before ingestion. The public manager behavior is retained. [Issue register](KNOWN_ISSUES.md)
+- Unsupported settings are rejected, including multiple visits, GP noise, active occultation, phase curves or decorrelation, joint priors and higher-order polynomials. Multiplicative jitter is outside R05. The legacy Gaussian loader validates the option without assigning it, so the resolver checks the requested setting as well as the loaded model to avoid silently substituting additive jitter. R11 owns qualification of the other standard Gaussian forms.
+
+### Results and reproduction
+
+Implementation checkpoint `b1bbc84`. On macOS ARM64, Python 3.11.11, NumPy 2.1.3 and SciPy 1.17.1, the maintained suite passed 25 tests on pandas 2.3.3 and 25 on pandas 3.0.0. Seven tests exercise R05. The corrected-reference command succeeded on both overlays and produced byte-identical results to the R15b qualification reports. Both reports have SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. The historical R01 runner and report, corrected R15b reference and numerical tolerances have no changes in this task. Known legacy generation diagnostics and the RadVel fallback remain visible in the maintained checks. [R05 tests](../../tests/architecture_refactoring/test_resolve_run.py)
+
+Use the qualified Python, pandas package overlays and environment settings in [Reproduce R04b](#reproduce-r04b). Run the following from the R05 checkout with each overlay on `PYTHONPATH`. Use a distinct report path for each overlay, then compare the files with `cmp`.
+
+```sh
+python -m unittest -v tests.architecture_refactoring.test_resolve_run
+python -m unittest discover -s tests/architecture_refactoring -t .
+python -m tests.architecture_refactoring.reader_compatibility --reference corrected > /tmp/lisa-r05.json
+```
+
+The sandboxed runs redirected ArviZ's macOS per-user warning cache to the writable scratch cache with a temporary `sitecustomize.py` adapter for `platformdirs.user_cache_dir("arviz", "arviz")`. This was a process environment adjustment outside the checkout.
