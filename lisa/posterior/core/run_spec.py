@@ -1,0 +1,263 @@
+"""Plain scientific configuration for the single-transit proof of concept.
+
+The records own observation columns and carry scalar settings and parameter
+identities. They are standard-picklable and independent of configuration files,
+legacy model instances and generated scientific functions.
+"""
+
+from dataclasses import dataclass, field
+
+import numpy as np
+from numpy.typing import NDArray
+
+
+PriorValue = int | float | None | tuple[int | float | None, ...]
+
+
+@dataclass(frozen=True, init=False)
+class ObservationColumn:
+    """One native observation column in row order.
+
+    Attributes
+    ----------
+    name : str
+        Column name from the public reader.
+    values : ndarray, shape (n_observations,)
+        Read-only view of the owned data. The native numeric dtype is
+        preserved. Units for scored columns are specified by the dataset.
+    """
+
+    name: str
+    _data: bytes = field(repr=False)
+    _dtype: str
+
+    def __init__(self, name: str, values: NDArray) -> None:
+        """Copy values into an immutable buffer independent of the source.
+
+        Parameters
+        ----------
+        name : str
+            Public-reader column name.
+        values : ndarray, shape (n_observations,)
+            Numeric or text values in observation order.
+
+        Raises
+        ------
+        ValueError
+            If the shape or dtype cannot represent a scalar column.
+        """
+        if values.ndim != 1 or values.dtype.kind not in "biufU":
+            raise ValueError(f"{name}: expected a one-dimensional numeric or text column")
+        object.__setattr__(self, "name", name)
+        object.__setattr__(self, "_data", values.tobytes())
+        object.__setattr__(self, "_dtype", values.dtype.str)
+
+    @property
+    def values(self) -> NDArray:
+        """Expose a NumPy view without copying the immutable data.
+
+        Returns
+        -------
+        ndarray, shape (n_observations,)
+            Read-only values in their stored dtype and row order.
+        """
+        return np.frombuffer(self._data, dtype=self._dtype)
+
+
+@dataclass(frozen=True)
+class DatasetSpec:
+    """A light curve and its assignment to an instrument model.
+
+    Attributes
+    ----------
+    name, filename, object_name : str
+        Canonical dataset identity, input basename and observed target.
+    instrument_category, instrument_name, instrument_model : str
+        Legacy category, instrument identity and assigned full model name.
+    visit : int
+        Visit number from the dataset identity.
+    columns : tuple of ObservationColumn
+        All columns in reader order, including auxiliary columns and the
+        instrument flag supplied by the reader.
+    time_column, flux_column, uncertainty_column : str
+        Scored column names. Times are native days without a zero point
+        conversion. Flux and its quoted standard deviation are in
+        normalized-flux units.
+    time_reference_days : float
+        Earliest observation, the legacy dataset time reference.
+    exposure_days : float or None
+        Configured integration duration, distinct from the sampling cadence.
+    """
+
+    name: str
+    filename: str
+    object_name: str
+    instrument_category: str
+    instrument_name: str
+    instrument_model: str
+    visit: int
+    columns: tuple[ObservationColumn, ...]
+    time_column: str
+    flux_column: str
+    uncertainty_column: str
+    time_reference_days: float
+    exposure_days: float | None
+
+
+@dataclass(frozen=True)
+class PriorSpec:
+    """A legacy marginal prior family and its resolved named arguments.
+
+    Attributes
+    ----------
+    category : str
+        Identifier of the distribution, including its legacy density and
+        normalization conventions.
+    arguments : tuple of (str, scalar or tuple)
+        Named arguments in the parameter's units. Bounded normal limits
+        retain their lower, upper order.
+    """
+
+    category: str
+    arguments: tuple[tuple[str, PriorValue], ...]
+
+
+@dataclass(frozen=True)
+class ParameterSpec:
+    """One named scientific input and its canonical value identity.
+
+    Attributes
+    ----------
+    name, canonical_name : str
+        Local fully qualified identity and the identity supplying its value.
+        These coincide for an independent parameter. An alias shares the
+        canonical parameter's value and prior.
+    meaning, unit : str
+        Scientific role and physical unit of the local input.
+    fixed_value : int, float or None
+        Configured constant on a canonical fixed parameter.
+    prior : PriorSpec or None
+        Density on a canonical free parameter. Aliases and fixed parameters
+        carry no independent density.
+    """
+
+    name: str
+    canonical_name: str
+    meaning: str
+    unit: str
+    fixed_value: int | float | None = None
+    prior: PriorSpec | None = None
+
+
+@dataclass(frozen=True)
+class TransitSpec:
+    """Selected mean model for the single light curve.
+
+    Attributes
+    ----------
+    dataset, star, planet : str
+        Light curve, host star and transiting planet identities.
+    orbital_model, transit_model, category : str
+        Configured orbital and transit model names and their implementation.
+    eccentricity_format, inclination_format : str
+        Sampled orbit conventions. The qualified case uses e*cos(omega),
+        e*sin(omega) and cos(i).
+    use_a_over_r, use_inferior_conjunction : bool
+        Whether a/Rstar is supplied directly and which epoch convention is
+        selected. In the qualified case a/Rstar is derived from the orbit
+        and stellar density, and the epoch denotes inferior conjunction.
+    orbital_parameters : tuple of (str, str)
+        Orbit input role and parameter identity pairs. These are names
+        without evaluation indices or a required vector order.
+    radius_ratio, contamination, flux_offset : str or None
+        Identities of the radius ratio, third-light fraction and constant
+        instrumental offset. An absent offset denotes a disabled component.
+    limb_darkening_model, limb_darkening_law : str
+        Selected configuration identity and law.
+    limb_darkening_parameters : tuple of str
+        Coefficient identities in the order required by the law.
+    supersampling : int
+        Number of integration subsamples per observation.
+    batman_options : tuple of (str, int or float)
+        Explicit backend keyword overrides. max_err is in ppm, nthreads is
+        a count and fac is the dimensionless integration step scale.
+    """
+
+    dataset: str
+    star: str
+    planet: str
+    orbital_model: str
+    transit_model: str
+    category: str
+    eccentricity_format: str
+    inclination_format: str
+    use_a_over_r: bool
+    use_inferior_conjunction: bool
+    orbital_parameters: tuple[tuple[str, str], ...]
+    radius_ratio: str
+    contamination: str
+    flux_offset: str | None
+    limb_darkening_model: str
+    limb_darkening_law: str
+    limb_darkening_parameters: tuple[str, ...]
+    supersampling: int
+    batman_options: tuple[tuple[str, int | float], ...]
+
+
+@dataclass(frozen=True)
+class GaussianSpec:
+    """Gaussian uncertainty model for one instrument-model assignment.
+
+    Attributes
+    ----------
+    dataset, instrument_model, category : str
+        Scored dataset, full instrument-model identity and noise family.
+    jitter_parameter : str
+        Parameter identity for the extra uncertainty.
+    jitter_type : str
+        The qualified additive convention uses variance sigma**2 + jitter**2
+        in squared normalized-flux units.
+    log10, use_baluev_factor : bool
+        Whether jitter is stored in log10 coordinates and whether to apply
+        the legacy Baluev adjustment. Both are disabled in this slice.
+    """
+
+    dataset: str
+    instrument_model: str
+    category: str
+    jitter_parameter: str
+    jitter_type: str
+    log10: bool
+    use_baluev_factor: bool
+
+
+@dataclass(frozen=True)
+class RunSpec:
+    """Resolved scientific inputs for one batman transit with Gaussian noise.
+
+    Attributes
+    ----------
+    object_name, model_category : str
+        Configured system and model category.
+    datasets : tuple of DatasetSpec
+        Observation records in the configured order.
+    transit : TransitSpec
+        Active mean model, orbit, and linked instrument effects.
+    gaussian : GaussianSpec
+        Active uncertainty model and dataset membership.
+    parameters : tuple of ParameterSpec
+        Definitions sorted by identity. This order has no sampling or
+        evaluation semantics.
+
+    Notes
+    -----
+    Standard pickle reconstructs the records directly. Each run owns its
+    observation buffers and has no path or registry lookup during consumption.
+    """
+
+    object_name: str
+    model_category: str
+    datasets: tuple[DatasetSpec, ...]
+    transit: TransitSpec
+    gaussian: GaussianSpec
+    parameters: tuple[ParameterSpec, ...]

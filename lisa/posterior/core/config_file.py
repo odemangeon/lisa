@@ -18,8 +18,13 @@ logger = logging.getLogger("lisa.config_file")
 
 
 class ConfigFile(object):
+    """Provide configuration sections to the legacy loaders.
+
+    The default source reads editable Python from disk and permits progressive
+    authoring. A resolver can supply a read-only source for the same loaders.
     """
-    """
+
+    _allow_authoring = True
 
     def __init__(self):
         """Initialise the run_folder property.
@@ -107,16 +112,30 @@ class ConfigFileAttr(object):
         intitule_question = f"The variable(s) for the {config2load} configuration is/are missing from the config file. Do you want to add it/them ? ['y', 'n']\n"
         return QCM_utilisateur(intitule_question=intitule_question, l_reponses_possibles=['y', 'n'])
     
-    def _load_config(self, config2load, ask_before_adding=False, config_logger=None, **kwargs):
-        """Function that reads the config file
+    def _load_config(self, config2load: str, ask_before_adding: bool = False,
+                     config_logger=None, **kwargs) -> object:
+        """Validate and load one section using this object's configuration hooks.
 
-        Arguments
-        ---------
-        config2load         : str
-            Specify the config to load. Possible values are provided by self._config_categories
-        path_config_file    : None or str
-            If None the function will offer the possibility to create a default datasets file
-            It str, should be the path to an existing datasets file.
+        Parameters
+        ----------
+        config2load : str
+            Section key used to select the check and load hooks.
+        ask_before_adding : bool, optional
+            Ask permission before writing defaults when authoring is enabled.
+        config_logger : logging.Logger or loguru.Logger, optional
+            Logger for configuration execution and loading.
+        **kwargs
+            Additional inputs for the section's load hook.
+
+        Returns
+        -------
+        object
+            The hook's result, if any. Hooks may also set configuration state.
+
+        Raises
+        ------
+        ValueError
+            If a required section is absent and authoring is disabled or declined.
         """
         # Make sure that the config_logger is defined
         config_logger = define_config_logger(config_logger=None)
@@ -124,6 +143,8 @@ class ConfigFileAttr(object):
         dico_config_file = self.config_file._read_configfile(config_logger=config_logger, log_full_config=False)
         if not(self._get_function_config(function_type='check_config_exists', config2load=config2load)(dico_config_file=dico_config_file)):  # _get_function_config is a method of both Posterior and Core_Model
             # If the variable where the configuration of the category is supposed to be done is not defined in the config file
+            if not self.config_file._allow_authoring:
+                raise ValueError(f"Missing required configuration section {config2load!r}.")
             # Propose to add it with the default configuration
             if ask_before_adding:
                 reply = self._askadd2configfile(config2load=config2load)
@@ -140,7 +161,7 @@ class ConfigFileAttr(object):
                     self._get_function_config(function_type='add_default_config', config2load=config2load)(file=ff) # _get_function_config is a method of both Posterior and Core_Model
                 input(f"{config2load}: Default configuration variable(s) was/were added to the configuration file ({self.config_file.path}).\n"
                       "Modify it/them to your needs and then press ENTER.\n")
-                dico_config_file = self._read_configfile(config_logger=config_logger, log_full_config=False)
+                dico_config_file = self.config_file._read_configfile(config_logger=config_logger, log_full_config=False)
         # Check the content of the configuration variable and load it
         return self._get_function_config(function_type='load_config_content', config2load=config2load)(dico_config_file=dico_config_file, **kwargs) # _get_function_config is a method of both Posterior and Core_Model    
 
@@ -168,4 +189,4 @@ def define_config_logger(config_logger=None):
         except ImportError:
             if not(isinstance(config_logger, logging.Logger)):
                 raise ValueError("config_logger should be a None or a logging.Logger instance")
-    return config_logger       
+    return config_logger

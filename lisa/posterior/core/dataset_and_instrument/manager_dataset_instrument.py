@@ -26,8 +26,13 @@ classes.
 @TODO:
     - UT __Mgr.create_dataset
 """
-from loguru import logger
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from copy import deepcopy
 from os.path import exists
+
+from loguru import logger
 from numpy import logical_xor
 from ....tools.miscellaneous import get_filename_from_file_path
 
@@ -576,6 +581,28 @@ class Manager_Inst_Dataset(object):
             return dataset_subclass(file_path, inst_instance)
 
     instance = None
+    _resolution_instance: ContextVar[__Mgr | None] = ContextVar("resolution_instruments", default=None)
+
+    @contextmanager
+    def _isolate_resolution(self) -> Iterator[None]:
+        """Give a resolution context private instrument registrations.
+
+        The reader and the model configuration both consult this manager.
+        Resolving an unfamiliar instrument can register a default instance.
+        Use a private copy for those calls and restore the active registry
+        even if resolution raises.
+
+        Yields
+        ------
+        None
+            Registry calls in the current context use the copied state.
+        """
+        active = self._resolution_instance.get()
+        token = self._resolution_instance.set(deepcopy(self.instance if active is None else active))
+        try:
+            yield
+        finally:
+            self._resolution_instance.reset(token)
 
     def __init__(self):
         """Manager_Inst_Dataset init method (check if singleton exists and creates it if needed).
@@ -587,6 +614,23 @@ class Manager_Inst_Dataset(object):
         if Manager_Inst_Dataset.instance is None:
             Manager_Inst_Dataset.instance = Manager_Inst_Dataset.__Mgr()
 
-    def __getattr__(self, name):
-        """Delegate every method or attribute call to the Singleton."""
-        return getattr(self.instance, name)
+    def __getattr__(self, name: str) -> object:
+        """Look up a registry member in the active context or shared state.
+
+        Parameters
+        ----------
+        name : str
+            Registry method or attribute name.
+
+        Returns
+        -------
+        object
+            The corresponding member of the active registry.
+
+        Raises
+        ------
+        AttributeError
+            If the registry has no such member.
+        """
+        active = self._resolution_instance.get()
+        return getattr(self.instance if active is None else active, name)

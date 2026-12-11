@@ -147,6 +147,23 @@ class Posterior(Named, RunFolderAttr, DstDbLockAttr, ConfigFileAttr):
             default_file_content = f"# Configuration file for LISA analysis.\n"
             self.config_file.path = ask4CreationDefaultFile(path_file=path_config_file, default_file_content=default_file_content, default_folder=None)
 
+        self._configure(ask_before_adding=ask_before_adding, config_logger=config_logger)
+
+    def _configure(self, *, ask_before_adding: bool = False, config_logger=None) -> None:
+        """Load datasets, model options and parameters from the current source.
+
+        Parameters
+        ----------
+        ask_before_adding : bool, optional
+            Ask permission before adding sections to an editable source.
+        config_logger : logging.Logger or loguru.Logger, optional
+            Logger for the configuration source.
+
+        Notes
+        -----
+        This populates the instance's configuration state. Scientific
+        function generation is performed by separate methods.
+        """
         logger.info(f"Load object name and folders.")
         self._load_config(config2load='objectnameNfolders', ask_before_adding=ask_before_adding, config_logger=config_logger)
 
