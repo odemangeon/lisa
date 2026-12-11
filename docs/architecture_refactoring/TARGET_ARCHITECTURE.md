@@ -60,6 +60,15 @@ For the qualified transit slice, RunSpec now supplies ordered tuples of transit 
 
 The call returns the flux perturbation `batman_relative_flux - 1` in observation order. The legacy close-orbit guard and native RuntimeError return negative infinity for every row. The valid out-of-transit level is zero. Fixed conversions are prepared at initialization. Repeated evaluations supply current orbital and LD values to batman, which refreshes projected separation when its geometric inputs change. The evaluator operates serially and returns independent output arrays. R08 will use this component in the broader composition with the baseline, contamination, instrument offset, and likelihood. [R07 qualification](VALIDATION.md#r07-configured-batman-transit)
 
+
+### R08 configured posterior and multi-planet extension
+
+`ConfiguredPosterior(spec)` builds its own canonical R06 layout, binds one qualified primary component per dataset and compiles the visit-level flux and uncertainty terms. Its independent `log_prior(theta)` and `log_likelihood(theta)` methods, scalar call and `with_blobs(theta)` adapter all accept the same global float64 vector. The prior has one term per canonical free slot. The adapter returns posterior, likelihood and prior, with empty likelihood and prior fields after prior rejection. The observed-grid diagnostics carry component identities and owned arrays.
+
+Multi-planet LC modeling is required in the general composer. The star and planet names belong to the scientific system. The dataset carries a separate instrument and instrument-model assignment. A planetary component uses the dataset, star, planet and configured model identity. Library registration selects a factory by role and implementation, and repeated factory calls can create independent batman evaluators for the same dataset. Planetary inputs can share canonical stellar density and bandpass limb darkening while binding independent planetary coordinates. An isolated structural test demonstrates that arrangement. Each instantiated component owns its native state.
+
+The R08 visit currently takes one transit perturbation. Dataset-level reference flux, contamination and offset are applied to that perturbation, and its visit-level jitter and Gaussian scoring are separate. The current RunSpec transit record carries the visit's calibration references for the qualified slice. At R10, use a per-dataset set of component records and one dataset-level calibration binding so the composer can aggregate planetary contributions before applying those terms. The R06 layout and R07 factory already support multiple independent bindings on the same grid. R10 will compare shared stellar and independent planetary inputs, whole and per-planet curves, and independent evaluator state against representative legacy multi-planet setups. The same task qualifies aliased LD. [R08 validation](VALIDATION.md#r08-configured-eulercam-posterior)
+
 ## Four evaluations, from configuration to result
 
 The following is interface pseudocode. Model names represent existing scientific choices. Names of the builders are proposals.

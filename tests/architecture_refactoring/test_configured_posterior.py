@@ -14,6 +14,7 @@ from lisa.posterior.core.config_file import ConfigFile
 from lisa.posterior.core.configured_posterior import ConfiguredPosterior
 from lisa.posterior.core.dataset_and_instrument.dataset import Core_Dataset
 from lisa.posterior.core.parameter_layout import FloatVector, ParameterLayout
+from lisa.posterior.core.prior.core_prior import Manager_Prior
 from lisa.posterior.core.resolve_run import resolve_run
 from lisa.posterior.core.run_spec import RunSpec
 from lisa.posterior.exoplanet.model.gravgroup.configured_transit import BatmanTransit, build_transit
@@ -165,6 +166,12 @@ class ConfiguredPosteriorTests(unittest.TestCase):
                         self.assertNotEqual(results["jitter"]["visits"][name], base["visits"][name])
                     else:
                         self.assertEqual(results["jitter"]["visits"][name], base["visits"][name])
+                ref.create_lnposteriors(with_blobs=False)
+                scalar = legacy_probes(ref)["posterior/all"]
+                for point in points.values():
+                    actual = engine(theta_for(engine.layout, point))
+                    expected = capture({"scalar": scalar}, point)["scalar"].value
+                    np.testing.assert_allclose(actual, expected, rtol=1e-12, atol=1e-10)
 
     def test_legacy_contamination_order_and_fixed_binding(self) -> None:
         """Check nonzero fixed and varying contamination against generated means."""
@@ -187,7 +194,7 @@ class ConfiguredPosteriorTests(unittest.TestCase):
                     engine = ConfiguredPosterior(spec)
                     probes, reference = legacy_view(legacy, spec)
                     point = dict(nominal_points()["eccentric"], **{contam: 0.125})
-                    result = compare_point(probes, reference, candidate_probes(engine, reference), point)
+                    compare_point(probes, reference, candidate_probes(engine, reference), point)
                     visit, = engine.predict(theta_for(engine.layout, point))
                     expected = (1 + visit.transit) * (1 - 0.125) + point[OFFSETS[0]]
                     np.testing.assert_array_equal(visit.mean, expected)
@@ -253,6 +260,23 @@ class ConfiguredPosteriorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "additive Gaussian"):
                 ConfiguredPosterior(replace(spec, gaussians=(replace(spec.gaussian, use_baluev_factor=True),)))
 
+    def test_all_fixed_empty_coordinates(self) -> None:
+        """Bind the physical model and Gaussian with no sampled marginal terms."""
+        with open_euler_cam(1) as (legacy, _, _):
+            spec = resolve_run(legacy.config_file.path)
+            point = nominal_points()["eccentric"]
+            fixed = tuple(replace(p, prior=None, fixed_value=point[p.name]) if p.prior is not None else p
+                          for p in spec.parameters)
+            engine = ConfiguredPosterior(replace(spec, parameters=fixed))
+            self.assertEqual(engine.free_parameters, ())
+            empty = np.empty(0, dtype=np.float64)
+            self.assertEqual(engine.prior_terms(empty), {})
+            self.assertEqual(engine.log_prior(empty), 0.0)
+            reference = legacy_probes(legacy)["likelihood/all"]
+            expected = capture({"likelihood": reference}, point)["likelihood"].value
+            np.testing.assert_allclose(engine.with_blobs(empty), (expected, expected, 0.0),
+                                       rtol=1e-12, atol=1e-10)
+
     def test_owned_state_and_resolved_only_construction(self) -> None:
         """Interleave independent instances after removing sources and registrations."""
         with open_euler_cam_independent() as (fixture, _, _):
@@ -266,6 +290,7 @@ class ConfiguredPosteriorTests(unittest.TestCase):
             manager._reset_manager()
             with (patch.object(ConfigFile, "_read_configfile", side_effect=unexpected),
                   patch.object(Core_Dataset, "load_dataset_content", side_effect=unexpected),
+                  patch.object(Manager_Prior, "__getattr__", side_effect=unexpected),
                   patch.object(FunctionBuilder, "get_full_function_text", side_effect=unexpected),
                   patch("builtins.exec", side_effect=unexpected),
                   patch("builtins.open", side_effect=unexpected)):

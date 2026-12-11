@@ -211,30 +211,67 @@ class ConfiguredPosterior:
         return sum(visit.score(theta) for visit in self._visits)
 
     def log_prior(self, theta: FloatVector) -> float:
-        """Return the natural-log prior for a (n_global_free,) float64 vector.
+        """Evaluate the natural-log marginal prior independently of the model.
 
-        Each independent free coordinate contributes once. Fixed values and
-        aliases contribute through their canonical input only. Invalid prior
-        support returns negative infinity. Wrong vector contracts raise ValueError.
+        Parameters
+        ----------
+        theta : ndarray, shape (n_global_free,), dtype float64
+            Values in canonical layout order and physical metadata units.
+
+        Returns
+        -------
+        float
+            Sum of one density per independent free coordinate, or negative
+            infinity when the point falls outside prior support.
+
+        Raises
+        ------
+        ValueError
+            If the global vector has an incompatible shape or dtype.
         """
         _require_vector(theta, len(self.free_parameters), "Global theta")
         return self._log_prior(theta)
 
     def log_likelihood(self, theta: FloatVector) -> float:
-        """Return the natural-log likelihood for a (n_global_free,) float64 vector.
+        """Evaluate the natural-log likelihood independently of prior support.
 
-        This applies the transit and Gaussian contracts independently of the
-        prior. Invalid predictions or densities return negative infinity.
-        Wrong vector contracts raise ValueError.
+        Parameters
+        ----------
+        theta : ndarray, shape (n_global_free,), dtype float64
+            Values in canonical layout order and physical metadata units.
+
+        Returns
+        -------
+        float
+            Sum of normalized visit densities. Invalid predictions or
+            densities return negative infinity.
+
+        Raises
+        ------
+        ValueError
+            If the global vector has an incompatible shape or dtype.
         """
         _require_vector(theta, len(self.free_parameters), "Global theta")
         return self._log_likelihood(theta)
 
     def __call__(self, theta: FloatVector) -> float:
-        """Return scalar log posterior for a (n_global_free,) float64 vector.
+        """Evaluate the scalar log posterior.
 
-        Prior rejection returns negative infinity before model evaluation.
-        Wrong vector contracts raise ValueError.
+        Parameters
+        ----------
+        theta : ndarray, shape (n_global_free,), dtype float64
+            Values in canonical layout order and physical metadata units.
+
+        Returns
+        -------
+        float
+            Natural-log posterior. Prior rejection returns negative infinity
+            before model evaluation.
+
+        Raises
+        ------
+        ValueError
+            If the global vector has an incompatible shape or dtype.
         """
         prior = self.log_prior(theta)
         return self._log_likelihood(theta) + prior if isfinite(prior) else -inf

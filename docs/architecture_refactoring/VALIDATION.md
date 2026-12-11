@@ -550,3 +550,62 @@ python -m unittest discover -s tests/architecture_refactoring -t .
 python -m tests.architecture_refactoring.reader_compatibility --reference corrected > /tmp/lisa-r07.json
 python -m tests.architecture_refactoring.benchmark_configured_transit
 ```
+
+## R08 configured EulerCam posterior
+
+R08 ran on `dev` from the approved R07 checkpoint `707375e`. Implementation checkpoint `f6eea7a` introduces the opt-in `ConfiguredPosterior(spec)`, which binds an R06 layout, R07 transit instances, dataset-level Gaussian terms and scalar marginal priors from the resolved records. All entry points consume a float64 vector of shape `(n_global_free,)` in canonical order and metadata units. Predictions expose a visit's planetary identity, transit perturbation, composed mean and data-minus-mean residual. The scientific engine and its blob adapter are sampler-independent. [Implementation](../../lisa/posterior/core/configured_posterior.py)
+
+### Equations and failure contracts
+
+The captured generated EulerCam component with contamination 0.125 used the order `(1 * (1 + batman_flux - 1)) * (1 - 0.125) + offset`. R08 composes the R07 zero-baseline perturbation `dF` as `(1 + dF) * (1 - contamination) + offset`. Transit geometry rejection propagates before these operations, including at a contamination fraction of one. Arrays follow native observation row order. The contamination fraction is dimensionless, and the transit flux, offset, observation, residual, quoted error and jitter use normalized flux.
+
+For each Gaussian visit, `v = quoted_error**2 + jitter**2` and `r = observed_flux - mean`. The contribution is `-0.5 * sum(r**2/v + log(2*pi*v))`. The log variance depends on jitter and is included per observation. Bind the quoted variance once. The legacy emitted calculation first takes its square root, then squares it in the terms of the normalized density. The independent R03 oracle works directly with variance. Distinct visits keep independent Gaussian scores even when they read one shared jitter coordinate.
+
+The two in-package scalar log-density factories are UniformPrior and NormalPrior. Both factory outputs include their support endpoints. Uniform contributes `-log(vmax - vmin)` on its support. The bounded normal uses its Gaussian log density on the configured bounds without division by the support probability. Fixed parameters consume no density slots and aliases use the density of their single canonical free root. Construction validates each independent marginal declaration. Supported prior and likelihood evaluations can be invoked separately, including a finite likelihood at negative jitter outside its uniform prior.
+
+The generated joint posterior returns a scalar or `(posterior, likelihood, prior)`, with `(-inf, None, None)` on prior rejection. A finite prior with rejected geometry yields `(-inf, -inf, prior)`. The configured scalar and blob adapter preserve those cases. A nonfinite prior skips every visit. The configured density boundary maps nonfinite means, invalid variance, and invalid R07 physical inputs to `-inf`. This makes standalone scoring explicit when unsupported inputs would yield NaNs or exceptions in the raw generated likelihood. Model diagnostics retain the close-orbit sentinel or the R07 domain exception. A valid missed transit has a zero perturbation and a finite likelihood on R03. Wrong vector shape or dtype raises ValueError.
+
+### Scientific parity and ownership
+
+The maintained comparison uses the direct observed-grid generated transit, composed means and residuals, every marginal prior, per-visit and joint likelihood, and the scalar and blob posteriors at named physical coordinates. It checks eleven canonical free coordinates in A, eleven in B, and thirteen in C. The six baseline circular and eccentric blob comparisons differed by at most `2.55e-11` in natural-log density. Orbital and LD perturbations, nonzero fixed and varying contamination, and independent offset and jitter perturbations pass the existing tolerances. The per-visit and joint densities also agree with the independent R03 Gaussian calculation. Shared astrophysical changes affect both visits. Tied nuisances affect both B visits, while the independent C nuisance affects its visit. Shared priors appear once. The all-fixed control has an empty input, zero log prior and the same likelihood at the matching physical point.
+
+Tests exercised A/B/A and B/A/B, invalid-to-valid recovery, a nonfinite model output, preservation of input vectors and earlier arrays, and separate posterior instances. Construction and evaluation also succeeded from a pickle-round-tripped RunSpec after removing both sources and clearing legacy instrument setup. The test disabled the prior registry, reader, configuration and source-generation paths. A structural same-grid test binds two planetary transit instances to one stellar density and the same ordered LD slots while using distinct planetary parameters and native state. It exercises no multi-planet composition. R10 owns that composition and representative legacy multi-planet regression, including per-planet views. [Maintained tests](../../tests/architecture_refactoring/test_configured_posterior.py)
+
+KI-22 remains open for the legacy emitter. The resolver can encode LD aliases and the positional layout can expand them. R07's explicit factory guard is a qualification restriction because the generated quadratic component omits aliased coefficients and fails before producing a usable reference. The owner accepted fixed LD support in R07. R10 will qualify aliased coefficients for the configured backend. [Issue register](KNOWN_ISSUES.md#known-issues)
+
+### Warmed R08 benchmark
+
+Qualified macOS ARM64, Python 3.11.11, pandas 2.3.3 and batman-package 2.5.3 with numerical threads set to one. Each case repeats five warm-process builds and seven calibrated batches per operation using the R04/R06/R07 helper and a 100 ms calibration target. Candidate and legacy callbacks alternate equivalent physical vectors varying epoch, radius and jitter. The legacy scalar and blob callbacks are the generated path's respective adapters. Their local vectors were prepacked. The configured methods start from the canonical global vector and project internally.
+
+| Initialization, median ms | A | B | C |
+| --- | ---: | ---: | ---: |
+| Resolve configuration | 16.637 | 29.009 | 29.317 |
+| Configured scientific build from RunSpec | 0.236 | 0.222 | 0.270 |
+| Legacy configuration | 19.557 | 31.839 | 32.229 |
+| Legacy function family build | 14.200 | 23.141 | 25.814 |
+
+| Warmed operation, median µs | A configured / legacy | B configured / legacy | C configured / legacy |
+| --- | ---: | ---: | ---: |
+| All configured projections and bindings | 2.04 / — | 4.05 / — | 4.05 / — |
+| Composed model | 25.73 / 25.58 | 52.98 / 49.85 | 53.54 / 52.01 |
+| Prior | 2.72 / 2.44 | 2.75 / 2.47 | 3.26 / 2.92 |
+| Likelihood | 30.83 / 38.54 | 65.65 / 74.68 | 68.43 / 80.26 |
+| Scalar posterior | 34.04 / 41.85 | 70.94 / 79.34 | 70.97 / 83.11 |
+| Posterior with blobs | 33.76 / 41.81 | 70.91 / 80.82 | 70.80 / 81.32 |
+
+Projection and binding time exercises all actual transit, baseline and jitter bindings without scientific evaluation. Model timing includes the configured transit and baseline bindings. Legacy build includes its wider diagnostic function family and normal reader work. Resolution includes input reads and RunSpec creation. Each warmed operation has its own batches, so the medians are not additive. These measurements characterize R08. Formal end-to-end performance qualification remains R09. [Raw timing samples](../../tests/architecture_refactoring/benchmark_results/configured_posterior_macos_arm64.json)
+
+### Maintained regression qualification
+
+The maintained suite passed 46 tests on both pandas 2.3.3 and 3.0.0, including seven R08 tests. The corrected-reference command succeeded on both overlays and matched approved R15b byte for byte with SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. The qualified R03 fixtures, input manifests, historical R01 evidence, comparison thresholds and corrected R15b references retain their provenance.
+
+### Reproduce R08
+
+Use the qualified Python, pandas overlays and numerical environment from [Reproduce R04b](#reproduce-r04b). Run the tests and corrected-reference command on each overlay. Run the benchmark serially under pandas 2.3.3.
+
+```sh
+python -m unittest -v tests.architecture_refactoring.test_configured_posterior
+python -m unittest discover -s tests/architecture_refactoring -t .
+python -m tests.architecture_refactoring.reader_compatibility --reference corrected > /tmp/lisa-r08.json
+python -m tests.architecture_refactoring.benchmark_configured_posterior
+```
