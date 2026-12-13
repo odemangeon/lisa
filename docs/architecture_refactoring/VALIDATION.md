@@ -1083,3 +1083,87 @@ Both qualified pandas overlays passed **62 maintained tests**, including the fiv
 R26a started from the approved R26 qualification checkpoint `33f1b8e`. The owner closed Milestone A for the qualified local macOS ARM64 EulerCam subset and separately authorized R26a. The R26 recovery evidence covers failures during evaluation and interruption of active mapped proposals. Interrupted HDF5 writes and filesystem failure remain outside the recovery evidence.
 
 `ConfiguredPrior` compiles the existing density and a direct draw operation from each resolved marginal distribution, then uses ordered slot bindings to assemble a sample-major matrix. Five new prior tests and seven existing configured posterior tests passed in the first checkpoint under pandas 2.3.3. [Prior tests](../../tests/architecture_refactoring/test_configured_prior.py)
+
+### R26a prior measures and bindings
+
+`ConfiguredPrior(ParameterLayout(spec.parameters)).sample(rng, n_samples)` accepts a caller-owned NumPy Generator and a positive integer count. It returns a float64 `(n_samples, n_free_parameters)` array in canonical `layout.names` order and the physical units of `layout.free_parameters`. A single sample retains both axes. A fully fixed layout returns the requested rows with zero columns and leaves generator state untouched. Aliases share their root value on projection and introduce zero additional draws. `ConfiguredPosterior.prior` exposes the same compiled prior used by its density methods. Direct sampling depends only on the resolved prior definitions and the generator. A fixture with prior-supported densities that violate the transit close-orbit guard still returns the complete direct draws.
+
+Uniform draws use the configured endpoints. Unbounded normal draws use the resolved mean and standard deviation. For finite or one-sided normal limits, SciPy samples the normal conditional on its support using the bounds resolved by the existing density implementation. Both absolute `lims` and relative `sigma_lims` follow the existing conventions. The log-density callbacks retain inclusive bounds and the ordinary Gaussian normalizer inside normal support (KI-23). Future joint terms must draw coordinates together and place their sample blocks through explicit ordered bindings.
+
+The statistical tests use 65,536 draws per column with NumPy generator seed 2602. References come from the analytic uniform moments and Gaussian CDF, quantile and conditional-moment formulae. Means use six standard errors, empirical CDFs use six binomial standard errors, and variances use six times a conservative standard error of `3 * variance / sqrt(n)`. All draws were strictly within the tested finite bounds. Measured CDFs are evaluated at the reference 10th, 50th and 90th percentiles.
+
+| Prior | Observed range | Mean, observed / reference | Variance, observed / reference | Measured CDFs |
+| --- | --- | --- | --- | --- |
+| Uniform [3, 7] | [3.000112, 6.999949] | 5.002654 / 5.000000 | 1.335304 / 1.333333 | 0.09972, 0.50214, 0.89886 |
+| Normal, mean −4 and scale 1.5 | [−10.234058, 2.200980] | −3.996049 / −4.000000 | 2.267628 / 2.250000 | 0.10034, 0.50040, 0.89836 |
+| Normal, mean 10 and scale 2, limits [9, 14] | [9.000098, 13.999841] | 10.897347 / 10.891488 | 1.517159 / 1.506375 | 0.10062, 0.49893, 0.89764 |
+| Normal, mean 0.5 and scale 2, upper limit at +1 sigma | [−9.315885, 2.499970] | −0.074552 / −0.075200 | 2.511780 / 2.518745 | 0.10011, 0.50002, 0.90042 |
+| EulerCam inclination cosine, mean 0 and scale 0.1, limits [0, 1] | Positive to 0.414962 | 0.079823 / 0.079788 | 0.003635 / 0.003634 | 0.09990, 0.49815, 0.89969 |
+
+The binding tests cover float64 singleton and batch shapes, equivalent generator states, canonical order and metadata, shared alias projections and fixed layouts. Invalid sample counts and generator types are rejected before random draws. [Maintained prior tests](../../tests/architecture_refactoring/test_configured_prior.py)
+
+### R26a placement and exploration evidence
+
+`initialize_walkers(engine, nwalkers=..., rng=..., overrides=..., max_attempts=..., mode=..., moves=...)` returns an emcee State with accepted walker coordinates, finite log posterior and optional named blobs. It uses complete prior draws as its base and replaces selected columns with Gaussian draws before scoring. The override mapping uses exact canonical free names and finite `mu` and positive finite `sigma` in physical units. Overrides affect placement only. Unknown names, duplicate JSON names, aliases, fixed names and invalid distribution arguments fail with actionable diagnostics. The generator is advanced in layout order for the Gaussian replacements, independent of mapping insertion order.
+
+The total attempt budget defaults to `100 * nwalkers` and can be set to an integer at least as large as `nwalkers`. Rejections of nonfinite coordinates, nonfinite scientific priors or nonfinite posteriors consume a draw and lead to a new complete candidate. The budget and final ensemble errors report accepted walkers, attempted draws and the rejection counts. Placement uses emcee's existing move-count and independence checks. Explicit transit domain failures and the close-orbit sentinel remain scientific rejections. Unexpected errors, including native runtime failures, propagate during placement. Ordinary transit evaluation retains the approved R07 native RuntimeError sentinel.
+
+Using initialization seed 2603, A/B/C each reproduced their 22/22/26-walker ensembles with both prior-only and named-override initialization. In a controlled A test with 22 attempts, 18 were accepted, with one nonfinite coordinate, one nonfinite prior and two nonfinite posteriors. Four replacements produced a full ensemble and the expected row ordering. Real Gaussian overrides outside prior support and within a scientifically invalid density range each exhausted a 30-draw budget with zero accepted. Degenerate but scientifically finite states failed the independence check, and undersized and invalid-split requests failed the move-count check.
+
+With sampler seed 2601 and the R26 weighted move schedule, three-step trajectories were exactly equal across automatic serial, automatic two-worker spawn, and explicit positions supplied from the helper. The comparisons covered each fixture in prior-only scalar mode and named-override blob mode, including coordinates, log posterior, blobs, acceptance counts, JSON and HDF5 metadata validation and all fields of the final random state. The accepted scores were reused for the automatic initial state. The fresh guarded CLI ran two blob steps with named overrides in spawn and resumed for three more steps with the same move configuration, giving the same chain as uninterrupted serial sampling. Failed initialization left committed HDF5 and sidecar bytes intact, created no new output and started no workers. The R26 explicit NPZ and recovery tests remain in the suite. [Maintained placement and exploration tests](../../tests/architecture_refactoring/test_configured_initialization.py)
+
+### R26a usage
+
+Construct the resolved spec with `resolve_run`. The placement generator and emcee sampler seed are separate. On the CLI, omitting `--init-seed` creates a generator from system entropy and omitting `--seed` lets NumPy initialize the emcee random state from entropy. For reproducible new runs, supply both seeds and use identical qualified inputs and moves. Resume with the saved sampler random state and the original mode, group and move configuration.
+
+```python
+from numpy.random import default_rng
+
+from lisa.emcee_tools.configured_exploration import explore_configured
+from lisa.posterior.core.parameter_layout import ParameterLayout
+from lisa.posterior.core.prior.configured_prior import ConfiguredPrior
+from lisa.posterior.core.resolve_run import resolve_run
+
+
+if __name__ == "__main__":
+    spec = resolve_run("config_file.py")
+    layout = ParameterLayout(spec.parameters)
+    draws = ConfiguredPrior(layout).sample(default_rng(2602), n_samples=1)
+    explore_configured(
+        spec, "automatic.h5", nsteps=3, nwalkers=2 * len(layout.names),
+        init_rng=default_rng(2603),
+        init_overrides={"b_tic": {"mu": 57741.04, "sigma": 0.001}},
+        seed=2601, mode="blobs", workers=2, batch_timeout=15,
+    )
+```
+
+For the EulerCam A or B fixture, use 22 walkers. Set `lisa_root` to the checkout path and run in the configuration directory. The optional JSON file can contain `{"b_tic": {"mu": 57741.04, "sigma": 0.001}}`. Omitting its flag selects prior-only placement. For a new run with explicit positions, use `--positions walkers.npz` in place of `--walkers` and omit the initialization options. The Python explicit ensemble and `open_configured_chain` interfaces remain as in [R26 usage](#r26-usage-and-reproduction).
+
+```sh
+python "$lisa_root/script_and_functions/script_EmceeExploration.py" \
+  --backend configured --config config_file.py --chain automatic.h5 \
+  --walkers 22 --init-seed 2603 --init-overrides overrides.json \
+  --init-max-attempts 2200 --mode blobs --seed 2601 --steps 3 \
+  --workers 2 --batch-timeout 15
+
+python "$lisa_root/script_and_functions/script_EmceeExploration.py" \
+  --backend configured --config config_file.py --chain automatic.h5 \
+  --restart --mode blobs --steps 3 --workers 2 --batch-timeout 15
+```
+
+### R26a reproduction
+
+Use the [R09 qualified interpreter, cache adapter, one-thread exports and pandas overlays](#maintained-suite-references-and-reproduction). The focused test command includes the statistical, placement and automatic serial/spawn checks. Run the two-overlay test and reference loop and the two archived reference commands from [R26 usage and reproduction](#r26-usage-and-reproduction).
+
+```sh
+"$r09_python" -m unittest -v \
+  tests.architecture_refactoring.test_configured_prior \
+  tests.architecture_refactoring.test_configured_initialization \
+  tests.architecture_refactoring.test_configured_emcee
+```
+
+### R26a regressions and gate
+
+On macOS ARM64 with Python 3.11.11, NumPy 2.1.3, SciPy 1.17.1 and emcee 3.1.6, all **75 maintained tests** passed under pandas 2.3.3 and 3.0.0. Both corrected R15b reports reproduced byte for byte with the approved SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. The archived R01 report matched the committed historical reference (`eb1ca04c79bdc6abb6bc751c3d4fd6ebfd39c3c7582707241e67ebf0f747c2fc`) and the archived R15a characterization matched its recorded SHA-256 `427a10968943ece7e675fd63e2f9302865ab05161cfbbe97797f0911718d358b`. The original R26 test expectations, reference files and tolerances were used in the regression.
+
+**Recommendation.** Approve R26a and begin Milestone B planning under separate authorization, using representative production configurations to choose the photometric slices and qualify their priors, placement, components and diagnostics. The R26a chains are short integration proofs under local controlled conditions. Operational use beyond the qualified EulerCam subset, convergence, cross-platform scale and the deferred persistence and prior issues require their scheduled qualification. [Milestone B inputs](IMPLEMENTATION_PLAN.md) · [Known issues](KNOWN_ISSUES.md#r26a-scope-and-qualification-limits)
