@@ -8,6 +8,7 @@ from os.path import join
 
 from scipy.optimize import minimize
 from numpy import load, zeros_like
+from numpy.random import default_rng
 
 from tqdm import tqdm
 
@@ -189,6 +190,32 @@ def _run_legacy(config_path: str) -> None:
                             )
 
 
+def _unique_json_object(items: list[tuple[str, object]]) -> dict[str, object]:
+    """Decode a JSON object while rejecting duplicate names or arguments.
+
+    Parameters
+    ----------
+    items : list of tuple
+        Ordered key and value pairs from the JSON decoder.
+
+    Returns
+    -------
+    dict
+        The decoded object.
+
+    Raises
+    ------
+    ValueError
+        If an object has duplicate keys.
+    """
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError(f"Duplicate initialization key {key!r}.")
+        result[key] = value
+    return result
+
+
 def main(argv: list[str] | None = None) -> None:
     """Select the legacy template or run a guarded configured exploration.
 
@@ -201,7 +228,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--backend", choices=("legacy", "configured"), default="legacy")
     parser.add_argument("--config", default="config_file.py", help="Executable LISA configuration.")
     parser.add_argument("--chain", help="Configured HDF5 output or restart path.")
-    parser.add_argument("--positions", help="New-run NPZ with float64 positions and ordered parameter_names.")
+    start = parser.add_mutually_exclusive_group()
+    start.add_argument("--positions", help="New-run NPZ with float64 positions and ordered parameter_names.")
+    start.add_argument("--walkers", type=int, help="New-run walker count for automatic initialization.")
+    start.add_argument("--restart", action="store_true", help="Resume a configured chain from its last saved step.")
+    parser.add_argument("--init-seed", type=int, help="Automatic placement seed (default: system entropy).")
+    parser.add_argument("--init-overrides", help="JSON mapping canonical free names to Gaussian mu and sigma.")
+    parser.add_argument("--init-max-attempts", type=int, help="Total placement draw budget (default: 100 per walker).")
     parser.add_argument("--steps", type=int, help="Positive number of configured iterations to save.")
     parser.add_argument("--seed", type=int, help="Sampler seed for a configured new run.")
     parser.add_argument("--mode", choices=("scalar", "blobs"), help="Configured posterior mode (default: scalar).")
@@ -209,10 +242,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--startup-timeout", type=float, help="Configured spawn readiness deadline (default: 60 s).")
     parser.add_argument("--batch-timeout", type=float, help="Optional configured spawn map deadline in seconds.")
     parser.add_argument("--run-name", help="Configured HDF5 group (default: mcmc).")
-    parser.add_argument("--restart", action="store_true", help="Resume a configured chain from its last saved step.")
     args = parser.parse_args(argv)
+    init_options = (args.init_seed, args.init_overrides, args.init_max_attempts)
     if args.backend == "legacy":
-        if args.restart or any(value is not None for value in (args.chain, args.positions, args.steps, args.seed,
+        if args.restart or any(value is not None for value in (args.chain, args.positions, args.walkers,
+                                                               args.steps, args.seed, *init_options,
                                                                args.mode, args.workers, args.startup_timeout,
                                                                args.batch_timeout, args.run_name)):
             parser.error("Configured exploration options require --backend configured.")
@@ -220,10 +254,14 @@ def main(argv: list[str] | None = None) -> None:
         return
     if args.chain is None or args.steps is None:
         parser.error("Configured exploration requires --chain and --steps.")
-    if args.restart and (args.positions is not None or args.seed is not None):
+    if args.restart and args.seed is not None:
         parser.error("Configured restart restores positions and seed state from HDF5.")
-    if not args.restart and args.positions is None:
-        parser.error("A configured new run requires --positions.")
+    if not args.restart and args.positions is None and args.walkers is None:
+        parser.error("A configured new run requires --positions or --walkers.")
+    if args.walkers is None and any(value is not None for value in init_options):
+        parser.error("Initialization options require --walkers.")
+    if args.init_seed is not None and args.init_seed < 0:
+        parser.error("--init-seed must be a nonnegative integer.")
 
     from lisa.emcee_tools.configured_exploration import explore_configured
     from lisa.posterior.core.resolve_run import resolve_run
@@ -239,9 +277,20 @@ def main(argv: list[str] | None = None) -> None:
         if ordered_names.ndim != 1 or ordered_names.dtype.kind != "U":
             parser.error("parameter_names must be a one-dimensional Unicode string array.")
         names = ordered_names.tolist()
+    overrides = None
+    if args.init_overrides is not None:
+        try:
+            with open(args.init_overrides, encoding="utf-8") as source:
+                overrides = json.load(source, object_pairs_hook=_unique_json_object)
+            if not isinstance(overrides, dict):
+                raise ValueError("Expected an object mapping parameter names to mu and sigma.")
+        except (OSError, ValueError) as exc:
+            parser.error(f"Cannot read initialization overrides {args.init_overrides!r}: {exc}")
     explore_configured(
         resolve_run(args.config), args.chain, nsteps=args.steps, positions=positions,
-        parameter_names=names, seed=args.seed, mode=args.mode or "scalar", moves=moves,
+        parameter_names=names, nwalkers=args.walkers, init_overrides=overrides,
+        init_rng=default_rng(args.init_seed) if args.walkers is not None else None,
+        init_max_attempts=args.init_max_attempts, seed=args.seed, mode=args.mode or "scalar", moves=moves,
         workers=0 if args.workers is None else args.workers, batch_timeout=args.batch_timeout,
         startup_timeout=60.0 if args.startup_timeout is None else args.startup_timeout,
         run_name=args.run_name or "mcmc", restart=args.restart, progress=True,

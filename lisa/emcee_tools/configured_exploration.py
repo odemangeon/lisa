@@ -12,11 +12,11 @@ from pathlib import Path
 
 from emcee import EnsembleSampler, State
 from emcee.backends import HDFBackend
-from emcee.ensemble import walkers_independent
-from emcee.moves import Move, RedBlueMove, StretchMove
 import numpy as np
+from numpy.random import Generator
 from numpy.typing import NDArray
 
+from .configured_initialization import GaussianOverrides, MoveSchedule, _check_positions, initialize_walkers
 from .emcee_tools import default_blobs_dtype, explore
 from ..posterior.core.configured_posterior import ConfiguredPosterior
 from ..posterior.core.parameter_layout import FloatVector, ParameterLayout
@@ -24,7 +24,6 @@ from ..posterior.core.run_spec import RunSpec
 from ..sampling.execution import Evaluation, EvaluationMode, evaluate_theta, spawn_posterior_pool
 
 
-MoveSchedule = Move | Sequence[Move] | Sequence[tuple[Move, float]]
 _LAYOUT_ATTRIBUTE = "lisa_configured_metadata"
 
 
@@ -158,30 +157,6 @@ def _read_restart(backend: HDFBackend, sidecar: Path, spec: RunSpec,
     return state
 
 
-def _check_positions(positions: NDArray[np.float64], layout: ParameterLayout,
-                     moves: MoveSchedule | None) -> None:
-    """Require finite ordered coordinates and emcee's ensemble geometry."""
-    if (not isinstance(positions, np.ndarray) or positions.dtype != np.dtype("float64")
-            or positions.ndim != 2 or positions.shape[1] != len(layout.names) or not positions.size):
-        raise ValueError(f"Walker positions must be a nonempty float64 matrix with {len(layout.names)} columns.")
-    if not np.isfinite(positions).all():
-        raise ValueError("Walker positions must all be finite.")
-    if moves is None:
-        schedule = [StretchMove()]
-    elif isinstance(moves, Move):
-        schedule = [moves]
-    else:
-        schedule = [move if isinstance(move, Move) else move[0] for move in moves]
-    for move in schedule:
-        if isinstance(move, RedBlueMove):
-            if not move.live_dangerously and len(positions) < 2 * len(layout.names):
-                raise ValueError("The selected red-blue move requires at least twice as many walkers as free parameters.")
-            if not 2 <= move.nsplits <= len(positions):
-                raise ValueError("The selected red-blue move needs between two and n_walkers splits.")
-    if not walkers_independent(positions):
-        raise ValueError("Walker positions fail emcee's ensemble independence check.")
-
-
 def open_configured_chain(spec: RunSpec, chain_path: str | Path, *,
                           mode: EvaluationMode = "scalar", run_name: str = "mcmc") -> HDFBackend:
     """Open committed samples only after checking their configured metadata.
@@ -221,6 +196,10 @@ def explore_configured(
     nsteps: int,
     positions: NDArray[np.float64] | None = None,
     parameter_names: Sequence[str] | None = None,
+    nwalkers: int | None = None,
+    init_rng: Generator | None = None,
+    init_overrides: GaussianOverrides | None = None,
+    init_max_attempts: int | None = None,
     seed: int | None = None,
     mode: EvaluationMode = "scalar",
     moves: MoveSchedule | None = None,
@@ -244,10 +223,22 @@ def explore_configured(
         Positive number of additional iterations to save.
     positions : ndarray, optional
         Explicit float64 walker-major matrix of shape (n_walkers, n_free).
-        Required for a new run. Coordinates use the layout's physical units.
+        Use for a new run with explicit positions in the layout's physical units.
     parameter_names : sequence of str, optional
         Ordered identities of the matrix columns. Must match the canonical
-        configured order exactly on a new run.
+        configured order exactly when supplying explicit positions.
+    nwalkers : int, optional
+        Automatic placement walker count for a new run. Supply either this
+        count or explicit positions with names.
+    init_rng : numpy.random.Generator, optional
+        Caller-owned generator required for automatic placement. Independent
+        of the emcee sampler seed.
+    init_overrides : mapping of str to mapping, optional
+        Initialization-only Gaussian mu and sigma for exact canonical free
+        names in the layout's physical units. Other coordinates follow their priors.
+    init_max_attempts : int, optional
+        Total candidate draw budget for automatic placement. Defaults to 100
+        times nwalkers and must be at least nwalkers.
     seed : int, optional
         New-run sampler seed in NumPy RandomState's range. A restart always
         uses the last committed HDF5 random state.
@@ -286,9 +277,10 @@ def explore_configured(
 
     Notes
     -----
-    Call from a guarded entry point when using spawn. HDF5 I/O and sampler
-    state stay in the parent. Use one exclusive writer per file and the same
-    qualified scientific software environment when resuming.
+    Call from a guarded entry point when using spawn. The parent generates
+    and scores any automatic initial ensemble before spawning workers or
+    creating output. HDF5 I/O and sampler state stay in the parent. Use one
+    exclusive writer per file and the same qualified environment on restart.
     """
     if isinstance(nsteps, bool) or not isinstance(nsteps, Integral) or nsteps < 1:
         raise ValueError("nsteps must be a positive integer.")
@@ -300,29 +292,45 @@ def explore_configured(
         raise ValueError("batch_timeout requires spawn workers and a positive finite duration.")
     if run_name in ("", ".", "..") or "/" in run_name:
         raise ValueError("run_name must be a single HDF5 group name.")
+    auto_options = (nwalkers, init_rng, init_overrides, init_max_attempts)
+    if restart:
+        if any(value is not None for value in (positions, parameter_names, seed, *auto_options)):
+            raise ValueError("A restart takes its positions, parameter order and seed state from the saved run.")
+    elif nwalkers is not None:
+        if positions is not None or parameter_names is not None:
+            raise ValueError("Choose explicit positions and parameter_names or automatic nwalkers and init_rng.")
+        if init_rng is None:
+            raise ValueError("Automatic walker initialization requires a caller-owned init_rng.")
+    elif any(value is not None for value in auto_options):
+        raise ValueError("Initialization options require automatic nwalkers and init_rng.")
+
     path = Path(chain_path)
     sidecar = path.with_name(path.name + ".parameters.json")
+    if not restart and (path.exists() or sidecar.exists()):
+        raise FileExistsError(f"Configured chain or metadata already exists at {path}.")
     engine = ConfiguredPosterior(spec)
     layout = engine.layout
     backend = HDFBackend(str(path), name=run_name)
     if restart:
-        if positions is not None or parameter_names is not None or seed is not None:
-            raise ValueError("A restart takes its positions, parameter order and seed state from the saved run.")
         state = _read_restart(backend, sidecar, spec, layout, mode)
         coords = state.coords
+        _check_positions(coords, layout, moves)
     else:
-        if path.exists() or sidecar.exists():
-            raise FileExistsError(f"Configured chain or metadata already exists at {path}.")
-        if positions is None or parameter_names is None or tuple(parameter_names) != layout.names:
-            raise ValueError(f"Supply positions with parameter_names in canonical order: {layout.names}.")
-        coords = positions
-    _check_positions(coords, layout, moves)
-
-    if not restart:
-        invalid_prior = [index for index, theta in enumerate(coords) if not isfinite(engine.log_prior(theta))]
-        if invalid_prior:
-            raise ValueError(f"Initial prior is nonfinite for walker rows {invalid_prior}.")
         random_state = np.random.RandomState(seed).get_state()
+        if nwalkers is not None:
+            assert init_rng is not None
+            state = initialize_walkers(engine, nwalkers=nwalkers, rng=init_rng, overrides=init_overrides,
+                                       max_attempts=init_max_attempts, mode=mode, moves=moves)
+            state.random_state = random_state
+            coords = state.coords
+        else:
+            if positions is None or parameter_names is None or tuple(parameter_names) != layout.names:
+                raise ValueError(f"Supply positions with parameter_names in canonical order: {layout.names}.")
+            coords = positions
+            _check_positions(coords, layout, moves)
+            invalid_prior = [index for index, theta in enumerate(coords) if not isfinite(engine.log_prior(theta))]
+            if invalid_prior:
+                raise ValueError(f"Initial prior is nonfinite for walker rows {invalid_prior}.")
 
     workers_context = (spawn_posterior_pool(spec, workers=workers, mode=mode, startup_timeout=startup_timeout)
                        if workers else nullcontext())
@@ -332,14 +340,15 @@ def explore_configured(
         options = {"moves": moves, "pool": mapping,
                    "blobs_dtype": default_blobs_dtype if mode == "blobs" else None}
         shape = coords.shape
-        if not restart:
-            # Use emcee's actual map and blob parsing before reserving output files.
+        if not restart and nwalkers is None:
+            # Explicit positions still use emcee's actual map and blob parsing.
             preflight = EnsembleSampler(*shape, evaluator, **options)
             log_prob, blobs = preflight.compute_log_prob(coords)
             invalid = np.flatnonzero(~np.isfinite(log_prob))
             if invalid.size:
                 raise ValueError(f"Initial posterior is nonfinite for walker rows {invalid.tolist()}.")
             state = State(coords, log_prob=log_prob, blobs=blobs, random_state=random_state, copy=True)
+        if not restart:
             _write_backend(path, sidecar, backend, _metadata(spec, layout, mode, shape[0], run_name))
         sampler = EnsembleSampler(*shape, evaluator, backend=backend, **options)
         return explore(sampler, state, int(nsteps), progress=progress)

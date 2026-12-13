@@ -17,6 +17,10 @@ from ..convert import getaoverr, getecc_fast, getomega_deg_fast
 _ORBIT_ROLES: Final = ("P", "tic", "rho", "cosinc", "ecosw", "esinw")
 
 
+class TransitDomainError(ValueError):
+    """Signal explicit rejection of physical transit coordinates."""
+
+
 class BatmanTransit:
     """One primary batman transit with an evaluator-owned native model.
 
@@ -125,7 +129,7 @@ class BatmanTransit:
             self._update_params(seed)
         self._model = TransitModel(params, self.times, **options)
 
-    def __call__(self, local_theta: FloatVector) -> FloatVector:
+    def __call__(self, local_theta: FloatVector, *, strict_native_errors: bool = False) -> FloatVector:
         """Evaluate the primary transit at this instance's observation times.
 
         Parameters
@@ -133,29 +137,38 @@ class BatmanTransit:
         local_theta : ndarray, shape (len(projection.free_parameters),)
             Float64 values in the declared local order and physical units.
             A fully fixed component expects an empty array.
+        strict_native_errors : bool, optional
+            Propagate native RuntimeError during candidate initialization.
 
         Returns
         -------
         ndarray, shape (n_observations,), dtype float64
             Batman relative flux minus one, in normalized-flux units. Zero
-            is the unobscured level. The legacy close-orbit guard and a
-            native RuntimeError yield a full array of negative infinities.
+            is the unobscured level. The legacy close-orbit guard yields
+            negative infinities. Ordinary evaluation also retains the
+            legacy negative-infinity result on a native RuntimeError.
 
         Raises
         ------
         ValueError
-            If the vector is incompatible, coordinates are nonfinite, or
-            the orbit is outside the physical domain of the supported inputs.
+            If the vector's dtype or shape is incompatible.
+        TransitDomainError
+            If coordinates are nonfinite or the orbit is outside the domain.
+        RuntimeError
+            If strict_native_errors is enabled and batman raises RuntimeError.
         """
-        return self._evaluate_physical(self.projection.physical_values(local_theta))
+        return self._evaluate_physical(self.projection.physical_values(local_theta),
+                                       strict_native_errors=strict_native_errors)
 
-    def _evaluate_physical(self, values: FloatVector) -> FloatVector:
+    def _evaluate_physical(self, values: FloatVector, *, strict_native_errors: bool = False) -> FloatVector:
         """Evaluate pre-expanded transit inputs in projection requirements order.
 
         Parameters
         ----------
         values : ndarray, shape (9,)
             Physical values in the declared units, including fixed inputs.
+        strict_native_errors : bool, optional
+            Whether native RuntimeError should propagate.
 
         Returns
         -------
@@ -166,8 +179,9 @@ class BatmanTransit:
             try:
                 return self._model.light_curve(self._params) - 1.0
             except RuntimeError:
-                # Match the generated component's native failure contract.
-                pass
+                if strict_native_errors:
+                    raise
+                # Ordinary evaluation retains the generated component's contract.
         return np.full(self.times.shape, -np.inf)
 
     def _update_params(self, values: FloatVector) -> bool:
@@ -185,15 +199,17 @@ class BatmanTransit:
 
         Raises
         ------
-        ValueError
+        TransitDomainError
             If physical inputs are outside the finite elliptic domain.
         """
         period, epoch, density, cosinc, ecosw, esinw, radius, u1, u2 = values
         if not all(map(isfinite, values)):
-            raise ValueError("Batman transit coordinates must be finite.")
+            raise TransitDomainError("Batman transit coordinates must be finite.")
         eccentricity, omega = self._fixed_eccentricity or _eccentricity(ecosw, esinw)
         inclination = self._fixed_inclination
         if inclination is None:
+            if not -1 <= cosinc <= 1:
+                raise TransitDomainError("Batman transit cosine of inclination must be in [-1, 1].")
             inclination = degrees(acos(cosinc))
         axis = self._fixed_axis
         if axis is None:
@@ -204,7 +220,7 @@ class BatmanTransit:
         if axis < 1.5 / (1.0 - eccentricity) + radius:
             return False
         if period == 0:
-            raise ValueError("Batman transit period must be positive.")
+            raise TransitDomainError("Batman transit period must be positive.")
 
         params = self._params
         params.per, params.t0, params.rp = period, epoch, radius
@@ -228,12 +244,12 @@ def _eccentricity(ecosw: float, esinw: float) -> tuple[float, float]:
 
     Raises
     ------
-    ValueError
+    TransitDomainError
         If e is outside [0, 1).
     """
     eccentricity = getecc_fast(ecosw, esinw)
     if not 0 <= eccentricity < 1:
-        raise ValueError("Batman transit eccentricity must be below one.")
+        raise TransitDomainError("Batman transit eccentricity must be below one.")
     return eccentricity, getomega_deg_fast(ecosw, esinw)
 
 
@@ -255,14 +271,14 @@ def _scaled_axis(period: float, density: float, eccentricity: float, omega: floa
 
     Raises
     ------
-    ValueError
+    TransitDomainError
         If the period, density or resulting scaled axis is invalid.
     """
     if period < 0 or density < 0:
-        raise ValueError("Batman transit period and stellar density must be nonnegative.")
+        raise TransitDomainError("Batman transit period and stellar density must be nonnegative.")
     axis = getaoverr(period, density, eccentricity, omega)
     if not isfinite(axis):
-        raise ValueError("Batman transit scaled semimajor axis must be finite.")
+        raise TransitDomainError("Batman transit scaled semimajor axis must be finite.")
     return axis
 
 

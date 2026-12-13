@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from math import inf, isfinite
 
-from ..exoplanet.model.gravgroup.configured_transit import BatmanTransit, build_transit
+from ..exoplanet.model.gravgroup.configured_transit import BatmanTransit, TransitDomainError, build_transit
 from .likelihood.configured_gaussian import AdditiveGaussian
 from .parameter_layout import FloatVector, ParameterLayout, ParameterProjection, _require_vector
 from .prior.configured_prior import ConfiguredPrior
@@ -72,17 +72,42 @@ class _Visit:
         offset = values[1] if values.size == 2 else 0.0
         return (1.0 + perturbation) * (1.0 - float(values[0])) + float(offset)
 
-    def evaluate_transit(self, theta: FloatVector) -> FloatVector:
-        """Read a global vector and return a fresh visit transit perturbation."""
-        return self.transit(self.transit.projection.project(theta))
+    def evaluate_transit(self, theta: FloatVector, *, strict_native_errors: bool = False) -> FloatVector:
+        """Read a global vector and return a fresh visit transit perturbation.
 
-    def score(self, theta: FloatVector) -> float:
-        """Score one visit at a global point without applying any prior."""
+        Parameters
+        ----------
+        theta : ndarray, shape (n_global_free,), dtype float64
+            Parameter values in global layout order and physical units.
+        strict_native_errors : bool, optional
+            Propagate native runtime failures during candidate validation.
+
+        Returns
+        -------
+        ndarray, shape (n_observations,)
+            Relative transit flux perturbation in the visit's row order.
+        """
+        return self.transit(self.transit.projection.project(theta), strict_native_errors=strict_native_errors)
+
+    def score(self, theta: FloatVector, *, strict_native_errors: bool = False) -> float:
+        """Score one visit at a global point without applying any prior.
+
+        Parameters
+        ----------
+        theta : ndarray, shape (n_global_free,), dtype float64
+            Parameter values in global layout order and physical units.
+        strict_native_errors : bool, optional
+            Propagate native runtime failures during candidate validation.
+
+        Returns
+        -------
+        float
+            Natural-log likelihood of the visit, or negative infinity for
+            invalid model predictions or out-of-domain coordinates.
+        """
         try:
-            perturbation = self.evaluate_transit(theta)
-        except ValueError:
-            # The projection already validated the global vector. The transit
-            # rejects nonfinite and out-of-domain coordinates before batman.
+            perturbation = self.evaluate_transit(theta, strict_native_errors=strict_native_errors)
+        except TransitDomainError:
             return -inf
         jitter, = self.jitter.physical_values(self.jitter.project(theta))
         return self.gaussian(self.compose(theta, perturbation), jitter)
@@ -156,9 +181,9 @@ class ConfiguredPosterior:
                                  transit, layout.bind(baseline), layout.bind((noise.jitter_parameter,)), gaussian))
         self._visits = tuple(visits)
 
-    def _log_likelihood(self, theta: FloatVector) -> float:
+    def _log_likelihood(self, theta: FloatVector, *, strict_native_errors: bool = False) -> float:
         """Sum the independent visit densities for a validated global vector."""
-        return sum(visit.score(theta) for visit in self._visits)
+        return sum(visit.score(theta, strict_native_errors=strict_native_errors) for visit in self._visits)
 
     def log_prior(self, theta: FloatVector) -> float:
         """Evaluate the natural-log marginal prior independently of the model.
@@ -225,24 +250,32 @@ class ConfiguredPosterior:
         prior = self.log_prior(theta)
         return self._log_likelihood(theta) + prior if isfinite(prior) else -inf
 
-    def with_blobs(self, theta: FloatVector) -> tuple[float, float | None, float | None]:
+    def with_blobs(self, theta: FloatVector, *,
+                   strict_native_errors: bool = False) -> tuple[float, float | None, float | None]:
         """Adapt the posterior to the legacy (posterior, likelihood, prior) tuple.
 
         Parameters
         ----------
         theta : ndarray, shape (n_global_free,), dtype float64
             Global free vector in layout order.
+        strict_native_errors : bool, optional
+            Propagate native runtime failures during candidate validation.
 
         Returns
         -------
         tuple
             Natural-log posterior, likelihood and prior. Prior rejection
             returns `(-inf, None, None)` without evaluating the likelihood.
+
+        Raises
+        ------
+        RuntimeError
+            If strict_native_errors is enabled and native evaluation fails.
         """
         prior = self.log_prior(theta)
         if not isfinite(prior):
             return -inf, None, None
-        likelihood = self._log_likelihood(theta)
+        likelihood = self._log_likelihood(theta, strict_native_errors=strict_native_errors)
         return likelihood + prior, likelihood, prior
 
     def predict(self, theta: FloatVector) -> tuple[VisitPrediction, ...]:

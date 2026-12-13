@@ -48,8 +48,8 @@ class ConfiguredPriorTests(unittest.TestCase):
         self.assertTrue(np.all((draws >= lower) & (draws <= upper)))
         self.assertFalse(np.any((draws == lower) | (draws == upper)))
         self.assertAlmostEqual(float(draws.mean()), mean, delta=6 * sqrt(variance / size))
-        # The variance standard error is at most about 2.3 times this base
-        # scale for the tested families; allow three times the base scale.
+        # Six standard errors with a conservative variance error scale of
+        # three times variance/sqrt(size) for these distributions.
         self.assertAlmostEqual(float(draws.var()), variance, delta=18 * variance / sqrt(size))
         for probability, quantile in zip((0.1, 0.5, 0.9), quantiles):
             measured = float(np.mean(draws <= quantile))
