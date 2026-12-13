@@ -1173,3 +1173,23 @@ On macOS ARM64 with Python 3.11.11, NumPy 2.1.3, SciPy 1.17.1 and emcee 3.1.6, a
 The closing task started on clean `dev` at `1ad4cd5` with the owner accepting the R26a implementation and qualification subject to the closing actions. A source search found `float_` only in the NumPy import in `lisa.explore_analyze.misc`. The correction removes that unused name. The driver continues to import `get_def_output_folders` from `lisa.tools.output_folders`, which `misc.py` still reexports when its dependencies are available.
 
 On NumPy 2.1.3 with both pandas 2.3.3 and 3.0.0, a fresh `import lisa.explore_analyze.misc` initially failed at the unused import in `misc.py`. After the correction, the same command advanced to `lisa/explore_analyze/core_plot.py:7` and raised `ImportError: cannot import name 'float_' from 'numpy'` at that dependency's separate import. A fresh `runpy.run_path` of the guarded emcee driver passed under each overlay. Its `get_def_output_folders` binding was the shared helper, and `lisa.explore_analyze.misc` was absent from `sys.modules`. KI-26 remains closed for exploration and open on the analysis side for R24. The check qualifies the corrected import site and the driver's dependency boundary. [Known issues](KNOWN_ISSUES.md) · [Focused source change](../../lisa/explore_analyze/misc.py)
+
+From the repository root, use the [qualified R09 environment](#maintained-suite-references-and-reproduction) and repeat the focused probe under each pandas overlay. The driver check exits successfully. The direct analysis import currently reports the documented `core_plot.py` blocker.
+
+```sh
+"$r09_python" - <<'PY'
+import runpy
+import sys
+
+driver = runpy.run_path("script_and_functions/script_EmceeExploration.py")
+from lisa.tools.output_folders import get_def_output_folders
+
+assert driver["get_def_output_folders"] is get_def_output_folders
+assert "lisa.explore_analyze.misc" not in sys.modules
+PY
+"$r09_python" -c 'import lisa.explore_analyze.misc'
+```
+
+Both qualified pandas overlays passed **75 maintained tests** with `python -m unittest discover -s tests/architecture_refactoring -t .`. The corrected R15b reports matched one another and the approved SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. The R01 report from `68bc766` matched the committed historical reference (`eb1ca04c79bdc6abb6bc751c3d4fd6ebfd39c3c7582707241e67ebf0f747c2fc`). The R15a report from `ebc2911` reproduced the approved characterization (`427a10968943ece7e675fd63e2f9302865ab05161cfbbe97797f0911718d358b`). These reruns used the [R26 reproduction procedure](#r26-usage-and-reproduction).
+
+The external review was static. The closure records the accepted scientific failure policy and the planned batman investigation, the deferred prior observations, and the developer-confirmed `PolarPrior` measure. The scientific implementation retains the qualified R26a behavior. Milestone A remains closed for EulerCam on local macOS ARM64. Interrupted HDF5 writes, filesystem failure, graceful scheduler termination and cluster persistence remain outside the recovery qualification. **R26a is approved and closed.** [Scientific failure policy](TARGET_ARCHITECTURE.md#scientific-evaluation-failures) · [Prior observations and PolarPrior measure](KNOWN_ISSUES.md#ki-28-legacy-prior-source-review) · [Owner decisions](DECISIONS.md)

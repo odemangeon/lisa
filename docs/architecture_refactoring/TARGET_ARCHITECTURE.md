@@ -69,6 +69,20 @@ Multi-planet LC modeling is required in the general composer. The star and plane
 
 The R08 visit currently takes one transit perturbation. Dataset-level reference flux, contamination and offset are applied to that perturbation, and its visit-level jitter and Gaussian scoring are separate. The current RunSpec transit record carries the visit's calibration references for the qualified slice. At R10, use a per-dataset set of component records and one dataset-level calibration binding so the composer can aggregate planetary contributions before applying those terms. The R06 layout and R07 factory already support multiple independent bindings on the same grid. R10 will compare shared stellar and independent planetary inputs, whole and per-planet curves, and independent evaluator state against representative legacy multi-planet setups. The same task qualifies aliased LD. [R08 validation](VALIDATION.md#r08-configured-eulercam-posterior)
 
+### Scientific evaluation failures
+
+Configured evaluators distinguish five outcomes when rejecting an input or reporting a failure.
+
+| Outcome | Handling |
+| --- | --- |
+| Prior-support rejection | Return a negative-infinity prior and posterior score. A separately requested likelihood keeps its independent evaluation contract. |
+| Explicit physical model-domain rejection | The model identifies the out-of-domain coordinates. Scientific scoring may return negative infinity. |
+| Recognized numerical domain or convergence failure attributable to the evaluated coordinates | Translate the recognized failure at the component boundary so scientific scoring can return negative infinity and sampling can continue. |
+| Invalid configuration or incompatible numerical input | Raise an informative exception for invalid options, bindings, shapes or types. |
+| Unexpected library failure or programming error | Raise an informative exception when it can reliably be distinguished from a coordinate-dependent numerical failure. |
+
+Apply the same scientific classification in walker initialization, MCMC, future nested sampling, and scientific evaluation and analysis. A recognized convergence failure should lead to a replacement candidate during walker placement and a rejected proposal during exploration. Consider a common scientific model-domain exception hierarchy with component-specific subclasses where appropriate. Keep `strict_native_errors` local to the temporary configured batman compatibility path. The current ordinary evaluation maps batman's `RuntimeError` to a rejection, and the initialization path propagates it. [Owner decision](DECISIONS.md) · [R10 investigation](IMPLEMENTATION_PLAN.md#r10-batman-numerical-failures)
+
 ### Public proof entry and process inputs
 
 `Posterior.from_config(path, backend="configured")` builds the configured serial evaluator from a complete executable Python configuration. The backend selector defaults to `"legacy"`, which builds the legacy scalar function family. The existing `Posterior.configure_posterior` authoring workflow also remains available. Configured users pass the float64 vector in `engine.layout.names` order and can request `engine.log_prior(theta)`, `engine.log_likelihood(theta)`, `engine(theta)` or `engine.with_blobs(theta)`. The sampler and analysis migrations have their own acceptance tasks. [R09 qualification](VALIDATION.md#r09-independent-qualification)
@@ -112,7 +126,7 @@ The spawn initializer constructs its own ConfiguredPosterior and binds the scala
 
 The context owns the pool. Ordinary completion closes and joins it. Escaping errors or interrupts terminate and join it. A child reports its PID and construction traceback on failure, then returns from the initializer to avoid replacement loops. A readiness deadline also covers missing startup acknowledgments. Evaluation exceptions propagate through Pool results. Scientific rejection retains its negative-infinity contract. For a batch watchdog on a lost worker or stalled native call, let a timed `map_async(...).get(timeout=...)` fail out of the context.
 
-Set BLAS/OpenMP/Accelerate thread limits in the launch environment before numerical imports. Use explicit spawn and a guarded script without changing the global start method. R25 measures the available ARM64 environment. Linux x86-64 and Deucalion and formal worker scaling remain R27/R28 work. [R25 validation](VALIDATION.md#r25-local-spawn-execution)
+Set BLAS/OpenMP/Accelerate thread limits in the launch environment before numerical imports. Use explicit spawn and a guarded script. R25 measures the available ARM64 environment. For Milestone B, the owner wants operational Linux, SLURM and Deucalion qualification brought forward for the first scientifically useful subset. Formal scaling remains R28 work. [R25 validation](VALIDATION.md#r25-local-spawn-execution) · [Milestone sequence](IMPLEMENTATION_PLAN.md)
 
 ## Scientific and statistical diagnostics
 
