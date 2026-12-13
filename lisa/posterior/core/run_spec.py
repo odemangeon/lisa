@@ -106,7 +106,7 @@ class DatasetSpec:
 
 @dataclass(frozen=True)
 class PriorSpec:
-    """A legacy marginal prior family and its resolved named arguments.
+    """A marginal prior family and the resolved arguments for its operations.
 
     Attributes
     ----------

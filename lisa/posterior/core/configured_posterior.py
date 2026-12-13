@@ -1,17 +1,13 @@
 """Sampler-independent configured posterior for the qualified EulerCam slice."""
 
-from collections.abc import Callable
 from dataclasses import dataclass
 from math import inf, isfinite
 
 from ..exoplanet.model.gravgroup.configured_transit import BatmanTransit, build_transit
 from .likelihood.configured_gaussian import AdditiveGaussian
 from .parameter_layout import FloatVector, ParameterLayout, ParameterProjection, _require_vector
-from .prior.prior_function import NormalPrior, UniformPrior
-from .run_spec import ParameterSpec, RunSpec
-
-
-_PRIORS = {"normal": NormalPrior, "uniform": UniformPrior}
+from .prior.configured_prior import ConfiguredPrior
+from .run_spec import RunSpec
 
 
 @dataclass(frozen=True)
@@ -92,50 +88,6 @@ class _Visit:
         return self.gaussian(self.compose(theta, perturbation), jitter)
 
 
-def _marginal(parameter: ParameterSpec) -> Callable[[float], float]:
-    """Compile the existing scalar log density for one canonical free slot.
-
-    Parameters
-    ----------
-    parameter : ParameterSpec
-        Canonical identity with a resolved marginal prior and physical unit.
-
-    Returns
-    -------
-    callable
-        Scalar natural-log density in the parameter's units. These legacy
-        factories use inclusive endpoints. Bounded normal priors use the
-        ordinary normal normalization inside their support.
-
-    Raises
-    ------
-    ValueError
-        If the prior family or supplied arguments are unsupported.
-    """
-    prior = parameter.prior
-    implementation = _PRIORS.get(prior.category) if prior is not None else None
-    if implementation is None:
-        category = prior.category if prior is not None else None
-        raise ValueError(f"{parameter.name}: unsupported marginal prior {category!r}.")
-    arguments = dict(prior.arguments)
-    try:
-        if len(arguments) != len(prior.arguments):
-            raise ValueError("duplicate arguments")
-        implementation.check_args(arguments)
-        if prior.category == "normal" and (
-            not isfinite(arguments["mu"]) or not isfinite(arguments["sigma"]) or arguments["sigma"] <= 0
-        ):
-            raise ValueError("normal mean and positive standard deviation must be finite")
-        density = implementation(**arguments)
-        if not density.vmin < density.vmax or (
-            prior.category == "uniform" and not isfinite(density.vmax - density.vmin)
-        ):
-            raise ValueError("invalid prior support")
-        return density.create_logpdf()
-    except (AttributeError, TypeError, ValueError, ArithmeticError) as exc:
-        raise ValueError(f"{parameter.name}: invalid {prior.category} prior: {exc}") from exc
-
-
 class ConfiguredPosterior:
     """Evaluate the resolved EulerCam transit, observations and marginal priors.
 
@@ -145,6 +97,8 @@ class ConfiguredPosterior:
         Deterministic canonical free-parameter order and physical metadata.
     free_parameters : tuple of ParameterSpec
         Metadata in the actual order consumed by all numerical entry points.
+    prior : ConfiguredPrior
+        Bound density and sampler-independent draws for the resolved layout.
 
     Notes
     -----
@@ -173,7 +127,7 @@ class ConfiguredPosterior:
         """
         self.layout = layout = ParameterLayout(spec.parameters)
         self.free_parameters = layout.free_parameters
-        self._priors = tuple(_marginal(parameter) for parameter in self.free_parameters)
+        self.prior = ConfiguredPrior(layout)
         dataset_names = tuple(dataset.name for dataset in spec.datasets)
         if (not dataset_names or len(set(dataset_names)) != len(dataset_names)
                 or set(dataset_names) != {transit.dataset for transit in spec.transits}
@@ -202,10 +156,6 @@ class ConfiguredPosterior:
                                  transit, layout.bind(baseline), layout.bind((noise.jitter_parameter,)), gaussian))
         self._visits = tuple(visits)
 
-    def _log_prior(self, theta: FloatVector) -> float:
-        """Sum the scalar marginal log densities once per global slot."""
-        return float(sum(density(value) for density, value in zip(self._priors, theta)))
-
     def _log_likelihood(self, theta: FloatVector) -> float:
         """Sum the independent visit densities for a validated global vector."""
         return sum(visit.score(theta) for visit in self._visits)
@@ -229,8 +179,7 @@ class ConfiguredPosterior:
         ValueError
             If the global vector has an incompatible shape or dtype.
         """
-        _require_vector(theta, len(self.free_parameters), "Global theta")
-        return self._log_prior(theta)
+        return self.prior(theta)
 
     def log_likelihood(self, theta: FloatVector) -> float:
         """Evaluate the natural-log likelihood independently of prior support.
@@ -326,9 +275,7 @@ class ConfiguredPosterior:
 
     def prior_terms(self, theta: FloatVector) -> dict[str, float]:
         """Return independent marginal log densities by canonical name."""
-        _require_vector(theta, len(self.free_parameters), "Global theta")
-        return {name: float(density(value))
-                for name, density, value in zip(self.layout.names, self._priors, theta)}
+        return self.prior.terms(theta)
 
     def likelihood_terms(self, theta: FloatVector) -> dict[str, float]:
         """Return visit log densities by dataset identity without applying priors."""

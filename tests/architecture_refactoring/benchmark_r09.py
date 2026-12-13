@@ -305,14 +305,14 @@ def model_profile(case: str, seconds: float, count: int) -> dict:
                                                legacy_model.function(legacy_theta[indices]), strict=True):
             np.testing.assert_array_equal(standard, preexpanded)
             np.testing.assert_allclose(standard, old, rtol=1e-11, atol=1e-12)
-        assert candidate.log_prior(theta) == candidate._log_prior(theta)
+        assert candidate.log_prior(theta) == candidate.prior._evaluate(theta)
         workloads = (
             ("legacy_model", lambda: legacy_model.function(legacy_theta[indices])),
             ("configured_model", standard_model),
             ("configured_preexpanded_transit", preexpanded_model),
             ("legacy_prior", lambda: legacy_prior.function(legacy_theta)),
             ("configured_prior", lambda: candidate.log_prior(theta)),
-            ("configured_unchecked_prior", lambda: candidate._log_prior(theta)),
+            ("configured_unchecked_prior", lambda: candidate.prior._evaluate(theta)),
         )
         assert tuple(legacy_names) == tuple(legacy_prior.param_model_names_list)
         return {name: batches(callback, seconds, count) for name, callback in workloads}
