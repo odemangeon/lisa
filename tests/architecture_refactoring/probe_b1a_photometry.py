@@ -25,7 +25,7 @@ import numpy as np
 from lisa import Posterior
 from lisa.posterior.core.configured_posterior import ConfiguredPosterior
 from lisa.posterior.core.resolve_run import _SECTIONS, resolve_run
-from lisa.posterior.core.run_spec import ObservationColumn, RunSpec
+from lisa.posterior.core.run_spec import DatasetSpec, ObservationColumn, RunSpec, TransitSpec
 from lisa.setup.dataset_inst import manager
 
 from .probe_b0_photometry import ROOT, array_summary, fingerprint
@@ -140,7 +140,9 @@ def project(case: str, work: Path) -> tuple[Path, dict]:
     return output, reference
 
 
-def physical_transit(dataset, transit, point: dict, options: dict | None = None) -> tuple:
+def physical_transit(
+    dataset: DatasetSpec, transit: TransitSpec, point: dict, options: dict | None = None,
+) -> tuple[np.ndarray, tuple[float, float, float, float]]:
     """Evaluate the primary transit directly with independent orbital arithmetic.
 
     Uses time in days, solar density and batman angles in degrees. At default

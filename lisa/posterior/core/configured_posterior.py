@@ -128,7 +128,23 @@ class _Visit:
     def _calibrate(
         self, theta: FloatVector, perturbation: FloatVector, *, details: bool,
     ) -> FloatVector | tuple[float, FloatVector, float, float | FloatVector, FloatVector]:
-        """Apply dilution and polynomial once, optionally retaining intermediate terms."""
+        """Apply the forward photometric calibration on the observed grid.
+
+        Parameters
+        ----------
+        theta : ndarray, shape (n_free,)
+            Global vector in layout order and physical units.
+        perturbation : ndarray, shape (n_observations,)
+            Combined zero-centered transit perturbation in normalized flux.
+        details : bool
+            Whether to retain intermediate values for diagnostics.
+
+        Returns
+        -------
+        ndarray or tuple
+            The observed-frame mean, or dilution, diluted mean, offset,
+            drift and complete mean. Flux arrays retain dataset row order.
+        """
         values = self.baseline.physical_values(self.baseline.project(theta))
         offset = float(values[1]) if values.size >= 2 else 0.0
         dilution = 1.0 - float(values[0])
@@ -136,7 +152,7 @@ class _Visit:
         # Preserve the transit rejection sentinel even for a zero dilution.
         rejected = perturbation[0] == -inf and (perturbation == -inf).all()
         diluted = perturbation if rejected else (1.0 + perturbation) * dilution
-        mean = diluted + (offset + drift)
+        mean = diluted.copy() if rejected else diluted + (offset + drift)
         if details:
             return dilution, diluted, offset, drift, mean
         return mean
@@ -228,7 +244,7 @@ class ConfiguredPosterior:
                 or dataset_names != {noise.dataset for noise in spec.gaussians}
                 or dataset_names != {calibration.dataset for calibration in spec.calibrations}
                 or len(spec.gaussians) != len(dataset_names) or len(spec.calibrations) != len(dataset_names)):
-            raise ValueError("A distinct calibration and Gaussian plus at least one transit are required per light curve.")
+            raise ValueError("Each distinct light curve requires one Gaussian term, one calibration and at least one transit.")
         transits = defaultdict(list)
         for record in spec.transits:
             transits[record.dataset].append(record)

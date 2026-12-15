@@ -1,5 +1,6 @@
 """Qualify the configured B1a composition on maintained EulerCam observations."""
 
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
@@ -17,6 +18,7 @@ from lisa.sampling.execution import build_serial_evaluator, evaluate_theta, spaw
 
 from .euler_cam import nominal_points, open_euler_cam
 from .probe_b1a_photometry import physical_transit
+from .transit_reference import observed_transit
 
 
 _FIRST = "LC_EulerCam_inst0"
@@ -77,7 +79,7 @@ individual_priors['planets']['c'] = {
 
 
 @contextmanager
-def _color_fixture():
+def _color_fixture() -> Iterator[tuple[Path, Path]]:
     """Stage two passbands, an unaligned indicator, fixed and aliased LD, and drift."""
     with open_euler_cam(2) as (legacy, options, _):
         original = Path(legacy.config_file.path)
@@ -118,8 +120,20 @@ class B1aPhotometryTests(unittest.TestCase):
         with _color_fixture() as (path, _):
             spec = resolve_run(path)
             candidate = Posterior.from_config(path, backend="configured")
+            # Supply the same LD values as independently free coordinates to
+            # avoid the fixed and aliased legacy emitter defects in KI-22.
+            free = path.with_name("b1a_free_ld_reference.py")
+            free.write_text(path.read_text() + "\ndel duplicates['A_LDNG_ldc2']\n"
+                            "frozens.remove('A_LDNG_ldc4')\ndel frozen_values['A_LDNG_ldc4']\n")
+            legacy = Posterior.from_config(free)
+            physical = _physical(spec, _named())
+            old_transits = {}
+            for dataset in spec.datasets:
+                emitter = observed_transit(legacy, dataset.name)
+                old_transits[dataset.name] = emitter.function(np.array(
+                    [physical[name] for name in emitter.param_model_names_list]
+                ))
         theta = _theta(candidate, _named())
-        physical = _physical(spec, _named())
         views = candidate.predict(theta)
         self.assertEqual([p.bandpass for p in views], ["blue", "red"])
         self.assertNotIn("A_LDNG_ldc3", candidate.layout.names)
@@ -135,6 +149,7 @@ class B1aPhotometryTests(unittest.TestCase):
         ):
             direct, _ = physical_transit(dataset, transit, physical, {"fac": 0.005})
             np.testing.assert_allclose(view.transit, direct, atol=1e-6, rtol=0)
+            np.testing.assert_allclose(view.transit, old_transits[dataset.name], atol=1e-12, rtol=0)
             np.testing.assert_array_equal(view.mean, mean)
             arrays = {column.name: column.values for column in dataset.columns}
             drift = ((arrays[dataset.time_column] - calibration.drift_reference_days) * physical[calibration.drift]

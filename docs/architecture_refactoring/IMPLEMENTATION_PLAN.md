@@ -65,13 +65,13 @@ The owner approved R25a disposition B for R26. The proof uses explicit reproduci
 
 **B0 delivered the investigation and proposes this dependency order.** The current WASP-76 b two-season Gaussian analysis is the first proposed opt-in production release. The primary HD 209458 b run adds the RotationCelerite groups and Jeffreys priors. Both primary legacy references are available at named points. R22/R23 now have real shared centroid groups in both primaries and a candidate extended shared-roll case. A maintained small fixture and qualification of the approved declared order remain prerequisites for configured spline release.
 
-- B1a/B1b extend R10–R13 and the needed part of R16 for photometric composition, indicators, analytic phases, eclipse and component diagnostics.
+- B1a implements the configured primary-transit, calibration, auxiliary input and independent Gaussian foundation in R10, R11 and R16. B1b is the proposed next authorization for analytic phase, eclipse and associated component diagnostics in R12, R13 and R24.
 - B2a implements R19/R22/R23 with the approved declared global order, joint-scope diagnostics and numerical fitting failure policy. B2b can independently qualify the LC part of R17.
 - B3a extends R24/R26/R26a for reproducible exploration and essential chain analysis. B3b qualifies the first WASP-76 b release through scoped R27–R29 gates in the parallel Deucalion environment.
 - B4a/B4b bring forward R14a/R14b thermal and reflected-light work. The thermal provider can qualify first. B5a/B5b bring forward Jeffreys, RotationCelerite and conditional predictions (R18a/R21a) for the HD release.
 - Proposed R23a/B6a studies and implements periodic instrumental GP likelihoods and predictions. Proposed R23b/B7b follows after both independent GP modes. Historical and multi-epoch analyses and injections proceed under B7a, including the effect of legacy spline ordering on the published WASP-76 b phase-curve inference.
 
-The production roadmap records each proposed task's scope, dependencies, references, acceptance criteria, performance checks and exclusions. The owner accepted B0 and separately authorized B1a. The declared-order correction remains in the B2a scope. The broader catalog below retains the original scopes for traceability. [B0 roadmap](MILESTONE_B.md#proposed-implementation-sequence-and-gates) · [Measured evidence](VALIDATION.md#b0-production-photometry-investigation)
+The production roadmap records each proposed task's scope, dependencies, references, acceptance criteria, performance checks and exclusions. The owner accepted B0 and separately authorized B1a. The declared-order correction remains in the B2a scope. The broader catalog below retains the original scopes for traceability. [Milestone B roadmap](MILESTONE_B.md#proposed-implementation-sequence-and-gates) · [B1a evidence](VALIDATION.md#b1a-common-photometric-foundation)
 
 ## Milestones B and C · Scientific and diagnostic slices
 
