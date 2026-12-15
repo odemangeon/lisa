@@ -28,3 +28,8 @@ Random sampling from marginal and joint priors is a permanent operation for simu
 ## Persistence provenance and recovery
 
 Consider storing the LISA revision, dependency versions and sampler move configuration as additional provenance. Consider graceful scheduler termination and cluster-filesystem persistence qualification in R27 or a later persistence task. The local R26 proof covers evaluation failures and interruption of active mapped proposals. Interrupted HDF5 writes and filesystem failure require separate qualification. [R26 recovery evidence](VALIDATION.md#r26-failure-recovery)
+
+
+## Milestone B follow-on scopes
+
+B0 proposes bringing a versioned resolved scientific manifest and essential chain analysis into the first configured production photometry release. General move adaptation-state serialization, distributed execution, arbitrary callable persistence, historical pickle conversion and broader evidence workflows retain independent scope. The roll-only GP can qualify independently of a joint stellar/instrumental GP. The latter requires a common covariance likelihood and joint conditioning experiments. Multi-wavelength Kelp, the broader epoch/occultation and injection program, and full R24 and R27–R30 acceptance remain separate from the first WASP release. [Milestone B scopes](MILESTONE_B.md#proposed-implementation-sequence-and-gates)

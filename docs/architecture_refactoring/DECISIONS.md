@@ -50,3 +50,10 @@ The owner separately authorized R26a for configured scalar marginal sampling and
 **D05 transformed prior intent.** The developer confirmed that `PolarPrior` defines independent radial and angular distributions in the scientific coordinates and expresses their density in the Cartesian sampling coordinates. The missing radial Jacobian is a scientific correctness issue. R18b or the corresponding prior task will establish numerical behavior, reachability and historical impact. Any correction requires separate authorization and qualification. [PolarPrior issue](KNOWN_ISSUES.md#ki-29-polarprior-measure)
 
 **Milestone B priorities for future planning.** HD 209458 b and WASP-76 b have immediate priority for the intended CHEOPS and TESS analyses on Deucalion. 55 Cancri e and LTT 9779 b are deferred. Representative production configurations, observations and analysis requirements will determine the minimum scientifically complete migration sequence. Bring operational Linux, SLURM and Deucalion qualification forward for that first subset. Planning and migration each require separate authorization.
+
+
+## Milestone B investigation authorization (2026-12-15)
+
+The owner authorized B0 only. Drive the next milestone from current WASP-76 b and HD 209458 b production requirements, bring forward operational qualification, Kelp, linear decorrelation and roll-angle GP development, and develop scientific component diagnostics alongside each model. Keep the Deucalion environment and job preparation separate. Scientific input files and saved analyses are read-only for B0.
+
+The proposed B1–B7 sequence, manifest format, solver shortlist and individual scientific choices await owner disposition. In particular, B0 assigns no new convention for spline order, diagnostic detrending or legacy prior measures. Implementation, scientific corrections and any default backend switch require separate approval. [Requirements and owner review](MILESTONE_B.md#decisions-for-owner-review)

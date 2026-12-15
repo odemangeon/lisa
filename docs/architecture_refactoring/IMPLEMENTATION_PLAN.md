@@ -61,6 +61,18 @@ The owner approved R25a disposition B for R26. The proof uses explicit reproduci
 
 **R26a, approved and closed.** The configured uniform and normal prior terms supply density evaluation and direct sample-major draws in canonical layout order. Bounded automatic placement supports configured priors and optional named Gaussian overrides for serial and spawn emcee, alongside the explicit R26 ensemble and restart paths. General fitted-value analysis remains in R24, joint-prior migration in R18a/R18b and prior transformations and evidence validation in the nested-sampling work. [R26a qualification and usage](VALIDATION.md#r26a-configured-prior-sampling-and-walker-initialization) · [Closing review](VALIDATION.md#r26a-closing-review)
 
+## Milestone B production slices
+
+**B0 delivered the investigation and proposes this dependency order.** The current WASP-76 b two-season Gaussian analysis is the first proposed opt-in production release. The primary HD 209458 b run adds the RotationCelerite groups and Jeffreys priors. Both primary legacy references are available at named points. R22/R23 now have real shared centroid groups in both primaries and a candidate extended shared-roll case. A maintained small fixture and a decision on the effective legacy spline order remain prerequisites for configured qualification.
+
+- B1a/B1b extend R10–R13 and the needed part of R16 for photometric composition, indicators, analytic phases, eclipse and component diagnostics.
+- B2a implements R19/R22/R23 ordered spline scope. B2b can independently qualify the LC part of R17.
+- B3a extends R24/R26/R26a for reproducible exploration and essential chain analysis. B3b qualifies the first WASP-76 b release through scoped R27–R29 gates in the parallel Deucalion environment.
+- B4a/B4b bring forward R14a/R14b thermal and reflected-light work. The thermal provider can qualify first. B5a/B5b bring forward Jeffreys, RotationCelerite and conditional predictions (R18a/R21a) for the HD release.
+- Proposed R23a/B6a studies and implements periodic instrumental GP likelihoods and predictions. Proposed R23b/B7b follows after both independent GP modes. Historical and multi-epoch analyses and injections proceed under B7a.
+
+The production roadmap records each proposed task's scope, dependencies, references, acceptance criteria, performance checks and exclusions. B0 grants no implementation or scientific-correction authorization. The broader catalog below retains the original scopes for traceability. [B0 roadmap](MILESTONE_B.md#proposed-implementation-sequence-and-gates) · [Measured evidence](VALIDATION.md#b0-production-photometry-investigation)
+
 ## Milestones B and C · Scientific and diagnostic slices
 
 | ID · size / reasoning | Depends | Scope, source and expected change | Exclusions | Acceptance check | Main risk and rollback |
