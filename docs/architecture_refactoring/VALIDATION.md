@@ -1338,8 +1338,90 @@ In the table, `q = (t - tic)/P` uses the epoch of inferior conjunction and perio
 | --- | --- | --- | --- |
 | Gaussian | `Foffset + A exp(-(x-Phi)^2/(2 sigmaPhi^2))` | `x = 2*pi*(q - floor(q) - 0.5)` is zero half a period after `tic`. `Phi` and width are radians. Positive `Phi` shifts the peak later. The difference `x-Phi` is unwrapped, so the two sides of the wrap can differ. `A` is the peak above `Foffset`, with either sign permitted. Width sign drops out and zero width is mathematically undefined at the peak. The optional constant belongs to the individual component. | Legacy evaluates the expression at each midpoint. If enabled, multiply by secondary visibility averaged by batman. |
 | Sine or cosine | `A/2 * wave` for the zero mode. `A/2 * (1 + wave)` for semi-amplitude mode. The parameter or numeric-floor mode adds `Foffset` to the latter. | `wave = sin` or `cos` at `2*pi*q/factor_period + Phi`. Offsets are radians, with positive phase advancing the wave. `abs(A)` is peak to peak. For cosine and `Phi=0`, the floor mode gives `A + Foffset` at `tic` and `Foffset` half a wave period later. Legacy also has a constant `C` option. | Same midpoint or midpoint-times-visibility convention as Gaussian. |
-| Standalone batman secondary | `Frat * (V - 1)` | The signed `Frat` is the depth for a total occultation. Zero reference is out of eclipse. Batman derives a periodic superior-conjunction epoch from `tic`, `P`, eccentricity and periastron. Inclination, radius ratio and the existing density conversion determine projected overlap. | Batman integrates the uniform-brightness visibility once using equally weighted, equally spaced endpoint samples for factors greater than one. Primary transit uses the same native sampling rule with its own separate model and limb darkening. |
+| Standalone batman secondary | `Frat * (V - 1)` | The signed `Frat` is the depth for a total occultation. Zero reference is out of eclipse. Batman derives a periodic superior-conjunction epoch from `tic`, `P`, eccentricity and periastron. Inclination, radius ratio and the scaled semimajor axis determine projected overlap. The latter uses either the existing density conversion or the direct `a/Rstar` binding. | Batman integrates the uniform-brightness visibility once using equally weighted, equally spaced endpoint samples for factors greater than one. Primary transit uses the same native sampling rule with its own separate model and limb darkening. |
 
-The legacy emitter explicitly warns that Gaussian and sinusoidal phase shapes lack supersampling when the instrument factor is greater than one. Installed batman 2.5.3 builds the endpoint grid around every timestamp and averages native flux rows. Factor one evaluates the timestamp itself, independent of the stored exposure duration. The two production configurations use factor one with the stored `0.02043402778 d` value. These settings carry no measurement of the actual exposure duration.
+The legacy emitter explicitly warns that Gaussian and sinusoidal phase shapes lack supersampling when the instrument factor is greater than one. Installed batman 2.5.3 builds the endpoint grid around every timestamp and averages native flux rows. LISA also has a midpoint-subdivision helper in `time_series_toolbox.py`, used by the dynamical Rebound emitter. The legacy gravity-group batman and analytic paths here do not call it. Factor one evaluates the timestamp itself, independent of the stored exposure duration. The two production configurations use factor one with the stored `0.02043402778 d` value. These settings carry no measurement of the actual exposure duration.
 
 In an eccentric control (`P=2 d`, `a/Rstar=8`, `i=88 deg`, `e=0.13`, `omega=38 deg`, `Rrat=0.11`), a 250 ppm Gaussian with width `0.07 rad`, peak at `0.16 rad` and 40 ppm floor was evaluated across both contacts. The largest differences between the legacy midpoint flux times averaged visibility and the sample-wise product average were 0.055 ppm at `0.001 d` (41 samples), 12.982 ppm at `0.02043402778 d` (101 samples) and 58.909 ppm at `0.06 d` (501 samples). Using the product of separately averaged flux and visibility gave 0.049, 10.711 and 32.588 ppm respectively. The owner approved product averaging as opt-in. [KI-34](KNOWN_ISSUES.md#b1b-investigation-findings)
+
+### Configured composition and integration
+
+An unmasked phase adds its signed intrinsic flux. A masked phase multiplies its entire intrinsic flux, including its own baseline, by its selected planet's uniformly bright visibility. The WASP second Gaussian has zero baseline. A standalone eclipse adds its signed zero-outside term without changing the level or variability of other components. For an unmasked phase plus standalone eclipse, the selected independent depth determines how much flux is removed. Choosing that depth consistently with the planet flux at eclipse is the user's scientific responsibility.
+
+Configured construction rejects standalone and masked contributions for the same planet and visit. With only the legacy selections available, this would be ambiguous even when the author intended separate physical terms. The legacy joint emitter also reused the mutable secondary flux scale, which can suppress the masked phase. Adding a depth of zero in the standalone part altered the mean by 285.24 ppm on a synthetic 413-row grid. An explicit future combination would need a separate physical flux identity and a documented eclipse rule. Two masked components with common bindings share visibility. Components with different planets or secondary geometries evaluate visibility separately. [KI-35](KNOWN_ISSUES.md#b1b-investigation-findings)
+
+Set `phase_exposure_LC = {'LC_example_inst0': 'product'}` in the executable configuration to opt into sample-wise integration for the selected instrument model. LISA constructs the same equally spaced endpoint locations as native batman would use. It asks batman for instantaneous visibility at those locations, multiplies by instantaneous intrinsic flux and averages the product exactly once. Primary transits and standalone eclipses use native averaging in both settings. In default `legacy` mode, the phase shape remains instantaneous and any native mask is averaged. Diagnostics carry the integration choice, factor and resolved geometry. All directly returned diagnostic arrays use the observed row grid. The average of the product is the array that reconstructs the scored mean, alongside primary and standalone contributions. A product of the two separate diagnostic averages generally differs.
+
+The supported legacy harmonics include sine, cosine, configurable period factor, zero and semi-amplitude modes, numeric floors, parameter-bound floors and offsets, and the named ellipsoidal and beaming cases. The unmasked constant variant is available. The legacy masked constant defines no radius binding and is rejected with a configuration diagnostic. Lambertian and the physical Kelp and SPIDERMAN paths remain outside the qualified subset. Phase periods and period factors must be positive, Gaussian widths nonzero, and native secondary geometry finite and elliptic. Flux and phase parameters retain their signed domains. KI-27's narrow runtime guard applies to the single native secondary flux call, with strict initialization propagation and validated subsequent recovery.
+
+### Independent numerical controls
+
+The circular eclipse control compares batman visibility to the analytic area of two intersecting discs, covering total, partial, grazing, and zero occultation. An eccentric, integrated standalone control derives conjunctions independently from the true and mean anomalies and then evaluates direct batman with positive and negative depths. A standalone configuration using the existing direct `a/Rstar` option also matches the independent secondary calculation. Primary transits continue to use the qualified density binding. Tests alternate orbital coordinates, inject a RuntimeError at the native call and confirm identical subsequent valid results. A separate control interleaves independently constructed configured evaluators, varies only one phase instance, checks the orbital wrap and exercises fixed and aliased coefficients. The same geometry is called once for both Gaussian instances. Independent planet epochs produce separate visibility arrays. The existing integrated-primary B1a controls continue to run.
+
+The opt-in test verifies exact factor-one agreement for complete means and visible flux. For nontrivial factors, a 4,096-midpoint numerical integral supplies a separate reference across both contacts. The table gives maximum absolute error in ppm for the rapidly varying masked Gaussian. Durations are in days. At factor 101, the independent smooth cosine integral errors were about 0.000001, 0.00031 and 0.00266 ppm for these durations. At the longest duration, multiplying the separately averaged diagnostic arrays differed from their averaged product by 35.65 ppm at factor 101.
+
+| Exposure (d) | Factor 1 | Factor 21 | Factor 101 |
+| ---: | ---: | ---: | ---: |
+| 0.001 | 0.457 | 0.0333 | 0.00672 |
+| 0.02043402778 | 27.97 | 1.95 | 0.395 |
+| 0.06 | 75.21 | 5.74 | 1.16 |
+
+The 21-sample controls compare equivalent legacy and configured standalone, unmasked phase plus standalone, and masked two-Gaussian predictions at two named points. Errors are at floating-point scale. The phase-only unmasked public configuration also resolves with the same free scientific identities as the legacy entry. The configured product path changes only the authorized integration convention.
+
+### Production projections
+
+The [B0 manifest](b0_input_manifest.json) verifies the original configuration, observation and prior-dependency bytes. The two B1b scratch projections retain all authorized astrophysics, calibration and visit jitters. WASP keeps 19,528 scored rows, 112 auxiliary files, 59 free coordinates and 28 Gaussian instances across 14 visits. Its scratch configuration disables residual splines and removes the inactive PolarPrior definition. HD keeps all 35,863 scored rows, 24 auxiliary files, 34 free coordinates and seven cosine instances. Its projection disables residual splines, replaces the two RotationCelerite groups with normalized independent Gaussian scoring and removes the associated GP and Jeffreys priors. Both use the B0 resolved values and conditions. Both original public configured builds now stop with an explicit active `decorrelation_likelihood_LC` diagnostic. HD will also need its GP and prior work for release. No original scientific inputs were edited.
+
+The probe compares legacy and independent predictions for transit, analytic phase, geometry, visibility, calibration, effective error, residual and one normalized Gaussian score per visit. Selected emitted B0 transit and phase fingerprints reproduce. Additional points perturb WASP Gaussian 2 or the HD TESS amplitude alone, and separately perturb each system's shared transit epoch. The first HD CHEOPS band is unaffected by the TESS-only shift. The maximum absolute configured versus legacy mean difference across both projections is `4.45e-16` normalized flux. The independent geometry calculation and direct secondary had maximum visible-fraction differences of `5.04e-11` (WASP) and `2.79e-11` (HD), with mean differences below `9e-15`. Gaussian totals and supported prior terms agree within the existing thresholds.
+
+| Target | B0 named point | Projected log likelihood | Projected log prior |
+| --- | --- | ---: | ---: |
+| WASP-76 b | Saved fit | 131027.20385089 | 382.05816301 |
+| WASP-76 b | Transit epoch perturbation | 131028.60322761 | 380.54847553 |
+| WASP-76 b | Phase amplitude perturbation | 131026.85139805 | 382.05816301 |
+| HD 209458 b | Saved fit | 238980.48639620 | 200.69583427 |
+| HD 209458 b | Transit epoch perturbation | 238977.16660016 | 200.73013622 |
+| HD 209458 b | Phase amplitude perturbation | 238957.67226300 | 200.69583427 |
+
+### Reproduction
+
+Use the [R09 interpreter, pandas overlays, cache adapter and one-thread exports](#maintained-suite-references-and-reproduction). Run the following sequentially with pandas 2.3.3 on an otherwise idle machine. The projection commands fingerprint the original inputs and write only the projected results and timings. The controls use scratch copies of maintained fixture data and an independently defined time grid.
+
+```sh
+b1b_dir=$(mktemp -d /private/tmp/lisa-b1b.XXXXXX)
+for b1b_case in wasp hd controls; do
+  "$r09_python" -m tests.architecture_refactoring.probe_b1b_photometry \
+    "$b1b_case" "$b1b_dir/$b1b_case.json"
+done
+for b1b_case in wasp hd; do
+  "$r09_python" -m tests.architecture_refactoring.probe_b1a_photometry \
+    "$b1b_case" "$b1b_dir/b1a-$b1b_case.json"
+done
+"$r09_python" -m tests.architecture_refactoring.benchmark_r09 \
+  --init-repeats 2 --hot-repeats 1 --batches 5 --batch-seconds .06 > "$b1b_dir/euler-b1b.json"
+```
+
+For the matched EulerCam baseline, run the same R09 command from an archive of `14d5f7d`, with that archive first in `PYTHONPATH`. The production and 21-sample controls use seven batches of 65 fixed or alternating calls after binding, with the first call recorded separately. Isolated configured timings measure primary transits, secondary geometry, orbital cycles, intrinsic phases, calibration and scoring. These stages are also recorded for attribution and are not additive timing budgets. The legacy scalar entry in the probe extracts the scalar from its generated blob callback. The first call of each entry is timed at the start of that callback's measurement and can reuse native geometry initialized by another callback. Regression and reference commands follow [R26 reproduction](#r26-usage-and-reproduction).
+
+### Performance
+
+Timings below are from sequential macOS ARM64 captures with Python 3.11.11, pandas 2.3.3, NumPy 2.1.3, batman 2.5.3 and one native thread. Each row describes a matching configured and legacy scientific workload. Product integration is a separate numerical convention measured against the configured legacy convention on the same synthetic control.
+
+| B1b projection / backend | Resolve / build (ms) | First mean (ms) | Warm mean fixed / alternating (ms) | Warm scalar fixed / alternating (ms) | Warm blobs fixed / alternating (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| WASP configured | 943 / 433 | 1.733 | 0.982 / 1.318 | 1.156 / 1.488 | 1.155 / 1.502 |
+| WASP legacy | 885 / 6,508 | 1.740 | 0.774 / 1.107 | 1.029 / 1.372 | 1.027 / 1.367 |
+| HD configured | 301 / 218 | 3.065 | 1.901 / 2.480 | 2.078 / 2.740 | 2.074 / 2.738 |
+| HD legacy | 265 / 2,565 | 2.737 | 1.810 / 2.388 | 2.166 / 2.698 | 2.169 / 2.777 |
+
+WASP's standalone mean was about 19% slower in both captures for varying parameters. The varying blob cost was 8–10% higher. In the final capture the configured varying stage medians were 0.480 ms for primary transit, 0.340 ms for secondary visibility, 0.034 ms for phase cycles, 0.336 ms for the 28 intrinsic Gaussian instances, 0.061 ms for calibration and 0.146 ms for Gaussian scoring. Shared visibility used 14 native models and calls per evaluation for 28 phase instances. HD's varying mean ran about 4–6% slower and the blob medians differed by less than 2% in the two captures. HD spent 1.808 ms on its primary transits, 0.394 ms on secondary visibility and 0.149 ms on intrinsic phase functions in the final capture. Full WASP legacy timings in B0 are dominated by residual spline fits. These reduced numbers establish the analytic stage cost.
+
+For 326 synthetic observations with factor 21, the configured standalone eclipse's fixed and varying blob medians were 0.064 and 0.829 ms. The equivalent legacy medians were 0.067 and 0.829 ms. On the two-band multi-phase control, the configured legacy convention took 0.163 / 1.274 ms fixed / varying for blobs and product took 0.211 / 1.323 ms. The added cost was about 0.05 ms in each regime. The changing eccentric geometry dominates the varying path at this row count. The raw report also records the standalone and unmasked-plus-eclipse parity errors and complete timing samples.
+
+For unchanged EulerCam A/B/C workloads, varying configured blob medians went from 37.46 / 74.94 / 76.09 µs on B1a to 37.35 / 75.73 / 75.56 µs on B1b. Fixed scalar medians went from 20.86 / 40.23 / 39.04 µs to 21.22 / 39.02 / 39.30 µs. Cold configured science builds stayed below 0.37 ms and the first scalar calls below 0.14 ms. The B1a-only WASP and HD projections reproduced all comparison and perturbation records exactly. Their B1b-captured varying configured blob medians were 0.782 and 2.151 ms, within 3% of the 0.804 and 2.198 ms previously recorded for B1a. [Raw timing, parity and integration evidence](../../tests/architecture_refactoring/benchmark_results/b1b_photometry_macos_arm64.json)
+
+### Integration and chain compatibility
+
+The focused spawn control serializes the resolved two-band fixture and deletes the source fixture before workers start. It uses two masked Gaussian components and five-sample product integration in one band, plus an unmasked cosine in the other. The bounded two-worker map matched serial scalar and blob outputs exactly for alternating points. Valid native output recovered exactly after rejected points and fault injection. The B1a A/B/C and both complete B1a projection digests stayed identical across the B1b implementation. An EulerCam A chain ran for two steps on `14d5f7d` and resumed for two steps on B1b with the same explicit ensemble and seed `121`. Its coordinate, log probability and blob arrays exactly matched the uninterrupted four-step chain from `14d5f7d`.
+
+The first maintained suite runs exposed an incomplete-occultation diagnostic regression. B1b now reports that an active `occultation_model` needs assigned batman instances, preserving the existing check. All **87 maintained tests** passed on both pandas 2.3.3 and 3.0.0 with `python -m unittest discover -s tests/architecture_refactoring -t .` after the final direct-axis check was added. Existing scientific tolerances and assertions were retained. The corrected R15b reports both matched SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. Archived R01 at `68bc766` matched `eb1ca04c79bdc6abb6bc751c3d4fd6ebfd39c3c7582707241e67ebf0f747c2fc`, and R15a at `ebc2911` matched `427a10968943ace7e675fd63e2f9302865ab05161cfbbe97797f0911718d358b`.

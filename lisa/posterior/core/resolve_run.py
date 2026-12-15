@@ -19,7 +19,7 @@ from .dataset_and_instrument.indicator import IND_Dataset
 from .dataset_and_instrument.manager_dataset_instrument import Manager_Inst_Dataset
 from .model.core_model import Core_Model
 from ..exoplanet.model.gravgroup.LC_instcat_model import LC_InstCat_Model
-from ..exoplanet.model.gravgroup.planetstarmodel import OrbitalModelBatman
+from ..exoplanet.model.gravgroup.planetstarmodel import OrbitalModelBatman, PhaseCurveModelGauss, PhaseCurveModelSinCos
 from .parameter import Parameter
 from .posterior import Posterior
 from .run_spec import (
@@ -47,6 +47,7 @@ _METADATA = {
     "esinw": ("Eccentricity times sine of argument of periastron", "dimensionless"),
     "cosinc": ("Cosine of orbital inclination", "dimensionless"),
     "rho": ("Stellar density", "solar density"),
+    "aR": ("Scaled orbital semimajor axis", "dimensionless"),
     "Rrat": ("Planet-to-star radius ratio", "dimensionless"),
     "Frat": ("Signed standalone planet-to-star eclipse depth", "normalized flux"),
     "A": ("Signed analytic phase amplitude in its configured parametrization", "normalized flux"),
@@ -208,6 +209,9 @@ def _check_scope(sections: dict) -> None:
             for name, definition in definitions.items():
                 if definition.get("category") not in _PHASE_FAMILIES:
                     raise ValueError(f"Configured photometry does not support active phasecurve_model family for {name!r}.")
+    for selection in sections.get("occultation_model", {}).values():
+        if selection.get("do") and (not selection.get("model_definitions") or not selection.get("model4instrument")):
+            raise ValueError("An active occultation_model requires assigned batman instances.")
     if any(config.get("do") for config in sections.get("decorrelation_model_LC", {}).values()):
         raise ValueError("Configured photometry does not support active decorrelation_model_LC.")
     if sections.get("decorrelation_likelihood_LC", {}).get("do"):
@@ -436,7 +440,7 @@ def _parameter_specs(
 
 
 def _configured_orbit(
-    model: Core_Model, inst_name: str, planet_name: str, sections: dict,
+    model: Core_Model, inst_name: str, planet_name: str, sections: dict, *, require_density: bool = False,
 ) -> OrbitalModelBatman:
     """Return the supported orbit assigned to one planet and instrument.
 
@@ -452,9 +456,11 @@ def _configured_orbit(
     unknown = set(definition) - {"category", "parametrisation", "param_extensions", "args"}
     if unknown:
         raise ValueError(f"Unsupported options {sorted(unknown)} in orbital_model.")
-    if (orbit.category != "batman" or orbit.use_aR or not orbit.parametrisation["use_tic"] or orbit.args
+    if (orbit.category != "batman" or not orbit.parametrisation["use_tic"] or orbit.args
             or orbit.parametrisation["ew_format"] != "ecosw-esinw" or orbit.parametrisation["inc_format"] != "cosinc"):
-        raise ValueError("Configured batman orbits require density, inferior conjunction and ecosw-esinw/cosinc.")
+        raise ValueError("Configured batman orbits require inferior conjunction and ecosw-esinw/cosinc.")
+    if require_density and orbit.use_aR:
+        raise ValueError("Configured primary transits require the existing density-based orbit.")
     return orbit
 
 
@@ -463,7 +469,7 @@ def _snapshot_transit(
     supersampling: int, sections: dict,
 ) -> tuple[TransitSpec, dict[str, Parameter]]:
     """Extract one primary-transit definition and its legacy parameter bindings."""
-    orbit = _configured_orbit(model, inst_name, planet_name, sections)
+    orbit = _configured_orbit(model, inst_name, planet_name, sections, require_density=True)
     transit = lc.transit_model.get_model(planet_name, inst_name)
     definition = sections["transit_model"][planet_name]["model_definitions"][transit.model_name]
     if transit.category != "batman":
@@ -529,7 +535,8 @@ def _snapshot_visibility(
 
 
 def _snapshot_phase(
-    orbit: OrbitalModelBatman, phase, dataset: DatasetSpec, star: str, planet: str,
+    orbit: OrbitalModelBatman, phase: PhaseCurveModelGauss | PhaseCurveModelSinCos,
+    dataset: DatasetSpec, star: str, planet: str,
     supersampling: int, definition: dict, integration: PhaseIntegration,
 ) -> tuple[PhaseSpec, dict[str, Parameter]]:
     """Resolve one legacy analytic phase instance without generating code.

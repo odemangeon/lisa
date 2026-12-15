@@ -312,8 +312,9 @@ class VisibilitySpec:
     dataset, star, planet, orbital_model : str
         Observed grid and configured orbital identities.
     orbital_parameters : tuple of tuple of str
-        Orbit role and parameter identity pairs. The conventions match the
-        density, inferior conjunction and eccentricity components of TransitSpec.
+        Orbit role and parameter identity pairs. Inferior conjunction and
+        eccentricity match TransitSpec. Use the existing solar-density
+        conversion or a directly bound dimensionless semimajor axis.
     radius_ratio : str
         Identity of the dimensionless radius ratio in this bandpass.
     supersampling : int

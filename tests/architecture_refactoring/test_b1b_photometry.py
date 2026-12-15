@@ -68,7 +68,7 @@ def _reference_batman(times: np.ndarray, named: dict[str, float], depth: float =
     params = batman.TransitParams()
     params.t0, params.per, params.rp = named["tic"], named["P"], named["Rrat"]
     params.t_secondary = params.t0 + ((mean[1] - mean[0]) % (2 * pi)) / (2 * pi) * params.per
-    params.a = _scaled_axis_oracle(params.per, named["rho"], e, omega)
+    params.a = named["aR"] if "aR" in named else _scaled_axis_oracle(params.per, named["rho"], e, omega)
     params.inc, params.ecc, params.w = np.degrees(acos(named["cosinc"])), e, np.degrees(omega)
     params.limb_dark, params.u, params.fp = "uniform", [], depth
     return batman.TransitModel(params, times, transittype="secondary", supersample_factor=samples,
@@ -288,6 +288,31 @@ frozen_values['b_sigmaPhi2'] = {'value': -0.19, 'unit': None}
                 np.testing.assert_array_equal(eclipse.flux, expected)
                 self.assertEqual(bool(visit.phases), extras == unmasked)
 
+    def test_standalone_direct_axis_binding(self) -> None:
+        """Resolve the legacy direct a/Rstar option and independently check eclipse flux."""
+        extra = _OCCULTATION_CONFIGURATION + """
+phasecurve_model['b']['do'] = transit_model['b']['do'] = False
+orbit = orbital_model['b']['model_definitions']['']
+orbit['parametrisation']['use_aR'] = True
+orbit['param_extensions']['planet']['aR'] = ''
+orbit['param_extensions']['star'].pop('rho', None)
+planet_priors['aR'] = {'category': 'uniform', 'args': {'vmin': 1., 'vmax': 30.}, 'unit': None}
+"""
+        with _phase_fixture(extra) as path:
+            spec = resolve_run(path)
+        named = {**_phase_point(), "b_tic": 0., "b_P": 2., "b_aR": 7.3}
+        times = np.linspace(.7, 1.3, 83)
+        engine = ConfiguredPosterior(_same_grid(spec, times))
+        view = engine.predict(_pack(engine, named))[0]
+        definition, = view.occultations
+        values = {role: named[name] for role, name in definition.geometry.orbital_parameters}
+        values["Rrat"] = named[definition.geometry.radius_ratio]
+        depth = named[definition.definition.depth]
+        expected = _reference_batman(times, values, depth) - 1 - depth
+        self.assertNotIn("rho", values)
+        self.assertGreater(np.max(np.abs(expected)), 1e-5)
+        np.testing.assert_allclose(definition.flux, expected, atol=1e-12, rtol=0)
+
     def test_product_convergence_and_factor_one_equivalence(self) -> None:
         """Measure midpoint and product formulas against independent fine-grid integration."""
         named = {**_phase_point(), "b_tic": 0., "b_P": 2., "A_rho": 1., "b_cosinc": .035,
@@ -329,9 +354,13 @@ frozen_values['b_sigmaPhi2'] = {'value': -0.19, 'unit': None}
 
     def test_resolved_spec_serial_and_spawn(self) -> None:
         """Transport phase instances and worker-local batman state without their inputs."""
-        with _phase_fixture() as path:
+        exposure = f"SuperSamps_LC['{_FIRST}'] = dict(supersamp=5, exptime=.01)\n"
+        exposure += f"phase_exposure_LC = {{'{_FIRST}': 'product'}}\n"
+        with _phase_fixture(exposure) as path:
             resolved = pickle.loads(pickle.dumps(resolve_run(path)))
         self.assertFalse(path.exists())
+        self.assertEqual(resolved.phases[0].integration, "product")
+        self.assertEqual(resolved.phases[0].supersampling, 5)
         engine = ConfiguredPosterior(resolved)
         named = _phase_point()
         a = _pack(engine, named)

@@ -1,10 +1,12 @@
 """Reproduce B1b production projections and time equivalent photometric workloads."""
 
 import argparse
+from contextlib import chdir
 from dataclasses import replace
 import json
 from pathlib import Path
 import platform
+import runpy
 from statistics import median
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
@@ -17,7 +19,9 @@ from lisa.posterior.core.resolve_run import resolve_run
 
 from .probe_b0_photometry import array_summary, fingerprint, vector as legacy_vector
 from .probe_b1a_photometry import DOCS, _values, manager, physical_transit, project
-from .test_b1b_photometry import _reference_batman
+from .test_b1b_photometry import (
+    _FIRST, _SECOND, _OCCULTATION_CONFIGURATION, _phase_fixture, _phase_point, _reference_batman,
+)
 
 
 def _time(call, points: tuple, *, calls: int = 65) -> dict:
@@ -87,7 +91,7 @@ def _compare(spec, engine: ConfiguredPosterior, legacy: Posterior, reference: di
     ):
         columns = {column.name: column.values for column in dataset.columns}
         times = columns[dataset.time_column]
-        direct, orbit = physical_transit(dataset, transit, physical)
+        direct, _ = physical_transit(dataset, transit, physical)
         errors["transit"] = max(errors["transit"], float(np.max(abs(view.transit-direct))))
         geometry, = view.visibility
         values = {role: physical[name] for role, name in geometry.geometry.orbital_parameters}
@@ -252,7 +256,6 @@ def _production(case: str, work: Path) -> dict:
 
     provenance = json.loads((DOCS/"b0_input_manifest.json").read_text())["current"][case]
     path = Path(provenance["configuration_path"]).expanduser()
-    from contextlib import chdir
     with chdir(path.parent):
         try:
             Posterior.from_config(str(path), backend="configured")
@@ -271,16 +274,149 @@ def _production(case: str, work: Path) -> dict:
             "timing": timings}
 
 
+def _integration_controls(spec, named: dict, times: np.ndarray) -> dict:
+    """Quantify independent midpoint-rule convergence and the split-average error."""
+    geometry = spec.phases[0].geometry
+    bindings = {role: named[name] for role, name in geometry.orbital_parameters}
+    bindings["Rrat"] = named[geometry.radius_ratio]
+    timings = {}
+    for duration in (.001, .02043402778, .06):
+        fine = times[:, None] + duration*((np.arange(4096)+.5)/4096-.5)
+        fraction = (_reference_batman(fine.ravel(), bindings)-1).reshape(fine.shape)
+        intrinsic = _direct_phase(spec.phases[0], fine, named)
+        oracle = (fraction * intrinsic).mean(axis=1)
+        coarse = []
+        for samples in (1, 21, 101):
+            exposures = tuple(replace(dataset, exposure_days=duration) for dataset in spec.datasets)
+            phases = tuple(replace(phase, supersampling=samples, integration="product",
+                                   geometry=None if phase.geometry is None else
+                                   replace(phase.geometry, supersampling=samples)) for phase in spec.phases)
+            model = ConfiguredPosterior(replace(spec, datasets=exposures, phases=phases))
+            visit, smooth = model.predict(_pack(model, named))
+            prediction = visit.phases[0]
+            standalone_average = visit.visibility[0].fraction * prediction.intrinsic
+            sincos = smooth.phases[0].definition
+            period, epoch = named[sincos.period], named[sincos.epoch]
+            angle = 2*np.pi*(times-epoch)/period+named[sincos.phase_offset]
+            exact = named[sincos.baseline] + named[sincos.amplitude]/2*(1+np.cos(angle)*np.sinc(duration/period))
+            coarse.append({"samples": samples,
+                           "max_product_integral_error_ppm": float(np.max(abs(prediction.visible-oracle))*1e6),
+                           "max_product_of_averages_error_ppm": float(np.max(abs(prediction.visible-standalone_average))*1e6),
+                           "max_smooth_integral_error_ppm": float(np.max(abs(smooth.phases[0].visible-exact))*1e6)})
+        assert all(coarse[i]["max_product_integral_error_ppm"] > coarse[i+1]["max_product_integral_error_ppm"]
+                   for i in range(len(coarse)-1))
+        timings[str(duration)] = coarse
+    return timings
+
+
+def _controls() -> dict:
+    """Time standalone eclipse, legacy phase integration and the opt-in correction."""
+    named = {**_phase_point(), "b_tic": 57741., "b_P": 2., "A_rho": 1., "b_cosinc": .035,
+             "b_ecosw": .10244, "b_esinw": .08004, "b_Rrat": .11}
+    points = (named, {**named, "b_tic": named["b_tic"] + .002})
+    times = named["b_tic"] + np.r_[np.linspace(-.035, .035, 51), np.linspace(.81, 1.24, 111), 0.6]
+    exposure = f"\nfor selected in ('{_FIRST}', '{_SECOND}'):\n    SuperSamps_LC[selected] = dict(supersamp=21, exptime=.02043402778)\n"
+    exposure += "\nfor key in ('P', 'tic'):\n    planet_priors[key] = dict(category='uniform', args=dict(vmin=0., vmax=1.e5), unit=None)\n"
+    result = {}
+    for label, config in (
+        ("standalone", _OCCULTATION_CONFIGURATION+"\nphasecurve_model['b']['do'] = transit_model['b']['do'] = False\n"),
+        ("unmasked_plus_eclipse", _OCCULTATION_CONFIGURATION+"""
+for model in (gaussian1, gaussian2):
+    model['args']['occultation'] = False
+    del model['param_extensions']['planet']['Rrat']
+"""),
+        ("multi_phase_legacy", ""),
+    ):
+        with _phase_fixture(exposure+config) as path:
+            sections = runpy.run_path(str(path))
+            rows = np.column_stack((times, np.full_like(times, 1.0), np.full_like(times, .0005)))
+            for filename in sections["l_dataset"]:
+                np.savetxt(Path(sections["data_folder"])/filename, rows, header="time flux flux_err", comments="")
+            start = perf_counter_ns()
+            spec = resolve_run(path)
+            resolve_ns = perf_counter_ns() - start
+            start = perf_counter_ns()
+            engine = ConfiguredPosterior(spec)
+            build_ns = perf_counter_ns() - start
+            with manager._isolate_resolution():
+                old = Posterior()
+                old.config_file._allow_authoring = False
+                start = perf_counter_ns()
+                old.configure_posterior(str(path))
+                old_resolve_ns = perf_counter_ns() - start
+                start = perf_counter_ns()
+                old.create_allfunctions(with_blobs=True)
+                old_build_ns = perf_counter_ns() - start
+                mean = old.datasimulators.dataset_db["all"]
+                blob = old.lnposteriors.dataset_db["all"]
+                vectors = tuple(_pack(engine, point) for point in points)
+                timings = {"configured_mean": _time(engine.mean, vectors), "configured_scalar": _time(engine, vectors),
+                           "configured_blobs": _time(engine.with_blobs, vectors),
+                           "legacy_mean": _time(mean.function, tuple(legacy_vector(mean, point) for point in points)),
+                           "legacy_blobs": _time(blob.function, tuple(legacy_vector(blob, point) for point in points))}
+                max_error = 0.
+                for vector, point in zip(vectors, points, strict=True):
+                    np.testing.assert_allclose(engine.with_blobs(vector), blob.function(legacy_vector(blob, point)),
+                                               atol=1e-8, rtol=2e-12)
+                    by_visit = dict(zip(mean.dataset_names_list, mean.function(legacy_vector(mean, point)), strict=True))
+                    for prediction in engine.predict(vector):
+                        error = float(np.max(np.abs(prediction.mean-by_visit[prediction.dataset])))
+                        max_error = max(max_error, error)
+                        np.testing.assert_allclose(error, 0, atol=1e-12, rtol=0)
+                result[label] = {"max_legacy_mean_error": max_error, "timing": timings,
+                                 "configured_resolve_ns": resolve_ns, "configured_build_ns": build_ns,
+                                 "legacy_resolve_ns": old_resolve_ns, "legacy_build_ns": old_build_ns}
+            if label == "multi_phase_legacy":
+                phases = tuple(replace(phase, integration="product") for phase in spec.phases)
+                start = perf_counter_ns()
+                modern = ConfiguredPosterior(replace(spec, phases=phases))
+                modern_build_ns = perf_counter_ns() - start
+                result["multi_phase_product"] = {
+                    "configured_build_ns": modern_build_ns,
+                    "timing": {"configured_mean": _time(modern.mean, vectors),
+                               "configured_scalar": _time(modern, vectors),
+                               "configured_blobs": _time(modern.with_blobs, vectors)},
+                }
+                result["independent_integration"] = _integration_controls(spec, named, times)
+    result["legacy_ambiguous_eclipse"] = _legacy_overlap_control()
+    return {"observations": 2 * len(times), "sample_factor": 21, "exposure_days": .02043402778, **result}
+
+
+def _legacy_overlap_control() -> dict:
+    """Quantify the legacy mask/standalone state conflict at zero standalone depth."""
+    named = {**_phase_point(), "b_Frat": 0.}
+    times = named["b_tic"] + np.linspace(.2, 4.2, 413)
+    rows = np.column_stack((times, np.full_like(times, 1.0), np.full_like(times, .0005)))
+    outputs = []
+    for config in ("", _OCCULTATION_CONFIGURATION):
+        with _phase_fixture(config) as path, manager._isolate_resolution():
+            sections = runpy.run_path(str(path))
+            for filename in sections["l_dataset"]:
+                np.savetxt(Path(sections["data_folder"])/filename, rows, header="time flux flux_err", comments="")
+            old = Posterior()
+            old.config_file._allow_authoring = False
+            old.configure_posterior(str(path))
+            old.create_allfunctions()
+            mean = old.datasimulators.dataset_db["all"]
+            outputs.append(mean.function(legacy_vector(mean, named))[0])
+    shift = float(np.max(np.abs(outputs[0]-outputs[1]))*1e6)
+    assert shift > 250
+    return {"rows": len(times), "standalone_depth": named["b_Frat"], "max_mean_shift_ppm": shift}
+
+
 def main() -> None:
     """Write a read-only comparison report, retaining no private observations."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", choices=("wasp", "hd"))
+    parser.add_argument("case", choices=("wasp", "hd", "controls"))
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    with TemporaryDirectory(prefix="lisa-b1b-") as directory:
-        work = Path(directory) / "run"
-        work.mkdir()
-        result = _production(args.case, work)
+    if args.case == "controls":
+        result = _controls()
+    else:
+        with TemporaryDirectory(prefix="lisa-b1b-") as directory:
+            work = Path(directory) / "run"
+            work.mkdir()
+            result = _production(args.case, work)
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
         stream.write("\n")

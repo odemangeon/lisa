@@ -14,8 +14,9 @@ class BatmanVisibility:
     ----------
     projection : ParameterProjection
         Physical bindings in the order period and inferior conjunction epoch
-        (days), stellar density (solar units), cosine of inclination, the
-        eccentricity components, and radius ratio (dimensionless).
+        (days), stellar density (solar units) or direct scaled semimajor
+        axis (dimensionless), cosine of inclination, eccentricity
+        components, and radius ratio (dimensionless).
     times : ndarray, shape (n_grid,)
         Immutable times in days. These can be exposure midpoints, for which
         batman optionally averages visibility, or explicit instantaneous times.
@@ -37,7 +38,7 @@ class BatmanVisibility:
         Parameters
         ----------
         geometry : VisibilitySpec
-            Density-based orbital bindings and bandpass radius ratio.
+            Orbital bindings and bandpass radius ratio.
         layout : ParameterLayout
             Global parameter layout used to resolve aliases and constants.
         times : ndarray, shape (n_grid,)
@@ -55,9 +56,11 @@ class BatmanVisibility:
         from batman import TransitModel, TransitParams
 
         orbit = dict(geometry.orbital_parameters)
-        if len(geometry.orbital_parameters) != len(_ORBIT_ROLES) or orbit.keys() != set(_ORBIT_ROLES):
+        self._use_density = "aR" not in orbit
+        roles = _ORBIT_ROLES if self._use_density else tuple("aR" if role == "rho" else role for role in _ORBIT_ROLES)
+        if len(geometry.orbital_parameters) != len(roles) or orbit.keys() != set(roles):
             raise ValueError(f"{geometry.dataset}: invalid secondary orbital bindings.")
-        self.projection = layout.bind((*(orbit[role] for role in _ORBIT_ROLES), geometry.radius_ratio))
+        self.projection = layout.bind((*(orbit[role] for role in roles), geometry.radius_ratio))
         self.times = times
         options = {}
         if native_samples > 1:
@@ -101,11 +104,11 @@ class BatmanVisibility:
         values = self.projection.physical_values(self.projection.project(theta))
         if not all(map(isfinite, values)):
             raise PhotometricDomainError("Secondary orbit coordinates must be finite.")
-        period, epoch, density, cosinc, ecosw, esinw, radius = values
+        period, epoch, scale, cosinc, ecosw, esinw, radius = values
         if period <= 0 or not -1 <= cosinc <= 1:
             raise PhotometricDomainError("Secondary geometry requires a positive period and |cosinc| <= 1.")
         eccentricity, omega = _eccentricity(ecosw, esinw)
-        axis = _scaled_axis(period, density, eccentricity, omega)
+        axis = _scaled_axis(period, scale, eccentricity, omega) if self._use_density else scale
         if axis < 1.5 / (1.0 - eccentricity) + radius:
             raise PhotometricDomainError("The secondary geometry fails the close-orbit guard.")
 
