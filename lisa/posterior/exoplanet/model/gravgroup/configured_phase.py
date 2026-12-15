@@ -181,6 +181,8 @@ class PlanetaryLight:
         self._timings: list[ParameterProjection] = []
         self._phases: list[_Phase] = []
         for phase in phases:
+            if phase.is_stellar and phase.geometry is not None:
+                raise ValueError(f"{dataset.name}: stellar phase component {phase.model!r} cannot use planetary visibility.")
             if (phase.dataset != dataset.name or not isfinite(phase.period_factor) or phase.period_factor <= 0
                     or phase.wave not in ("sin", "cos", None)
                     or (phase.family == "gaussian") != (phase.width is not None)

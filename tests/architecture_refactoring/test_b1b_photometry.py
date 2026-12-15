@@ -269,6 +269,42 @@ frozen_values['b_sigmaPhi2'] = {'value': -0.19, 'unit': None}
         np.testing.assert_allclose(visit.astrophysical, visit.transit + visit.phases[0].visible + visit.phases[1].visible,
                                    atol=1e-16, rtol=0)
 
+    def test_explicit_stellar_phases_remain_visible_at_secondary(self) -> None:
+        """Resolve two stellar harmonics alongside a fully occulted planet."""
+        stellar = """
+for family, extension in [('ellipsoidal', 'Ell'), ('beaming', 'Beam')]:
+    phasecurve_model['b']['model_definitions'][family] = {
+        'category': family, 'param_extensions': {'planet': {'A': extension}, 'star': {}}}
+    phasecurve_model['b']['model4instrument'][first].append(family)
+    planet_priors['A' + extension] = {'category': 'uniform', 'args': {'vmin': -1., 'vmax': 1.}, 'unit': None}
+"""
+        with _phase_fixture(stellar) as path:
+            spec = resolve_run(path)
+            path.write_text(path.read_text() + "\nphasecurve_model['b']['model_definitions']['beaming']['args'] = {'occultation': True}\n")
+            with self.assertRaisesRegex(ValueError, "Stellar phase component.*planetary visibility"):
+                resolve_run(path)
+        named = {**_phase_point(), "b_tic": 0., "b_P": 2., "b_ecosw": 0., "b_esinw": 0.,
+                 "b_AEll": .00013, "b_ABeam": .00020, "b_cosinc": .01}
+        times = np.array([.99, 1., 1.01, 1.30])
+        grid = _same_grid(spec, times)
+        engine = ConfiguredPosterior(grid)
+        view = engine.predict(_pack(engine, named))[0]
+        gaussian1, gaussian2, ellipsoidal, beaming = view.phases
+        total, = view.visibility
+        np.testing.assert_array_equal(total.fraction[:3], np.zeros(3))
+        np.testing.assert_array_equal(gaussian1.visible[:3] + gaussian2.visible[:3], np.zeros(3))
+        for component in (ellipsoidal, beaming):
+            self.assertTrue(component.definition.is_stellar)
+            self.assertIsNone(component.geometry)
+            np.testing.assert_array_equal(component.visible, component.intrinsic)
+            self.assertTrue(np.any(component.visible[:3] != 0.))
+        np.testing.assert_allclose(view.intrinsic_planet_flux["A", "b"], gaussian1.intrinsic + gaussian2.intrinsic)
+        np.testing.assert_allclose(view.astrophysical[:3], ellipsoidal.visible[:3] + beaming.visible[:3])
+        masked = replace(ellipsoidal.definition, geometry=gaussian1.geometry)
+        with self.assertRaisesRegex(ValueError, "stellar phase component.*planetary visibility"):
+            ConfiguredPosterior(replace(grid, phases=tuple(masked if phase == ellipsoidal.definition else phase
+                                                           for phase in grid.phases)))
+
     def test_occultation_combinations_through_public_entry(self) -> None:
         """Reject duplicate masks, retain unmasked sums and allow eclipse-only visits."""
         with _phase_fixture(_OCCULTATION_CONFIGURATION) as path:

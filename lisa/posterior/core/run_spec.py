@@ -351,7 +351,7 @@ class OccultationSpec:
 
 @dataclass(frozen=True)
 class PhaseSpec:
-    """One analytic planetary phase function bound to one observed light curve.
+    """One analytic phase function bound to one observed light curve.
 
     Attributes
     ----------
@@ -397,6 +397,14 @@ class PhaseSpec:
     supersampling: int
     geometry: VisibilitySpec | None
     integration: PhaseIntegration = "legacy"
+
+    @property
+    def is_stellar(self) -> bool:
+        """Identify the explicitly stellar ellipsoidal and beaming families.
+
+        Generic analytic families leave the physical source to the user.
+        """
+        return self.family in ("ellipsoidal", "beaming")
 
 
 @dataclass(frozen=True)

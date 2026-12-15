@@ -88,11 +88,15 @@ class VisitPrediction:
     def intrinsic_planet_flux(self) -> dict[tuple[str, str], FloatVector]:
         """Sum intrinsic analytic phase flux by (star, planet) on request.
 
-        Standalone eclipse depth defines an independent zero-centered
-        perturbation and is excluded from this intrinsic flux view.
+        The explicitly stellar ellipsoidal and beaming components and
+        independent standalone eclipse depths are excluded. Generic analytic
+        functions retain their configured orbit grouping. Inspect individual
+        components in `phases` when assigning a physical origin to them.
         """
         result = {}
         for phase in self.phases:
+            if phase.definition.is_stellar:
+                continue
             key = phase.definition.star, phase.definition.planet
             if key in result:
                 result[key] += phase.intrinsic

@@ -207,8 +207,12 @@ def _check_scope(sections: dict) -> None:
             if not definitions or not any(selection.get("model4instrument", {}).values()):
                 raise ValueError("An active phasecurve_model requires assigned analytic instances.")
             for name, definition in definitions.items():
-                if definition.get("category") not in _PHASE_FAMILIES:
+                family = definition.get("category")
+                if family not in _PHASE_FAMILIES:
                     raise ValueError(f"Configured photometry does not support active phasecurve_model family for {name!r}.")
+                if family in ("ellipsoidal", "beaming") and (definition.get("args") or {}).get("occultation"):
+                    raise ValueError(f"Stellar phase component {name!r} ({family}) cannot use planetary visibility."
+                                     " Remove the occultation option from this component.")
     for selection in sections.get("occultation_model", {}).values():
         if selection.get("do") and (not selection.get("model_definitions") or not selection.get("model4instrument")):
             raise ValueError("An active occultation_model requires assigned batman instances.")
