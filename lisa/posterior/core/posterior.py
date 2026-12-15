@@ -139,8 +139,8 @@ class Posterior(Named, RunFolderAttr, DstDbLockAttr, ConfigFileAttr):
             follow the legacy working-directory rules.
         backend : {'legacy', 'configured'}, optional
             The default uses the legacy configuration and authoring workflow.
-            Select 'configured' to build primary-transit photometry with
-            independent additive Gaussian scoring from a complete configuration.
+            Select 'configured' to build supported primary transits, analytic
+            phase curves and eclipses with independent additive Gaussian scoring.
 
         Returns
         -------

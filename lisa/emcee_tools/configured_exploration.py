@@ -79,6 +79,11 @@ def _spec_digest(spec: RunSpec) -> str:
         return {"sha256": sha256(value).hexdigest()}
 
     record = asdict(spec)
+    # An empty secondary component list has the same science as a B1a spec.
+    if not spec.occultations:
+        record.pop("occultations")
+    if not spec.phases:
+        record.pop("phases")
     # Preserve the existing R26 digest for equivalent EulerCam science after
     # moving calibration out of each transit record in B1a.
     if (not spec.auxiliary and len(spec.transits) == len(spec.datasets) <= 2

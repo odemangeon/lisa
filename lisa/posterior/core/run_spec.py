@@ -6,12 +6,14 @@ legacy model instances and generated scientific functions.
 """
 
 from dataclasses import dataclass, field
+from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
 
 
 PriorValue = int | float | None | tuple[int | float | None, ...]
+PhaseIntegration = Literal["legacy", "product"]
 
 
 @dataclass(frozen=True, init=False)
@@ -302,8 +304,103 @@ class GaussianSpec:
 
 
 @dataclass(frozen=True)
+class VisibilitySpec:
+    """Uniform-brightness secondary geometry for one planet and light curve.
+
+    Attributes
+    ----------
+    dataset, star, planet, orbital_model : str
+        Observed grid and configured orbital identities.
+    orbital_parameters : tuple of tuple of str
+        Orbit role and parameter identity pairs. The conventions match the
+        density, inferior conjunction and eccentricity components of TransitSpec.
+    radius_ratio : str
+        Identity of the dimensionless radius ratio in this bandpass.
+    supersampling : int
+        Samples per observation, using the exposure duration in DatasetSpec.
+    """
+
+    dataset: str
+    star: str
+    planet: str
+    orbital_model: str
+    orbital_parameters: tuple[tuple[str, str], ...]
+    radius_ratio: str
+    supersampling: int
+
+
+@dataclass(frozen=True)
+class OccultationSpec:
+    """One standalone batman eclipse with an out-of-eclipse level of zero.
+
+    Attributes
+    ----------
+    model : str
+        Configured instance name within its dataset and planet.
+    geometry : VisibilitySpec
+        Orbital bindings and the observation's integration settings.
+    depth : str
+        Identity of the signed planet-to-star flux ratio in normalized flux.
+    """
+
+    model: str
+    geometry: VisibilitySpec
+    depth: str
+
+
+@dataclass(frozen=True)
+class PhaseSpec:
+    """One analytic planetary phase function bound to one observed light curve.
+
+    Attributes
+    ----------
+    dataset, star, planet, model, family : str
+        Grid and configured model identity, distinct from its implementation.
+    period, epoch : str
+        Bindings for the period and inferior conjunction epoch in days.
+    amplitude : str
+        Binding for signed Gaussian amplitude, harmonic peak-to-peak flux,
+        or a constant flux. The flux unit is normalized stellar flux.
+    phase_offset, baseline : str or float or None
+        Bindings or constants in radians and normalized flux respectively.
+        A harmonic baseline of None selects the zero-centered variant.
+    width : str or None
+        Gaussian width binding in radians. Other families omit it.
+    wave : str or None
+        Harmonic sine or cosine. None selects a constant for non-Gaussians.
+    period_factor : float
+        Wave period in units of orbital period.
+    supersampling : int
+        Configured factor on this visit's exposure grid. The legacy analytic
+        flux uses the midpoint and any secondary visibility is averaged.
+    integration : {'legacy', 'product'}
+        Analytic phase convention. Product mode evaluates the intrinsic flux
+        and instantaneous visibility at the same samples before averaging.
+    geometry : VisibilitySpec or None
+        Uniform secondary visibility applied to this function, if configured.
+    """
+
+    dataset: str
+    star: str
+    planet: str
+    model: str
+    family: str
+    period: str
+    epoch: str
+    amplitude: str
+    phase_offset: str | float
+    baseline: str | float | None
+    width: str | None
+    wave: str | None
+    period_factor: float
+    supersampling: int
+    geometry: VisibilitySpec | None
+    integration: PhaseIntegration = "legacy"
+
+
+@dataclass(frozen=True)
 class RunSpec:
-    """Resolved primary-transit photometry and Gaussian scoring inputs.
+    """Resolved photometric model and Gaussian scoring inputs.
 
     Attributes
     ----------
@@ -319,6 +416,10 @@ class RunSpec:
         One photometric calibration per scored dataset, in dataset order.
     auxiliary : tuple of AuxiliarySpec
         Auxiliary indicator observations in their configuration order.
+    occultations : tuple of OccultationSpec
+        Active standalone eclipses grouped by dataset.
+    phases : tuple of PhaseSpec
+        Active analytic phase instances in dataset and component order.
     parameters : tuple of ParameterSpec
         Definitions sorted by identity. This order has no sampling or
         evaluation semantics.
@@ -337,6 +438,8 @@ class RunSpec:
     parameters: tuple[ParameterSpec, ...]
     calibrations: tuple[CalibrationSpec, ...]
     auxiliary: tuple[AuxiliarySpec, ...] = ()
+    occultations: tuple[OccultationSpec, ...] = ()
+    phases: tuple[PhaseSpec, ...] = ()
 
     @property
     def transit(self) -> TransitSpec:

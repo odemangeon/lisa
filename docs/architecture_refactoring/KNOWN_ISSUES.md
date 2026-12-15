@@ -88,3 +88,9 @@ All five implementation failures have evidence. The timing below depends on whet
 | KI-33 · Resolved science provenance | Both current configs rerun randomized prior construction across 17 section loads. The saved primary layouts reliably identify points. Exact historical prior hyperparameters cannot be derived from the saved chain metadata alone. | Proposed B3a stores authoritative resolved definitions and source fingerprints. Retain R26's attempt to detect science mismatches, and test reconstruction and move settings separately. |
 
 Existing findings reached in B0 include KI-23 bounded-normal scoring in both primary paths, KI-26's analysis-side NumPy 2 import in the external WASP setup, and KI-28's direct Jeffreys method with a working emitted density. The WASP PolarPrior definition is inactive for the frozen circular pair, and HD's primary declares no joint prior. The archived HD two-season run activates KI-29. [Validation](VALIDATION.md#b0-production-photometry-investigation) · [B0 scientific context](MILESTONE_B.md)
+
+## B1b investigation findings
+
+| ID | Evidence and consequence | Disposition |
+| --- | --- | --- |
+| KI-34 · Analytic phase exposure averaging | Legacy Gaussian and sinusoidal phase functions evaluate the intrinsic flux at the exposure midpoint. For masked functions, batman averages visibility independently. In an eccentric contact control the midpoint convention differed from the average of their product by 13.0 ppm at a 29.4-minute duration. Both current production configurations use factor one and are unaffected. | The owner approved explicit product averaging in B1b, with legacy the default. Reconsider the default after broader qualification. [B1b conventions](VALIDATION.md#b1b-analytic-phase-and-occultation) |

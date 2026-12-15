@@ -334,7 +334,7 @@ class ParameterLayout:
 
 
 def bind_visits(spec: RunSpec, layout: ParameterLayout) -> tuple[ParameterProjection, ...]:
-    """Compile the supported transit and Gaussian inputs for each light curve.
+    """Compile the supported astrophysical and Gaussian inputs for each light curve.
 
     Parameters
     ----------
@@ -348,7 +348,8 @@ def bind_visits(spec: RunSpec, layout: ParameterLayout) -> tuple[ParameterProjec
     tuple of ParameterProjection
         One projection per dataset. Physical inputs follow each component's
         orbital roles, radius ratio and ordered LD, then dataset contamination,
-        optional offset and drift, and jitter. Component factories can
+        optional offset and drift, and jitter. Primary, phase and standalone
+        geometry and flux parameters appear before calibration. Factories can
         also request their own narrower projections from the same layout.
 
     Raises
@@ -363,10 +364,12 @@ def bind_visits(spec: RunSpec, layout: ParameterLayout) -> tuple[ParameterProjec
     names = tuple(dataset.name for dataset in spec.datasets)
     if not names or len(set(names)) != len(names):
         raise ValueError("Visit bindings require unique dataset identities.")
+    modeled = ({transit.dataset for transit in spec.transits} | {phase.dataset for phase in spec.phases}
+               | {eclipse.geometry.dataset for eclipse in spec.occultations})
     if (names != tuple(gaussian.dataset for gaussian in spec.gaussians)
             or names != tuple(calibration.dataset for calibration in spec.calibrations)
-            or set(names) != {transit.dataset for transit in spec.transits}):
-        raise ValueError("Inconsistent transit or Gaussian membership or calibration order in RunSpec.")
+            or set(names) != modeled):
+        raise ValueError("Inconsistent photometric or Gaussian membership or calibration order in RunSpec.")
     projections = []
     for dataset, calibration, gaussian in zip(spec.datasets, spec.calibrations, spec.gaussians, strict=True):
         if dataset.instrument_model != gaussian.instrument_model:
@@ -376,6 +379,18 @@ def bind_visits(spec: RunSpec, layout: ParameterLayout) -> tuple[ParameterProjec
             if transit.dataset == dataset.name:
                 requirements.extend(name for _, name in transit.orbital_parameters)
                 requirements.extend((transit.radius_ratio, *transit.limb_darkening_parameters))
+        for phase in spec.phases:
+            if phase.dataset == dataset.name:
+                requirements.extend((phase.period, phase.epoch, phase.amplitude))
+                requirements.extend(value for value in (phase.phase_offset, phase.baseline, phase.width)
+                                    if isinstance(value, str))
+                if phase.geometry is not None:
+                    requirements.extend(name for _, name in phase.geometry.orbital_parameters)
+                    requirements.append(phase.geometry.radius_ratio)
+        for eclipse in spec.occultations:
+            if eclipse.geometry.dataset == dataset.name:
+                requirements.extend(name for _, name in eclipse.geometry.orbital_parameters)
+                requirements.extend((eclipse.geometry.radius_ratio, eclipse.depth))
         requirements.append(calibration.contamination)
         for parameter in (calibration.flux_offset, calibration.drift):
             if parameter is not None:

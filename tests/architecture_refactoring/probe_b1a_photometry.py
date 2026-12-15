@@ -60,7 +60,7 @@ def _pin_prior_groups(priors: dict, records: dict, excluded: set[str]) -> None:
     priors["GP1D"] = {}
 
 
-def project(case: str, work: Path) -> tuple[Path, dict]:
+def project(case: str, work: Path, *, include_phase: bool = False) -> tuple[Path, dict]:
     """Stage an explicitly reduced configuration using the B0 scientific inputs.
 
     Parameters
@@ -70,6 +70,8 @@ def project(case: str, work: Path) -> tuple[Path, dict]:
     work : pathlib.Path
         Existing disposable run directory. The HD prior path is linked
         read-only from its parent to preserve the original relative path.
+    include_phase : bool, optional
+        Preserve the original analytic planetary light for the B1b projection.
 
     Returns
     -------
@@ -110,11 +112,14 @@ def project(case: str, work: Path) -> tuple[Path, dict]:
     kept = (*_SECTIONS, *(key[4:] for key in source["d_inst_model_def"] if key.startswith("IND-")))
     sections = {key: source[key] for key in kept if key in source}
     sections.update(run_folder=str(work), data_folder=str(data), joint_priors={})
-    sections["phasecurve_model"] = {"b": {"do": False, "model_definitions": {}, "model4instrument": {}}}
+    if not include_phase:
+        sections["phasecurve_model"] = {"b": {"do": False, "model_definitions": {}, "model4instrument": {}}}
     sections["decorrelation_likelihood_LC"] = {"do": False, "model_definitions": {}, "order_models": []}
 
     records = reference["bindings"]["parameters"]
-    excluded = _PHASE[case] | {name for name in records if name.startswith(("GPCH_", "GPT_"))}
+    excluded = {name for name in records if name.startswith(("GPCH_", "GPT_"))}
+    if not include_phase:
+        excluded |= _PHASE[case]
     for model_name, aliases in list(sections["duplicates"].items()):
         if model_name in excluded:
             del sections["duplicates"][model_name]
@@ -132,8 +137,10 @@ def project(case: str, work: Path) -> tuple[Path, dict]:
             if category[name].get("joint_prior_ref"):
                 del category[name]
 
-    output = work / "b1a_projected_config.py"
-    output.write_text("# B1a projection: primary transits, calibration and Gaussian noise only.\n"
+    stage = "B1b" if include_phase else "B1a"
+    science = "transits, analytic phases" if include_phase else "primary transits"
+    output = work / (stage.lower() + "_projected_config.py")
+    output.write_text(f"# {stage} projection: {science}, calibration and Gaussian noise only.\n"
                       "from math import inf\n" + "\n".join(
                           f"{key} = {pformat(value, sort_dicts=False)}" for key, value in sections.items()
                       ) + "\n")

@@ -20,7 +20,11 @@ _ORBIT_ROLES: Final = ("P", "tic", "rho", "cosinc", "ecosw", "esinw")
 _LD_SEEDS: Final = {"quadratic": (0.4, 0.2), "nonlinear": (0.5, 0.1, 0.1, -0.1)}
 
 
-class TransitDomainError(ValueError):
+class PhotometricDomainError(ValueError):
+    """Signal explicit rejection by a configured photometric component."""
+
+
+class TransitDomainError(PhotometricDomainError):
     """Signal explicit rejection of physical transit coordinates."""
 
 

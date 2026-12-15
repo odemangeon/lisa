@@ -1,4 +1,4 @@
-"""Sampler-independent primary-transit photometry with dataset-level scoring."""
+"""Sampler-independent configured photometry with dataset-level scoring."""
 
 from collections import defaultdict
 from dataclasses import dataclass
@@ -6,7 +6,10 @@ from math import inf, isfinite
 
 import numpy as np
 
-from ..exoplanet.model.gravgroup.configured_transit import BatmanTransit, TransitDomainError, build_transit
+from ..exoplanet.model.gravgroup.configured_phase import (
+    OccultationPrediction, PhasePrediction, PlanetaryLight, VisibilityPrediction,
+)
+from ..exoplanet.model.gravgroup.configured_transit import BatmanTransit, PhotometricDomainError, build_transit
 from .likelihood.configured_gaussian import AdditiveGaussian
 from .parameter_layout import FloatVector, ParameterLayout, ParameterProjection, _require_vector
 from .prior.configured_prior import ConfiguredPrior
@@ -47,6 +50,11 @@ class VisitPrediction:
         Scored light curve, instrument and passband identities.
     components : tuple of TransitPrediction
         Individual zero-centered primary-transit contributions.
+    phases, visibility, occultations : tuple
+        Individual intrinsic and visible phase functions, unique visibility
+        fractions and standalone eclipse contributions on the observed grid.
+    astrophysical : ndarray, shape (n_observations,)
+        Signed sum of transit, visible phase and standalone eclipse flux.
     transit, diluted_model, drift, mean, effective_error, residual : ndarray
         Relative-flux views in original row order, shape (n_observations,).
         The combined transit and drift are zero-centered. The diluted
@@ -71,6 +79,26 @@ class VisitPrediction:
     effective_error: FloatVector
     residual: FloatVector
     log_likelihood: float
+    astrophysical: FloatVector
+    phases: tuple[PhasePrediction, ...]
+    visibility: tuple[VisibilityPrediction, ...]
+    occultations: tuple[OccultationPrediction, ...]
+
+    @property
+    def intrinsic_planet_flux(self) -> dict[tuple[str, str], FloatVector]:
+        """Sum intrinsic analytic phase flux by (star, planet) on request.
+
+        Standalone eclipse depth defines an independent zero-centered
+        perturbation and is excluded from this intrinsic flux view.
+        """
+        result = {}
+        for phase in self.phases:
+            key = phase.definition.star, phase.definition.planet
+            if key in result:
+                result[key] += phase.intrinsic
+            else:
+                result[key] = phase.intrinsic.copy()
+        return result
 
     @property
     def component(self) -> TransitIdentity:
@@ -106,7 +134,7 @@ class VisitPrediction:
 
 @dataclass(frozen=True)
 class _Visit:
-    """Independent dataset term and its bound primary-transit evaluators.
+    """Independent dataset term and its bound photometric evaluators.
 
     The drift time offset is prepared once. Each native model owns reusable
     serial state. The Gaussian term owns the observed relative flux and errors.
@@ -118,6 +146,7 @@ class _Visit:
     drift_time: FloatVector | None
     jitter: ParameterProjection
     gaussian: AdditiveGaussian
+    planetary: PlanetaryLight | None
 
     @property
     def transit(self) -> BatmanTransit:
@@ -163,17 +192,26 @@ class _Visit:
 
     def evaluate_transit(self, theta: FloatVector, *, strict_native_errors: bool = False) -> FloatVector:
         """Return the additive primary perturbations on the observed time grid."""
+        if not self.components:
+            return np.zeros_like(self.gaussian.flux)
         first = self.components[0][1]
         perturbation = first(first.projection.project(theta), strict_native_errors=strict_native_errors)
         for _, transit in self.components[1:]:
             perturbation += transit(transit.projection.project(theta), strict_native_errors=strict_native_errors)
         return perturbation
 
+    def evaluate(self, theta: FloatVector, *, strict_native_errors: bool = False) -> FloatVector:
+        """Return the composed signed astrophysical flux on the observed time grid."""
+        perturbation = self.evaluate_transit(theta, strict_native_errors=strict_native_errors)
+        if self.planetary is not None:
+            self.planetary.add(theta, perturbation, strict_native_errors=strict_native_errors)
+        return perturbation
+
     def score(self, theta: FloatVector, *, strict_native_errors: bool = False) -> float:
-        """Score one visit without priors, rejecting explicit transit-domain failures."""
+        """Score one visit without priors, rejecting explicit photometric domain failures."""
         try:
-            perturbation = self.evaluate_transit(theta, strict_native_errors=strict_native_errors)
-        except TransitDomainError:
+            perturbation = self.evaluate(theta, strict_native_errors=strict_native_errors)
+        except PhotometricDomainError:
             return -inf
         jitter, = self.jitter.physical_values(self.jitter.project(theta))
         return self.gaussian(self.compose(theta, perturbation), jitter)
@@ -182,19 +220,25 @@ class _Visit:
         """Evaluate aligned components, calibration, errors and scoring on request."""
         components = tuple(TransitPrediction(identity, transit(transit.projection.project(theta)))
                            for identity, transit in self.components)
-        perturbation = components[0].flux
+        transit_flux = components[0].flux if components else np.zeros_like(self.gaussian.flux)
         if len(components) > 1:
-            perturbation = perturbation.copy()
+            transit_flux = transit_flux.copy()
             for component in components[1:]:
-                perturbation += component.flux
+                transit_flux += component.flux
+        perturbation = transit_flux
+        phases, visibility, occultations = (), (), ()
+        if self.planetary is not None:
+            perturbation = transit_flux.copy()
+            phases, visibility, occultations = self.planetary.predict(theta, perturbation)
         dilution, diluted, offset, drift, mean = self._calibrate(theta, perturbation, details=True)
         if self.drift_time is None:
             drift = np.zeros_like(perturbation)
         jitter, = self.jitter.physical_values(self.jitter.project(theta))
         return VisitPrediction(
             self.dataset.name, self.dataset.instrument_name, self.dataset.bandpass_name,
-            components, perturbation, dilution, diluted, offset, drift, mean,
+            components, transit_flux, dilution, diluted, offset, drift, mean,
             self.gaussian.effective_errors(jitter), self.gaussian.flux - mean, self.gaussian(mean, jitter),
+            perturbation, phases, visibility, occultations,
         )
 
 
@@ -224,7 +268,7 @@ class ConfiguredPosterior:
         Parameters
         ----------
         spec : RunSpec
-            Resolved LC visits with their primary components, calibration
+            Resolved LC visits with their astrophysical components, calibration
             and independent additive Gaussian terms.
 
         Raises
@@ -239,15 +283,21 @@ class ConfiguredPosterior:
         self.free_parameters = layout.free_parameters
         self.prior = ConfiguredPrior(layout)
         dataset_names = {dataset.name for dataset in spec.datasets}
+        modeled = ({transit.dataset for transit in spec.transits} | {phase.dataset for phase in spec.phases}
+                   | {eclipse.geometry.dataset for eclipse in spec.occultations})
         if (not dataset_names or len(dataset_names) != len(spec.datasets)
-                or set(dataset_names) != {transit.dataset for transit in spec.transits}
+                or dataset_names != modeled
                 or dataset_names != {noise.dataset for noise in spec.gaussians}
                 or dataset_names != {calibration.dataset for calibration in spec.calibrations}
                 or len(spec.gaussians) != len(dataset_names) or len(spec.calibrations) != len(dataset_names)):
-            raise ValueError("Each distinct light curve requires one Gaussian term, one calibration and at least one transit.")
-        transits = defaultdict(list)
+            raise ValueError("Each distinct light curve requires one Gaussian term, one calibration and an astrophysical component.")
+        transits, phases, eclipses = defaultdict(list), defaultdict(list), defaultdict(list)
         for record in spec.transits:
             transits[record.dataset].append(record)
+        for phase in spec.phases:
+            phases[phase.dataset].append(phase)
+        for eclipse in spec.occultations:
+            eclipses[eclipse.geometry.dataset].append(eclipse)
         calibrations = {record.dataset: record for record in spec.calibrations}
         noises = {record.dataset: record for record in spec.gaussians}
         visits = []
@@ -265,6 +315,16 @@ class ConfiguredPosterior:
             )
             if len({(identity.star, identity.planet) for identity, _ in components}) != len(components):
                 raise ValueError(f"{dataset.name}: multiple primary transits for the same planet.")
+            if components:
+                times = components[0][1].times
+            else:
+                columns = [column for column in dataset.columns if column.name == dataset.time_column]
+                if len(columns) != 1:
+                    raise ValueError(f"{dataset.name}: expected one observation-time column.")
+                times = np.asarray(columns[0].values, dtype=np.float64)
+                if not times.size or not np.isfinite(times).all():
+                    raise ValueError(f"{dataset.name}: observation times must be nonempty and finite.")
+                times.setflags(write=False)
             baseline = (calibration.contamination,)
             if calibration.flux_offset is not None:
                 baseline += (calibration.flux_offset,)
@@ -274,13 +334,16 @@ class ConfiguredPosterior:
                 if calibration.flux_offset is None or tref is None or not isfinite(tref):
                     raise ValueError(f"{dataset.name}: linear drift requires an offset and finite reference in days.")
                 baseline += (calibration.drift,)
-                drift_time = components[0][1].times - tref
+                drift_time = times - tref
                 drift_time.setflags(write=False)
             gaussian = AdditiveGaussian(dataset)
-            if gaussian.flux.shape != components[0][1].times.shape:
+            if gaussian.flux.shape != times.shape:
                 raise ValueError(f"{dataset.name}: observation flux and time shapes disagree.")
+            light = None
+            if phases[dataset.name] or eclipses[dataset.name]:
+                light = PlanetaryLight(dataset, times, tuple(phases[dataset.name]), tuple(eclipses[dataset.name]), layout)
             visits.append(_Visit(dataset, components, layout.bind(baseline), drift_time,
-                                 layout.bind((noise.jitter_parameter,)), gaussian))
+                                 layout.bind((noise.jitter_parameter,)), gaussian, light))
         self._visits = tuple(visits)
 
     def _log_likelihood(self, theta: FloatVector, *, strict_native_errors: bool = False) -> float:
@@ -417,7 +480,7 @@ class ConfiguredPosterior:
             Owned normalized-flux arrays without diagnostic products.
         """
         _require_vector(theta, len(self.free_parameters), "Global theta")
-        return tuple(visit.compose(theta, visit.evaluate_transit(theta)) for visit in self._visits)
+        return tuple(visit.compose(theta, visit.evaluate(theta)) for visit in self._visits)
 
     def prior_terms(self, theta: FloatVector) -> dict[str, float]:
         """Return independent marginal log densities by canonical name."""

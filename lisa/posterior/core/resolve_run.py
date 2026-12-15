@@ -1,4 +1,4 @@
-"""Resolve configured primary-transit photometry from executable Python.
+"""Resolve configured photometry from executable Python.
 
 The legacy loaders provide dataset ingestion, assignments and parameter
 validation. Their temporary configuration objects are discarded once the
@@ -19,11 +19,12 @@ from .dataset_and_instrument.indicator import IND_Dataset
 from .dataset_and_instrument.manager_dataset_instrument import Manager_Inst_Dataset
 from .model.core_model import Core_Model
 from ..exoplanet.model.gravgroup.LC_instcat_model import LC_InstCat_Model
+from ..exoplanet.model.gravgroup.planetstarmodel import OrbitalModelBatman
 from .parameter import Parameter
 from .posterior import Posterior
 from .run_spec import (
-    AuxiliarySpec, CalibrationSpec, DatasetSpec, GaussianSpec, ObservationColumn,
-    ParameterSpec, PriorSpec, PriorValue, RunSpec, TransitSpec,
+    AuxiliarySpec, CalibrationSpec, DatasetSpec, GaussianSpec, ObservationColumn, OccultationSpec,
+    ParameterSpec, PhaseIntegration, PhaseSpec, PriorSpec, PriorValue, RunSpec, TransitSpec, VisibilitySpec,
 )
 from ...setup import input_data_folder
 
@@ -34,7 +35,7 @@ _SECTIONS = (
     "phasecurve_model", "occultation_model", "LDs", "SuperSamps_LC",
     "polynomial_model_LC", "decorrelation_model_LC", "decorrelation_likelihood_LC",
     "d_noise_model_def", "gaussian_models", "frozens", "frozen_values",
-    "duplicates", "joint_priors", "individual_priors", "bandpasses_LC", "auxiliary_units",
+    "duplicates", "joint_priors", "individual_priors", "bandpasses_LC", "auxiliary_units", "phase_exposure_LC",
 )
 
 # Several legacy Parameter.unit attributes are None. The orbit conversion and
@@ -47,6 +48,12 @@ _METADATA = {
     "cosinc": ("Cosine of orbital inclination", "dimensionless"),
     "rho": ("Stellar density", "solar density"),
     "Rrat": ("Planet-to-star radius ratio", "dimensionless"),
+    "Frat": ("Signed standalone planet-to-star eclipse depth", "normalized flux"),
+    "A": ("Signed analytic phase amplitude in its configured parametrization", "normalized flux"),
+    "C": ("Constant intrinsic planetary flux", "normalized flux"),
+    "Foffset": ("Intrinsic planetary flux floor", "normalized flux"),
+    "Phi": ("Analytic phase offset in the configured phase convention", "rad"),
+    "sigmaPhi": ("Gaussian phase width", "rad"),
     "ldc1": ("Linear coefficient of the quadratic limb-darkening law", "dimensionless"),
     "ldc2": ("Quadratic coefficient of the quadratic limb-darkening law", "dimensionless"),
     **{f"nonlinear_ldc{i}": (f"Coefficient {i} of the four-term nonlinear limb-darkening law", "dimensionless")
@@ -58,6 +65,7 @@ _METADATA = {
 }
 
 _manager = Manager_Inst_Dataset()
+_PHASE_FAMILIES = {"gaussian", "sincos", "ellipsoidal", "beaming"}
 
 
 class _ResolutionConfig(ConfigFile):
@@ -185,10 +193,23 @@ def _check_scope(sections: dict) -> None:
             for name, unit_or_band in mapping.items()
         ):
             raise ValueError(f"{key} requires a mapping of identities to nonempty strings.")
+    phase_exposure = sections.get("phase_exposure_LC", {})
+    if not isinstance(phase_exposure, dict) or not all(
+        isinstance(name, str) and convention in ("legacy", "product")
+        for name, convention in phase_exposure.items()
+    ):
+        raise ValueError("phase_exposure_LC maps instrument models to 'legacy' or 'product'.")
 
-    for section in ("phasecurve_model", "occultation_model", "decorrelation_model_LC"):
-        if any(config.get("do") for config in sections.get(section, {}).values()):
-            raise ValueError(f"Configured photometry does not support active {section}.")
+    for selection in sections.get("phasecurve_model", {}).values():
+        if selection.get("do"):
+            definitions = selection.get("model_definitions", {})
+            if not definitions or not any(selection.get("model4instrument", {}).values()):
+                raise ValueError("An active phasecurve_model requires assigned analytic instances.")
+            for name, definition in definitions.items():
+                if definition.get("category") not in _PHASE_FAMILIES:
+                    raise ValueError(f"Configured photometry does not support active phasecurve_model family for {name!r}.")
+    if any(config.get("do") for config in sections.get("decorrelation_model_LC", {}).values()):
+        raise ValueError("Configured photometry does not support active decorrelation_model_LC.")
     if sections.get("decorrelation_likelihood_LC", {}).get("do"):
         raise ValueError("Configured photometry does not support active decorrelation_likelihood_LC.")
     for config in sections.get("polynomial_model_LC", {}).values():
@@ -414,25 +435,42 @@ def _parameter_specs(
     return tuple(records)
 
 
+def _configured_orbit(
+    model: Core_Model, inst_name: str, planet_name: str, sections: dict,
+) -> OrbitalModelBatman:
+    """Return the supported orbit assigned to one planet and instrument.
+
+    Raises
+    ------
+    ValueError
+        If the configuration has no active orbit or uses unsupported settings.
+    """
+    if not model.orbital_model.get_do(planet_name):
+        raise ValueError(f"{planet_name}: a configured planetary model requires an active orbit.")
+    orbit = model.orbital_model.get_model(planet_name, inst_name)
+    definition = sections["orbital_model"][planet_name]["model_definitions"][orbit.model_name]
+    unknown = set(definition) - {"category", "parametrisation", "param_extensions", "args"}
+    if unknown:
+        raise ValueError(f"Unsupported options {sorted(unknown)} in orbital_model.")
+    if (orbit.category != "batman" or orbit.use_aR or not orbit.parametrisation["use_tic"] or orbit.args
+            or orbit.parametrisation["ew_format"] != "ecosw-esinw" or orbit.parametrisation["inc_format"] != "cosinc"):
+        raise ValueError("Configured batman orbits require density, inferior conjunction and ecosw-esinw/cosinc.")
+    return orbit
+
+
 def _snapshot_transit(
     model: Core_Model, lc: LC_InstCat_Model, inst_name: str, dataset_name: str, star_name: str, planet_name: str,
     supersampling: int, sections: dict,
 ) -> tuple[TransitSpec, dict[str, Parameter]]:
     """Extract one primary-transit definition and its legacy parameter bindings."""
-    if not model.orbital_model.get_do(planet_name):
-        raise ValueError(f"{planet_name}: a configured transit requires an active orbit.")
-    orbit = model.orbital_model.get_model(planet_name, inst_name)
+    orbit = _configured_orbit(model, inst_name, planet_name, sections)
     transit = lc.transit_model.get_model(planet_name, inst_name)
-    if orbit.category != "batman" or transit.category != "batman":
-        raise ValueError("Configured primary transits require batman orbital and transit models.")
-    for section, selected in (("orbital_model", orbit), ("transit_model", transit)):
-        definition = sections[section][planet_name]["model_definitions"][selected.model_name]
-        unknown = set(definition) - {"category", "parametrisation", "param_extensions", "args"}
-        if unknown:
-            raise ValueError(f"Unsupported options {sorted(unknown)} in {section}.")
-    if (orbit.use_aR or not orbit.parametrisation["use_tic"] or orbit.args
-            or orbit.parametrisation["ew_format"] != "ecosw-esinw" or orbit.parametrisation["inc_format"] != "cosinc"):
-        raise ValueError("Configured batman orbits require density, inferior conjunction and ecosw-esinw/cosinc.")
+    definition = sections["transit_model"][planet_name]["model_definitions"][transit.model_name]
+    if transit.category != "batman":
+        raise ValueError("Configured primary transits require batman transit models.")
+    unknown = set(definition) - {"category", "parametrisation", "param_extensions", "args"}
+    if unknown:
+        raise ValueError(f"Unsupported options {sorted(unknown)} in transit_model.")
 
     ld_name = lc.ldmodel4instmodfname[inst_name][star_name]
     ld = lc.LDs[f"{star_name}_{ld_name}"]
@@ -460,9 +498,85 @@ def _snapshot_transit(
     ), inputs
 
 
+def _snapshot_occultation(
+    model: Core_Model, lc: LC_InstCat_Model, dataset: DatasetSpec, planet_name: str,
+    supersampling: int, sections: dict,
+) -> tuple[OccultationSpec, dict[str, Parameter]]:
+    """Resolve one active batman secondary eclipse and its parameter bindings."""
+    orbit = _configured_orbit(model, dataset.instrument_model, planet_name, sections)
+    eclipse = lc.occultation_model.get_model(planet_name, dataset.instrument_model)
+    definition = sections["occultation_model"][planet_name]["model_definitions"][eclipse.model_name]
+    if (eclipse.category != "batman" or eclipse.args
+            or set(definition) - {"category", "parametrisation", "param_extensions", "args"}):
+        raise ValueError("Configured standalone occultation requires supported batman secondary settings.")
+    parameters = eclipse.get_parameters(object_category="planet")["planet"]
+    geometry, inputs = _snapshot_visibility(orbit, parameters["Rrat"],
+                                            dataset, next(iter(model.stars)), planet_name, supersampling)
+    depth = parameters["Frat"]
+    return OccultationSpec(eclipse.model_name, geometry, _name(depth)), {**inputs, "Frat": depth}
+
+
+def _snapshot_visibility(
+    orbit: OrbitalModelBatman, radius: Parameter, dataset: DatasetSpec,
+    star: str, planet: str, supersampling: int,
+) -> tuple[VisibilitySpec, dict[str, Parameter]]:
+    """Resolve one secondary geometry without binding any planetary flux."""
+    parameters = {role: parameter for group in orbit.get_parameters().values() for role, parameter in group.items()}
+    geometry = VisibilitySpec(dataset.name, star, planet, orbit.model_name,
+                              tuple((role, _name(parameter)) for role, parameter in sorted(parameters.items())),
+                              _name(radius), supersampling)
+    return geometry, {**parameters, "Rrat": radius}
+
+
+def _snapshot_phase(
+    orbit: OrbitalModelBatman, phase, dataset: DatasetSpec, star: str, planet: str,
+    supersampling: int, definition: dict, integration: PhaseIntegration,
+) -> tuple[PhaseSpec, dict[str, Parameter]]:
+    """Resolve one legacy analytic phase instance without generating code.
+
+    Numeric offsets and explicitly named parameters retain their distinct
+    legacy interpretations. Geometry is included only for a masked phase.
+    """
+    if set(definition) - {"category", "parametrisation", "param_extensions", "args"}:
+        raise ValueError(f"Unsupported options in phasecurve_model instance {phase.model_name!r}.")
+    orbital = orbit.get_parameters()["planet"]
+    inputs = {role: orbital[role] for role in ("P", "tic")}
+    parameters = phase.get_parameters(object_category="planet")["planet"]
+    gaussian = phase.category == "gaussian"
+    wave = None if gaussian else phase.sincos
+    constant = not gaussian and wave is None
+    amplitude_role = "C" if constant else "A"
+    inputs[amplitude_role] = parameters[amplitude_role]
+    baseline, offset, width = None, 0., None
+    if not constant:
+        for role in ("Foffset", "Phi", "sigmaPhi"):
+            if role in parameters:
+                inputs[role] = parameters[role]
+        mode = phase.flux_offset
+        if mode == "param":
+            baseline = _name(inputs["Foffset"])
+        elif mode == "semi-amplitude" or (gaussian and mode == "zero"):
+            baseline = 0.
+        elif mode != "zero":
+            baseline = float(mode)
+        offset = _name(inputs["Phi"]) if phase.phase_offset == "param" else float(phase.phase_offset)
+        width = _name(inputs["sigmaPhi"]) if gaussian else None
+    geometry = None
+    if phase.occultation:
+        if "Rrat" not in parameters:
+            raise ValueError("A masked constant phase has no legacy Rrat binding. Configure a standalone eclipse or an analytic phase with a radius ratio.")
+        geometry, geometry_inputs = _snapshot_visibility(orbit, parameters["Rrat"], dataset, star, planet, supersampling)
+        inputs.update(geometry_inputs)
+    return PhaseSpec(dataset.name, star, planet, phase.model_name, phase.category,
+                     _name(inputs["P"]), _name(inputs["tic"]), _name(inputs[amplitude_role]), offset, baseline,
+                     width, wave, 1. if gaussian else float(phase.factor_period), supersampling, geometry,
+                     integration), inputs
+
+
 def _snapshot_visit(
     model: Core_Model, dataset: Core_DatasetTimeSeries, sections: dict,
-) -> tuple[DatasetSpec, tuple[TransitSpec, ...], CalibrationSpec, GaussianSpec, list[dict[str, Parameter]]]:
+) -> tuple[DatasetSpec, tuple[TransitSpec, ...], CalibrationSpec, GaussianSpec, list[dict[str, Parameter]],
+           tuple[OccultationSpec, ...], tuple[PhaseSpec, ...]]:
     """Resolve one scored visit and its separately bound models.
 
     Parameters
@@ -477,8 +591,8 @@ def _snapshot_visit(
     Returns
     -------
     tuple
-        Immutable light curve, transit tuple, calibration and Gaussian, then
-        the per-component source parameter maps for construction-time checks.
+        Immutable light curve, transit tuple, calibration, Gaussian, the
+        per-component parameter maps, standalone eclipses and phase functions.
     """
     inst = model.get_instmod(dataset.dataset_name)
     star_name, = model.stars
@@ -521,7 +635,8 @@ def _snapshot_visit(
             drift = _name(inputs["drift1"])
             tref = float(polynomial["tref"])
 
-    transits = []
+    observation = _observation(dataset, inst.full_name, exptime, sections.get("bandpasses_LC", {}).get(inst.full_name))
+    transits, occultations, phases = [], [], []
     parameter_sources = [inputs]
     for planet_name in model.planets:
         if lc.transit_model.get_do(planet_name):
@@ -530,14 +645,27 @@ def _snapshot_visit(
             )
             transits.append(transit)
             parameter_sources.append(source)
-    if not transits:
-        raise ValueError(f"{dataset.dataset_name}: configure at least one active primary transit.")
+        if lc.occultation_model.get_do(planet_name):
+            occultation, source = _snapshot_occultation(model, lc, observation, planet_name, int(supersampling), sections)
+            occultations.append(occultation)
+            parameter_sources.append(source)
+        if lc.phasecurve_model.get_do(planet_name):
+            orbit = _configured_orbit(model, inst.full_name, planet_name, sections)
+            for phase in lc.phasecurve_model.get_l_model(planet_name, inst.full_name):
+                definition = sections["phasecurve_model"][planet_name]["model_definitions"][phase.model_name]
+                record, source = _snapshot_phase(orbit, phase, observation, star_name, planet_name,
+                                                 int(supersampling), definition,
+                                                 sections.get("phase_exposure_LC", {}).get(inst.full_name, "legacy"))
+                phases.append(record)
+                parameter_sources.append(source)
+    if not (transits or occultations or phases):
+        raise ValueError(f"{dataset.dataset_name}: configure at least one active photometric component.")
     return (
-        _observation(dataset, inst.full_name, exptime, sections.get("bandpasses_LC", {}).get(inst.full_name)),
+        observation,
         tuple(transits), CalibrationSpec(dataset.dataset_name, _name(inst.contam), offset, drift, tref),
         GaussianSpec(dataset.dataset_name, inst.full_name, gaussian.category, _name(jitter),
                      gaussian.jitter_type, gaussian.log10jitter, gaussian.use_Baluevfactor),
-        parameter_sources,
+        parameter_sources, tuple(occultations), tuple(phases),
     )
 
 
@@ -576,6 +704,8 @@ def _snapshot(configured: Posterior, sections: dict) -> RunSpec:
         raise ValueError("SuperSamps_LC must cover the selected photometric instrument models.")
     if sections.get("bandpasses_LC", {}).keys() - instruments:
         raise ValueError("Unknown instrument model in bandpasses_LC.")
+    if sections.get("phase_exposure_LC", {}).keys() - instruments:
+        raise ValueError("Unknown instrument model in phase_exposure_LC.")
     if sections.get("auxiliary_units", {}).keys() - {dataset.instrument.full_category for dataset in indicators}:
         raise ValueError("Unknown indicator category in auxiliary_units.")
 
@@ -592,6 +722,8 @@ def _snapshot(configured: Posterior, sections: dict) -> RunSpec:
         parameters=_parameter_specs(model, [source for visit in visits for source in visit[4]]),
         auxiliary=tuple(_auxiliary(dataset, model, companions, sections.get("auxiliary_units", {}))
                         for dataset in indicators),
+        occultations=tuple(occultation for visit in visits for occultation in visit[5]),
+        phases=tuple(phase for visit in visits for phase in visit[6]),
     )
 
 
@@ -609,7 +741,8 @@ def resolve_run(config_path: str | Path) -> RunSpec:
     -------
     RunSpec
         Self-contained scientific inputs for Gaussian light curves with
-        primary batman transits and optional auxiliary indicators. Standard pickle can reconstruct this result
+        primary batman transits, analytic phase functions, eclipses and
+        auxiliary indicators. Standard pickle reconstructs the records
         independently of the configuration and observation files.
 
     Raises
@@ -618,7 +751,7 @@ def resolve_run(config_path: str | Path) -> RunSpec:
         If the configuration file does not exist.
     ValueError
         If a required configuration section, loader prerequisite, data input
-        or setting is invalid or outside the supported transit slice.
+        or setting is invalid or outside supported configured photometry.
     """
     path = Path(config_path).expanduser().resolve()
     if not path.is_file():
