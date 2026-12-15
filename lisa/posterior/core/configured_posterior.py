@@ -1,110 +1,160 @@
-"""Sampler-independent configured posterior for the qualified EulerCam slice."""
+"""Sampler-independent primary-transit photometry with dataset-level scoring."""
 
+from collections import defaultdict
 from dataclasses import dataclass
 from math import inf, isfinite
+
+import numpy as np
 
 from ..exoplanet.model.gravgroup.configured_transit import BatmanTransit, TransitDomainError, build_transit
 from .likelihood.configured_gaussian import AdditiveGaussian
 from .parameter_layout import FloatVector, ParameterLayout, ParameterProjection, _require_vector
 from .prior.configured_prior import ConfiguredPrior
-from .run_spec import RunSpec
+from .run_spec import DatasetSpec, RunSpec
 
 
 @dataclass(frozen=True)
 class TransitIdentity:
-    """Identity of one planetary contribution within a resolved dataset.
+    """Identity of a primary contribution on one observed light curve.
 
-    The stellar and planetary names are scoped to the RunSpec object.
-    Instrument identity and instrument-model assignment belong to the
-    dataset, while the named transit definition belongs to this component.
+    The host and planet names are scoped to the run. The model denotes the
+    configured instance name within the planet and dataset, while family
+    identifies its numerical implementation.
     """
 
     dataset: str
     star: str
     planet: str
     model: str
+    family: str = "batman"
+
+
+@dataclass(frozen=True)
+class TransitPrediction:
+    """One named zero-centered transit array in normalized flux and row order."""
+
+    identity: TransitIdentity
+    flux: FloatVector
 
 
 @dataclass(frozen=True)
 class VisitPrediction:
-    """Owned observed-grid predictions in normalized-flux units.
+    """Opt-in observed-grid diagnostics, owned by this evaluation.
 
-    The transit perturbation, composed mean and data-minus-mean residual
-    have shape (n_observations,) and retain original dataset row order.
-    Arrays from different calls are independent.
+    Attributes
+    ----------
+    dataset, instrument, bandpass : str
+        Scored light curve, instrument and passband identities.
+    components : tuple of TransitPrediction
+        Individual zero-centered primary-transit contributions.
+    transit, diluted_model, drift, mean, effective_error, residual : ndarray
+        Relative-flux views in original row order, shape (n_observations,).
+        The combined transit and drift are zero-centered. The diluted
+        astrophysical reference is dilution, and the complete mean adds
+        the instrument polynomial. Error is a standard deviation.
+    dilution, offset : float
+        Multiplicative factor 1-c and additive flux at the polynomial origin.
+    log_likelihood : float
+        Normalized natural-log Gaussian density for this visit.
     """
 
-    component: TransitIdentity
+    dataset: str
+    instrument: str
+    bandpass: str
+    components: tuple[TransitPrediction, ...]
     transit: FloatVector
+    dilution: float
+    diluted_model: FloatVector
+    offset: float
+    drift: FloatVector
     mean: FloatVector
+    effective_error: FloatVector
     residual: FloatVector
+    log_likelihood: float
+
+    @property
+    def component(self) -> TransitIdentity:
+        """Return the single-transit identity for a one-component visit."""
+        component, = self.components
+        return component.identity
+
+    def undilute(self, flux: FloatVector) -> FloatVector:
+        """Remove instrument calibration from any aligned observed-frame flux.
+
+        Parameters
+        ----------
+        flux : ndarray, shape (n_observations,)
+            Relative flux on the same row grid, with its additive instrument
+            polynomial and dilution still applied.
+
+        Returns
+        -------
+        ndarray, shape (n_observations,)
+            Undiluted, zero-centered astrophysical flux.
+
+        Raises
+        ------
+        ValueError
+            For an incompatible grid shape or noninvertible dilution.
+        """
+        if flux.shape != self.mean.shape:
+            raise ValueError(f"{self.dataset}: flux does not match the observed grid.")
+        if not isfinite(self.dilution) or self.dilution == 0:
+            raise ValueError(f"{self.dataset}: calibration dilution is not invertible.")
+        return (flux - (self.offset + self.drift)) / self.dilution - 1.0
 
 
 @dataclass(frozen=True)
 class _Visit:
-    """Bind one qualified planetary evaluator and the dataset's own terms."""
+    """Independent dataset term and its bound primary-transit evaluators.
 
-    component: TransitIdentity
-    transit: BatmanTransit
+    The drift time offset is prepared once. Each native model owns reusable
+    serial state. The Gaussian term owns the observed relative flux and errors.
+    """
+
+    dataset: DatasetSpec
+    components: tuple[tuple[TransitIdentity, BatmanTransit], ...]
     baseline: ParameterProjection
+    drift_time: FloatVector | None
     jitter: ParameterProjection
     gaussian: AdditiveGaussian
 
-    def compose(self, theta: FloatVector, perturbation: FloatVector) -> FloatVector:
-        """Apply the reference level, contamination and offset in legacy order.
+    @property
+    def transit(self) -> BatmanTransit:
+        """Expose the single native evaluator for single-component controls."""
+        (_, transit), = self.components
+        return transit
 
-        Parameters
-        ----------
-        theta : ndarray, shape (n_global_free,)
-            Global vector in layout order. Only baseline bindings are read.
-        perturbation : ndarray, shape (n_observations,)
-            Zero-baseline planetary contribution in normalized flux.
-
-        Returns
-        -------
-        ndarray, shape (n_observations,)
-            Fresh composed mean `(1 + perturbation)*(1 - contamination) + offset`.
-            The close-orbit sentinel propagates before composition.
-        """
-        if perturbation[0] == -inf and (perturbation == -inf).all():
-            return perturbation.copy()
+    def _calibrate(
+        self, theta: FloatVector, perturbation: FloatVector, *, details: bool,
+    ) -> FloatVector | tuple[float, FloatVector, float, float | FloatVector, FloatVector]:
+        """Apply dilution and polynomial once, optionally retaining intermediate terms."""
         values = self.baseline.physical_values(self.baseline.project(theta))
-        offset = values[1] if values.size == 2 else 0.0
-        return (1.0 + perturbation) * (1.0 - float(values[0])) + float(offset)
+        offset = float(values[1]) if values.size >= 2 else 0.0
+        dilution = 1.0 - float(values[0])
+        drift = values[2] * self.drift_time if self.drift_time is not None else 0.0
+        # Preserve the transit rejection sentinel even for a zero dilution.
+        rejected = perturbation[0] == -inf and (perturbation == -inf).all()
+        diluted = perturbation if rejected else (1.0 + perturbation) * dilution
+        mean = diluted + (offset + drift)
+        if details:
+            return dilution, diluted, offset, drift, mean
+        return mean
+
+    def compose(self, theta: FloatVector, perturbation: FloatVector) -> FloatVector:
+        """Return the dataset mean after dilution and the instrument polynomial."""
+        return self._calibrate(theta, perturbation, details=False)
 
     def evaluate_transit(self, theta: FloatVector, *, strict_native_errors: bool = False) -> FloatVector:
-        """Read a global vector and return a fresh visit transit perturbation.
-
-        Parameters
-        ----------
-        theta : ndarray, shape (n_global_free,), dtype float64
-            Parameter values in global layout order and physical units.
-        strict_native_errors : bool, optional
-            Propagate native runtime failures during candidate validation.
-
-        Returns
-        -------
-        ndarray, shape (n_observations,)
-            Relative transit flux perturbation in the visit's row order.
-        """
-        return self.transit(self.transit.projection.project(theta), strict_native_errors=strict_native_errors)
+        """Return the additive primary perturbations on the observed time grid."""
+        first = self.components[0][1]
+        perturbation = first(first.projection.project(theta), strict_native_errors=strict_native_errors)
+        for _, transit in self.components[1:]:
+            perturbation += transit(transit.projection.project(theta), strict_native_errors=strict_native_errors)
+        return perturbation
 
     def score(self, theta: FloatVector, *, strict_native_errors: bool = False) -> float:
-        """Score one visit at a global point without applying any prior.
-
-        Parameters
-        ----------
-        theta : ndarray, shape (n_global_free,), dtype float64
-            Parameter values in global layout order and physical units.
-        strict_native_errors : bool, optional
-            Propagate native runtime failures during candidate validation.
-
-        Returns
-        -------
-        float
-            Natural-log likelihood of the visit, or negative infinity for
-            invalid model predictions or out-of-domain coordinates.
-        """
+        """Score one visit without priors, rejecting explicit transit-domain failures."""
         try:
             perturbation = self.evaluate_transit(theta, strict_native_errors=strict_native_errors)
         except TransitDomainError:
@@ -112,9 +162,28 @@ class _Visit:
         jitter, = self.jitter.physical_values(self.jitter.project(theta))
         return self.gaussian(self.compose(theta, perturbation), jitter)
 
+    def predict(self, theta: FloatVector) -> VisitPrediction:
+        """Evaluate aligned components, calibration, errors and scoring on request."""
+        components = tuple(TransitPrediction(identity, transit(transit.projection.project(theta)))
+                           for identity, transit in self.components)
+        perturbation = components[0].flux
+        if len(components) > 1:
+            perturbation = perturbation.copy()
+            for component in components[1:]:
+                perturbation += component.flux
+        dilution, diluted, offset, drift, mean = self._calibrate(theta, perturbation, details=True)
+        if self.drift_time is None:
+            drift = np.zeros_like(perturbation)
+        jitter, = self.jitter.physical_values(self.jitter.project(theta))
+        return VisitPrediction(
+            self.dataset.name, self.dataset.instrument_name, self.dataset.bandpass_name,
+            components, perturbation, dilution, diluted, offset, drift, mean,
+            self.gaussian.effective_errors(jitter), self.gaussian.flux - mean, self.gaussian(mean, jitter),
+        )
+
 
 class ConfiguredPosterior:
-    """Evaluate the resolved EulerCam transit, observations and marginal priors.
+    """Compose configured photometric components and score each visit once.
 
     Attributes
     ----------
@@ -127,10 +196,10 @@ class ConfiguredPosterior:
 
     Notes
     -----
-    Each visit has its own native transit and dataset-level Gaussian term.
-    Canonical stellar and planetary inputs can be shared across evaluators.
-    This proof binds one planetary contribution per dataset. All model state
-    belongs to this instance, which is intended for serial evaluation.
+    Each component owns native state, and each visit binds one calibration
+    and Gaussian term. Canonical parameters can span visits and bandpasses.
+    Auxiliary observations belong to the immutable RunSpec and never enter
+    scoring in this slice. An instance is intended for serial evaluation.
     """
 
     def __init__(self, spec: RunSpec) -> None:
@@ -139,8 +208,8 @@ class ConfiguredPosterior:
         Parameters
         ----------
         spec : RunSpec
-            One or two resolved LC visits with one primary transit and one
-            linear additive Gaussian likelihood per dataset.
+            Resolved LC visits with their primary components, calibration
+            and independent additive Gaussian terms.
 
         Raises
         ------
@@ -153,32 +222,49 @@ class ConfiguredPosterior:
         self.layout = layout = ParameterLayout(spec.parameters)
         self.free_parameters = layout.free_parameters
         self.prior = ConfiguredPrior(layout)
-        dataset_names = tuple(dataset.name for dataset in spec.datasets)
-        if (not dataset_names or len(set(dataset_names)) != len(dataset_names)
+        dataset_names = {dataset.name for dataset in spec.datasets}
+        if (not dataset_names or len(dataset_names) != len(spec.datasets)
                 or set(dataset_names) != {transit.dataset for transit in spec.transits}
-                or len(spec.transits) != len(dataset_names)
-                or set(dataset_names) != {noise.dataset for noise in spec.gaussians}
-                or len(spec.gaussians) != len(dataset_names)):
-            raise ValueError("R08 requires one transit and one Gaussian term per distinct dataset.")
-        transits = {record.dataset: record for record in spec.transits}
+                or dataset_names != {noise.dataset for noise in spec.gaussians}
+                or dataset_names != {calibration.dataset for calibration in spec.calibrations}
+                or len(spec.gaussians) != len(dataset_names) or len(spec.calibrations) != len(dataset_names)):
+            raise ValueError("A distinct calibration and Gaussian plus at least one transit are required per light curve.")
+        transits = defaultdict(list)
+        for record in spec.transits:
+            transits[record.dataset].append(record)
+        calibrations = {record.dataset: record for record in spec.calibrations}
         noises = {record.dataset: record for record in spec.gaussians}
         visits = []
         for dataset in spec.datasets:
-            definition = transits[dataset.name]
+            definitions = transits[dataset.name]
             noise = noises[dataset.name]
+            calibration = calibrations[dataset.name]
             if (noise.instrument_model != dataset.instrument_model or noise.category != "gaussian"
                     or noise.jitter_type != "additive" or noise.log10 or noise.use_baluev_factor):
                 raise ValueError(f"{dataset.name}: expected linear additive Gaussian noise for its instrument model.")
-            transit = build_transit(dataset, definition, layout)
-            baseline = (definition.contamination,)
-            if definition.flux_offset is not None:
-                baseline += (definition.flux_offset,)
+            components = tuple(
+                (TransitIdentity(dataset.name, definition.star, definition.planet, definition.transit_model,
+                                 definition.category), build_transit(dataset, definition, layout))
+                for definition in definitions
+            )
+            if len({(identity.star, identity.planet) for identity, _ in components}) != len(components):
+                raise ValueError(f"{dataset.name}: multiple primary transits for the same planet.")
+            baseline = (calibration.contamination,)
+            if calibration.flux_offset is not None:
+                baseline += (calibration.flux_offset,)
+            drift_time = None
+            if calibration.drift is not None:
+                tref = calibration.drift_reference_days
+                if calibration.flux_offset is None or tref is None or not isfinite(tref):
+                    raise ValueError(f"{dataset.name}: linear drift requires an offset and finite reference in days.")
+                baseline += (calibration.drift,)
+                drift_time = components[0][1].times - tref
+                drift_time.setflags(write=False)
             gaussian = AdditiveGaussian(dataset)
-            if gaussian.flux.shape != transit.times.shape:
+            if gaussian.flux.shape != components[0][1].times.shape:
                 raise ValueError(f"{dataset.name}: observation flux and time shapes disagree.")
-            visits.append(_Visit(TransitIdentity(dataset.name, definition.star, definition.planet,
-                                                 definition.transit_model),
-                                 transit, layout.bind(baseline), layout.bind((noise.jitter_parameter,)), gaussian))
+            visits.append(_Visit(dataset, components, layout.bind(baseline), drift_time,
+                                 layout.bind((noise.jitter_parameter,)), gaussian))
         self._visits = tuple(visits)
 
     def _log_likelihood(self, theta: FloatVector, *, strict_native_errors: bool = False) -> float:
@@ -299,12 +385,23 @@ class ConfiguredPosterior:
             the supported domain. The close-orbit model sentinel is retained.
         """
         _require_vector(theta, len(self.free_parameters), "Global theta")
-        predictions = []
-        for visit in self._visits:
-            transit = visit.evaluate_transit(theta)
-            mean = visit.compose(theta, transit)
-            predictions.append(VisitPrediction(visit.component, transit, mean, visit.gaussian.flux - mean))
-        return tuple(predictions)
+        return tuple(visit.predict(theta) for visit in self._visits)
+
+    def mean(self, theta: FloatVector) -> tuple[FloatVector, ...]:
+        """Return only the deterministic observed-grid means in dataset order.
+
+        Parameters
+        ----------
+        theta : ndarray, shape (n_global_free,), dtype float64
+            Physical coordinates in canonical layout order.
+
+        Returns
+        -------
+        tuple of ndarray
+            Owned normalized-flux arrays without diagnostic products.
+        """
+        _require_vector(theta, len(self.free_parameters), "Global theta")
+        return tuple(visit.compose(theta, visit.evaluate_transit(theta)) for visit in self._visits)
 
     def prior_terms(self, theta: FloatVector) -> dict[str, float]:
         """Return independent marginal log densities by canonical name."""
@@ -313,4 +410,4 @@ class ConfiguredPosterior:
     def likelihood_terms(self, theta: FloatVector) -> dict[str, float]:
         """Return visit log densities by dataset identity without applying priors."""
         _require_vector(theta, len(self.free_parameters), "Global theta")
-        return {visit.component.dataset: visit.score(theta) for visit in self._visits}
+        return {visit.dataset.name: visit.score(theta) for visit in self._visits}

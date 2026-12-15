@@ -346,9 +346,9 @@ def bind_visits(spec: RunSpec, layout: ParameterLayout) -> tuple[ParameterProjec
     Returns
     -------
     tuple of ParameterProjection
-        One projection per dataset. Physical inputs follow the orbital roles
-        in the resolved record, radius ratio, ordered LD coefficients,
-        contamination, optional offset and jitter. Component factories can
+        One projection per dataset. Physical inputs follow each component's
+        orbital roles, radius ratio and ordered LD, then dataset contamination,
+        optional offset and drift, and jitter. Component factories can
         also request their own narrower projections from the same layout.
 
     Raises
@@ -363,18 +363,23 @@ def bind_visits(spec: RunSpec, layout: ParameterLayout) -> tuple[ParameterProjec
     names = tuple(dataset.name for dataset in spec.datasets)
     if not names or len(set(names)) != len(names):
         raise ValueError("Visit bindings require unique dataset identities.")
-    if names != tuple(transit.dataset for transit in spec.transits) or names != tuple(
-        gaussian.dataset for gaussian in spec.gaussians
-    ):
-        raise ValueError("Inconsistent transit or Gaussian membership in RunSpec dataset order.")
+    if (names != tuple(gaussian.dataset for gaussian in spec.gaussians)
+            or names != tuple(calibration.dataset for calibration in spec.calibrations)
+            or set(names) != {transit.dataset for transit in spec.transits}):
+        raise ValueError("Inconsistent transit or Gaussian membership or calibration order in RunSpec.")
     projections = []
-    for dataset, transit, gaussian in zip(spec.datasets, spec.transits, spec.gaussians, strict=True):
+    for dataset, calibration, gaussian in zip(spec.datasets, spec.calibrations, spec.gaussians, strict=True):
         if dataset.instrument_model != gaussian.instrument_model:
             raise ValueError(f"Inconsistent Gaussian instrument model for dataset {dataset.name!r}.")
-        requirements = [name for _, name in transit.orbital_parameters]
-        requirements.extend((transit.radius_ratio, *transit.limb_darkening_parameters, transit.contamination))
-        if transit.flux_offset is not None:
-            requirements.append(transit.flux_offset)
+        requirements = []
+        for transit in spec.transits:
+            if transit.dataset == dataset.name:
+                requirements.extend(name for _, name in transit.orbital_parameters)
+                requirements.extend((transit.radius_ratio, *transit.limb_darkening_parameters))
+        requirements.append(calibration.contamination)
+        for parameter in (calibration.flux_offset, calibration.drift):
+            if parameter is not None:
+                requirements.append(parameter)
         requirements.append(gaussian.jitter_parameter)
-        projections.append(layout.bind(requirements))
+        projections.append(layout.bind(tuple(dict.fromkeys(requirements))))
     return tuple(projections)

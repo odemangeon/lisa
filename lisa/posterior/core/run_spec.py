@@ -1,4 +1,4 @@
-"""Plain scientific configuration for the single-transit proof of concept.
+"""Immutable, process-portable scientific configuration for photometry.
 
 The records own observation columns and carry scalar settings and parameter
 identities. They are standard-picklable and independent of configuration files,
@@ -87,6 +87,9 @@ class DatasetSpec:
         Earliest observation, the legacy dataset time reference.
     exposure_days : float or None
         Configured integration duration, distinct from the sampling cadence.
+    bandpass : str or None
+        Photometric bandpass identity when explicitly assigned. The default
+        bandpass identity is the instrument name.
     """
 
     name: str
@@ -102,6 +105,51 @@ class DatasetSpec:
     uncertainty_column: str
     time_reference_days: float
     exposure_days: float | None
+    bandpass: str | None = None
+
+    @property
+    def bandpass_name(self) -> str:
+        """Return the effective instrument or explicit bandpass identity."""
+        return self.bandpass if self.bandpass is not None else self.instrument_name
+
+
+@dataclass(frozen=True)
+class AuxiliarySpec:
+    """An unscored time series on its native observation grid.
+
+    Attributes
+    ----------
+    name, filename, object_name : str
+        Canonical identity, input basename and target.
+    indicator, instrument_name, instrument_model : str
+        Indicator kind and its instrument and model assignment.
+    visit : int
+        Visit identifier parsed from the basename.
+    companion_dataset : str or None
+        Scored LC with matching target, instrument and visit, if present.
+        The association does not imply matching timestamps or rows.
+    time_column, value_column, uncertainty_column : str or None
+        Column names in native row order. Time is in days. An uncertainty
+        column can be absent.
+    value_unit : str
+        Physical unit when identified, or 'native' for a file-defined scale.
+    columns : tuple of ObservationColumn
+        Immutable data and metadata columns.
+    """
+
+    name: str
+    filename: str
+    object_name: str
+    indicator: str
+    instrument_name: str
+    instrument_model: str
+    visit: int
+    companion_dataset: str | None
+    time_column: str
+    value_column: str
+    uncertainty_column: str | None
+    value_unit: str
+    columns: tuple[ObservationColumn, ...]
 
 
 @dataclass(frozen=True)
@@ -169,9 +217,8 @@ class TransitSpec:
     orbital_parameters : tuple of (str, str)
         Orbit input role and parameter identity pairs. These are names
         without evaluation indices or a required vector order.
-    radius_ratio, contamination, flux_offset : str or None
-        Identities of the radius ratio, third-light fraction and constant
-        instrumental offset. An absent offset denotes a disabled component.
+    radius_ratio : str
+        Identity of the dimensionless planet-to-star radius ratio.
     limb_darkening_model, limb_darkening_law : str
         Selected configuration identity and law.
     limb_darkening_parameters : tuple of str
@@ -195,13 +242,36 @@ class TransitSpec:
     use_inferior_conjunction: bool
     orbital_parameters: tuple[tuple[str, str], ...]
     radius_ratio: str
-    contamination: str
-    flux_offset: str | None
     limb_darkening_model: str
     limb_darkening_law: str
     limb_darkening_parameters: tuple[str, ...]
     supersampling: int
     batman_options: tuple[tuple[str, int | float], ...]
+
+
+@dataclass(frozen=True)
+class CalibrationSpec:
+    """Dataset-level contamination and additive instrumental polynomial.
+
+    Attributes
+    ----------
+    dataset : str
+        Scored light curve to which this calibration is applied once.
+    contamination : str
+        Parameter identity for the dimensionless contaminating flux fraction.
+    flux_offset : str or None
+        Constant polynomial coefficient in normalized flux.
+    drift : str or None
+        Linear coefficient in normalized flux per day.
+    drift_reference_days : float or None
+        Polynomial origin on the dataset time system, required for a drift.
+    """
+
+    dataset: str
+    contamination: str
+    flux_offset: str | None
+    drift: str | None = None
+    drift_reference_days: float | None = None
 
 
 @dataclass(frozen=True)
@@ -233,7 +303,7 @@ class GaussianSpec:
 
 @dataclass(frozen=True)
 class RunSpec:
-    """Resolved batman transit and Gaussian inputs for one or two visits.
+    """Resolved primary-transit photometry and Gaussian scoring inputs.
 
     Attributes
     ----------
@@ -242,9 +312,13 @@ class RunSpec:
     datasets : tuple of DatasetSpec
         Observation records in the configured order.
     transits : tuple of TransitSpec
-        Active mean model, orbit and linked instrument effects per dataset.
+        Active transit instances grouped in dataset and component order.
     gaussians : tuple of GaussianSpec
-        Active uncertainty model per dataset. Both tuples follow dataset order.
+        Independent uncertainty terms in dataset order.
+    calibrations : tuple of CalibrationSpec
+        One photometric calibration per scored dataset, in dataset order.
+    auxiliary : tuple of AuxiliarySpec
+        Auxiliary indicator observations in their configuration order.
     parameters : tuple of ParameterSpec
         Definitions sorted by identity. This order has no sampling or
         evaluation semantics.
@@ -261,15 +335,17 @@ class RunSpec:
     transits: tuple[TransitSpec, ...]
     gaussians: tuple[GaussianSpec, ...]
     parameters: tuple[ParameterSpec, ...]
+    calibrations: tuple[CalibrationSpec, ...]
+    auxiliary: tuple[AuxiliarySpec, ...] = ()
 
     @property
     def transit(self) -> TransitSpec:
-        """Return the single-visit transit record.
+        """Return the single-transit record.
 
         Returns
         -------
         TransitSpec
-            Mean model for a single-visit run.
+            Mean model for a run with one transit instance.
 
         Raises
         ------

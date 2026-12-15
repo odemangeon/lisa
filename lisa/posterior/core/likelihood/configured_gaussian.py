@@ -52,6 +52,21 @@ class AdditiveGaussian:
         self._variance = variance
         self._variance.setflags(write=False)
 
+    def effective_errors(self, jitter: float) -> FloatVector:
+        """Return per-row relative-flux standard deviations with additive jitter.
+
+        Parameters
+        ----------
+        jitter : float
+            Extra standard deviation in normalized flux.
+
+        Returns
+        -------
+        ndarray, shape (n_observations,)
+            Square root of quoted variance plus jitter squared.
+        """
+        return np.sqrt(self._variance + jitter * jitter)
+
     def __call__(self, mean: FloatVector, jitter: float) -> float:
         """Score the residuals with additive jitter and full normalization.
 

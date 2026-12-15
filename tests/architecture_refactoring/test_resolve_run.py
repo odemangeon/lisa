@@ -94,7 +94,7 @@ class ResolveRunTests(unittest.TestCase):
                 "P": "b_P", "tic": "b_tic", "ecosw": "b_ecosw", "esinw": "b_esinw",
                 "cosinc": "b_cosinc", "rho": "A_rho",
             })
-            self.assertEqual((transit.radius_ratio, transit.contamination, transit.flux_offset),
+            self.assertEqual((transit.radius_ratio, spec.calibrations[0].contamination, spec.calibrations[0].flux_offset),
                              ("b_Rrat", "LC_EulerCam_inst0_contam", "LC_EulerCam_inst0_DeltaF"))
             self.assertEqual((transit.limb_darkening_model, transit.limb_darkening_law), ("LDNG", "quadratic"))
             self.assertEqual(transit.limb_darkening_parameters, ("A_LDNG_ldc1", "A_LDNG_ldc2"))
@@ -111,10 +111,10 @@ class ResolveRunTests(unittest.TestCase):
             units = dict.fromkeys(FREE_NAMES, "dimensionless")
             units.update({"b_P": "day", "b_tic": "day", "A_rho": "solar density",
                           "LC_EulerCam_inst0_jitter": "normalized flux", "LC_EulerCam_inst0_DeltaF": "normalized flux",
-                          transit.contamination: "dimensionless"})
+                          spec.calibrations[0].contamination: "dimensionless"})
             self.assertEqual({name: record.unit for name, record in params.items()}, units)
             self.assertEqual(params["b_ecosw"].meaning, "Eccentricity times cosine of argument of periastron")
-            self.assertEqual(params[transit.contamination].fixed_value, 0)
+            self.assertEqual(params[spec.calibrations[0].contamination].fixed_value, 0)
             for legacy in reference.model.get_list_params(main=True, free=True, recursive=True):
                 prior = params[legacy.full_name].prior
                 self.assertEqual(prior.category, legacy.prior_category)
@@ -191,8 +191,8 @@ transit['model_definitions']['primary']['args'] = {{'TransitModel_kwargs': {{'ma
             self.assertEqual(params[first].canonical_name, first)
             self.assertEqual(params[second].canonical_name, first)
             self.assertIsNone(params[second].prior)
-            self.assertEqual(params[spec.transit.contamination].fixed_value, 0.125)
-            self.assertIsNone(params[spec.transit.contamination].prior)
+            self.assertEqual(params[spec.calibrations[0].contamination].fixed_value, 0.125)
+            self.assertIsNone(params[spec.calibrations[0].contamination].prior)
             options["individual_priors"]["stars"]["A"]["rho"]["args"]["lims"][0] = 100
             data.iloc[0, :] = 999
             self.assertEqual(dict(params["A_rho"].prior.arguments)["lims"], (0, 2))
@@ -264,13 +264,15 @@ with (patch("builtins.input", side_effect=unexpected),
             ("individual_priors.pop('GP1D')", "GP1D"),
             ("individual_priors['GP1D']['g'] = {}", "empty individual_priors"),
             ("data_folder = 'no-such-directory'", "data_folder does not exist"),
-            ("l_dataset *= 2", "duplicate light-curve identities"),
+            ("l_dataset *= 2", "unique observation identities"),
             ("d_noise_model_def['LC']['EulerCam']['inst0'] = 'GP1D'", "requires Gaussian noise"),
             (f"gaussian_models[{INSTRUMENTS[0]!r}]['args']['jitter_type'] = 'multiplicative'", "additive, linear"),
             ("phasecurve_model['b']['do'] = True", "active phasecurve_model"),
+            ("assert 'sinkid_file_config' in globals()\nphasecurve_model['b']['do'] = True",
+             "active phasecurve_model"),
             ("decorrelation_likelihood_LC['do'] = True", "active decorrelation_likelihood_LC"),
             ("transit_model['b']['model_definitions']['']['other_option'] = 1", "other_option.*transit_model"),
-            (f"polynomial_model_LC[{INSTRUMENTS[0]!r}]['order'] = 1", "constant instrument flux offset"),
+            (f"polynomial_model_LC[{INSTRUMENTS[0]!r}]['order'] = 1", "finite tref"),
             ("joint_priors['joint'] = {}", "does not support joint_priors"),
             ("d_inst_model_def['LC']['EulerCam'] = {'1': 'inst0'}", "set of dataset numbers"),
             ("duplicates = {'b_ecosw': ['b_esinw'], 'b_esinw': ['b_cosinc']}", "one canonical source"),

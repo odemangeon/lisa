@@ -298,7 +298,7 @@ class ConfiguredTransitTests(unittest.TestCase):
         self.assertLess(float(values.min()), -0.009)
 
     def test_unsupported_factory_and_aliased_limb_darkening(self) -> None:
-        """Report unsupported model definitions before starting a native model."""
+        """Reject unknown families and evaluate aliases using canonical values."""
         with open_euler_cam(1) as (legacy, _, _):
             spec = resolve_run(legacy.config_file.path)
         dataset, = spec.datasets
@@ -308,5 +308,8 @@ class ConfiguredTransitTests(unittest.TestCase):
         first, second = spec.transit.limb_darkening_parameters
         aliased = ParameterLayout(replace(p, canonical_name=first, prior=None) if p.name == second else p
                                   for p in spec.parameters)
-        with self.assertRaisesRegex(ValueError, "Aliased limb-darkening.*KI-22"):
-            build_transit(dataset, spec.transit, aliased)
+        transit = build_transit(dataset, spec.transit, aliased)
+        independent = build_transit(dataset, spec.transit, layout)
+        explicit = {**_BASE, second: _BASE[first]}
+        np.testing.assert_array_equal(transit(_local(transit, explicit)),
+                                      independent(_local(independent, explicit)))

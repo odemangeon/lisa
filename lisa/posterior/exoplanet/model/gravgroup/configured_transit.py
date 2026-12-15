@@ -1,7 +1,7 @@
 """Configured primary transit on a resolved observation grid.
 
-R07 implements the isolated batman component. Its output is the relative
-flux perturbation used by the legacy generated ``b_tr`` component.
+Each isolated component returns the flux perturbation used by the legacy
+generated ``b_tr`` component.
 """
 
 from math import acos, degrees, isfinite
@@ -15,6 +15,9 @@ from ..convert import getaoverr, getecc_fast, getomega_deg_fast
 
 
 _ORBIT_ROLES: Final = ("P", "tic", "rho", "cosinc", "ecosw", "esinw")
+# The nonlinear integrator calculates its step scale from the constructor
+# seed. Use LISA's original seeds so the persistent model matches the emitter.
+_LD_SEEDS: Final = {"quadratic": (0.4, 0.2), "nonlinear": (0.5, 0.1, 0.1, -0.1)}
 
 
 class TransitDomainError(ValueError):
@@ -33,15 +36,15 @@ class BatmanTransit:
     projection : ParameterProjection
         Precomputed mapping for the period, inferior conjunction epoch,
         stellar density, cosine of inclination, e*cos(omega), e*sin(omega),
-        radius ratio and two quadratic LD coefficients, in that physical
-        order. Its free_parameters metadata defines the callable's input
+        radius ratio and two quadratic or four nonlinear LD coefficients, in
+        batman coefficient order. Its free_parameters metadata defines the callable's input
         order and units (days, solar density or dimensionless).
 
     Notes
     -----
     A primary TransitParams and TransitModel belong to this evaluator and
     are reused serially. Batman updates projected separation when its orbit
-    changes and recomputes quadratic flux from the current radius and LD
+    changes and computes flux from the current radius and LD
     coefficients. The evaluator's integration grid and LD law are fixed at
     construction. Each call returns its own output array. Instances must
     not be called concurrently. The resolved inputs remain immutable.
@@ -55,7 +58,7 @@ class BatmanTransit:
         dataset : DatasetSpec
             Resolved observations and configured exposure in days.
         transit : TransitSpec
-            Matching batman orbit, quadratic LD and integration options.
+            Matching batman orbit, LD and integration options.
         layout : ParameterLayout
             Global layout containing the transit parameter definitions.
 
@@ -65,7 +68,7 @@ class BatmanTransit:
             If the selected batman dependency is unavailable.
         ValueError
             If the records disagree, the observation grid or integration
-            settings are invalid, or the parameterization is outside R07.
+            settings are invalid, or the parameterization is unsupported.
         """
         try:
             from batman import TransitModel, TransitParams
@@ -79,14 +82,13 @@ class BatmanTransit:
                 or transit.use_a_over_r or not transit.use_inferior_conjunction
                 or transit.eccentricity_format != "ecosw-esinw" or transit.inclination_format != "cosinc"):
             raise ValueError("The batman transit requires the density, inferior conjunction and ecosw-esinw orbit.")
-        if transit.limb_darkening_law != "quadratic" or len(transit.limb_darkening_parameters) != 2:
-            raise ValueError("The configured batman transit requires two quadratic limb-darkening coefficients.")
+        ld_seed = _LD_SEEDS.get(transit.limb_darkening_law)
+        if ld_seed is None or len(transit.limb_darkening_parameters) != len(ld_seed):
+            raise ValueError(f"{dataset.name}: unsupported limb-darkening law or coefficient count.")
 
         requirements = (*(orbit[role] for role in _ORBIT_ROLES), transit.radius_ratio,
                         *transit.limb_darkening_parameters)
         self.projection = layout.bind(requirements)
-        if any(record.name != record.canonical_name for record in self.projection.requirements[-2:]):
-            raise ValueError("Aliased limb-darkening coefficients are outside the qualified batman transit (KI-22).")
 
         columns = [column for column in dataset.columns if column.name == dataset.time_column]
         if len(columns) != 1:
@@ -122,10 +124,10 @@ class BatmanTransit:
         params = TransitParams()
         params.t0, params.per, params.rp = float(self.times.mean()), 1.0, 0.1
         params.a, params.inc, params.ecc, params.w = 15.0, 90.0, 0.0, 90.0
-        params.limb_dark, params.u = "quadratic", [0.4, 0.2]
+        params.limb_dark, params.u = transit.limb_darkening_law, list(ld_seed)
         self._params = params
         # A fully fixed valid input can initialize the true geometry directly.
-        if not free:
+        if not free and transit.limb_darkening_law == "quadratic":
             self._update_params(seed)
         self._model = TransitModel(params, self.times, **options)
 
@@ -165,7 +167,7 @@ class BatmanTransit:
 
         Parameters
         ----------
-        values : ndarray, shape (9,)
+        values : ndarray, shape (7 + n_ld,)
             Physical values in the declared units, including fixed inputs.
         strict_native_errors : bool, optional
             Whether native RuntimeError should propagate.
@@ -189,7 +191,7 @@ class BatmanTransit:
 
         Parameters
         ----------
-        values : ndarray, shape (9,)
+        values : ndarray, shape (7 + n_ld,)
             Values in the physical order and units documented on projection.
 
         Returns
@@ -202,7 +204,7 @@ class BatmanTransit:
         TransitDomainError
             If physical inputs are outside the finite elliptic domain.
         """
-        period, epoch, density, cosinc, ecosw, esinw, radius, u1, u2 = values
+        period, epoch, density, cosinc, ecosw, esinw, radius = values[:7]
         if not all(map(isfinite, values)):
             raise TransitDomainError("Batman transit coordinates must be finite.")
         eccentricity, omega = self._fixed_eccentricity or _eccentricity(ecosw, esinw)
@@ -225,7 +227,10 @@ class BatmanTransit:
         params = self._params
         params.per, params.t0, params.rp = period, epoch, radius
         params.a, params.inc, params.ecc, params.w = axis, inclination, eccentricity, omega
-        params.u[0], params.u[1] = u1, u2
+        if len(params.u) == 2:
+            params.u[0], params.u[1] = values[7], values[8]
+        else:
+            params.u[:] = values[7:]
         return True
 
 

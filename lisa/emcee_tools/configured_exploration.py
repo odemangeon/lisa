@@ -78,7 +78,21 @@ def _spec_digest(spec: RunSpec) -> str:
             raise TypeError(f"Unsupported resolved record value {type(value).__name__}.")
         return {"sha256": sha256(value).hexdigest()}
 
-    content = json.dumps(asdict(spec), sort_keys=True, separators=(",", ":"), default=hash_column)
+    record = asdict(spec)
+    # Preserve the existing R26 digest for equivalent EulerCam science after
+    # moving calibration out of each transit record in B1a.
+    if (not spec.auxiliary and len(spec.transits) == len(spec.datasets) <= 2
+            and all(dataset.bandpass is None for dataset in spec.datasets)
+            and all(calibration.drift is None and calibration.drift_reference_days is None
+                    for calibration in spec.calibrations)
+            and tuple(transit.dataset for transit in spec.transits) == tuple(dataset.name for dataset in spec.datasets)):
+        record.pop("auxiliary")
+        calibrations = {item["dataset"]: item for item in record.pop("calibrations")}
+        for dataset, transit in zip(record["datasets"], record["transits"], strict=True):
+            dataset.pop("bandpass")
+            calibration = calibrations[dataset["name"]]
+            transit.update(contamination=calibration["contamination"], flux_offset=calibration["flux_offset"])
+    content = json.dumps(record, sort_keys=True, separators=(",", ":"), default=hash_column)
     return sha256(content.encode("utf-8")).hexdigest()
 
 

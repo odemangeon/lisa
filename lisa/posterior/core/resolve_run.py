@@ -1,4 +1,4 @@
-"""Resolve a complete legacy Python configuration for the single-transit proof.
+"""Resolve configured primary-transit photometry from executable Python.
 
 The legacy loaders provide dataset ingestion, assignments and parameter
 validation. Their temporary configuration objects are discarded once the
@@ -9,15 +9,22 @@ from copy import deepcopy
 from math import isfinite
 from pathlib import Path
 
+from loguru import logger
 import numpy as np
+from pandas import DataFrame
 
 from .config_file import ConfigFile, ConfigFileAttr
 from .dataset_and_instrument.dataset import Core_DatasetTimeSeries
+from .dataset_and_instrument.indicator import IND_Dataset
 from .dataset_and_instrument.manager_dataset_instrument import Manager_Inst_Dataset
 from .model.core_model import Core_Model
+from ..exoplanet.model.gravgroup.LC_instcat_model import LC_InstCat_Model
 from .parameter import Parameter
 from .posterior import Posterior
-from .run_spec import DatasetSpec, GaussianSpec, ObservationColumn, ParameterSpec, PriorSpec, PriorValue, RunSpec, TransitSpec
+from .run_spec import (
+    AuxiliarySpec, CalibrationSpec, DatasetSpec, GaussianSpec, ObservationColumn,
+    ParameterSpec, PriorSpec, PriorValue, RunSpec, TransitSpec,
+)
 from ...setup import input_data_folder
 
 
@@ -27,7 +34,7 @@ _SECTIONS = (
     "phasecurve_model", "occultation_model", "LDs", "SuperSamps_LC",
     "polynomial_model_LC", "decorrelation_model_LC", "decorrelation_likelihood_LC",
     "d_noise_model_def", "gaussian_models", "frozens", "frozen_values",
-    "duplicates", "joint_priors", "individual_priors",
+    "duplicates", "joint_priors", "individual_priors", "bandpasses_LC", "auxiliary_units",
 )
 
 # Several legacy Parameter.unit attributes are None. The orbit conversion and
@@ -42,6 +49,9 @@ _METADATA = {
     "Rrat": ("Planet-to-star radius ratio", "dimensionless"),
     "ldc1": ("Linear coefficient of the quadratic limb-darkening law", "dimensionless"),
     "ldc2": ("Quadratic coefficient of the quadratic limb-darkening law", "dimensionless"),
+    **{f"nonlinear_ldc{i}": (f"Coefficient {i} of the four-term nonlinear limb-darkening law", "dimensionless")
+       for i in range(1, 5)},
+    "drift1": ("Additive linear instrument flux drift", "normalized flux per day"),
     "contam": ("Fraction of contaminating light", "dimensionless"),
     "DeltaF": ("Additive instrument flux offset", "normalized flux"),
     "jitter": ("Additive Gaussian standard deviation", "normalized flux"),
@@ -71,8 +81,21 @@ class _ResolutionConfig(ConfigFile):
         """
         super().__init__()
         self.path = str(path)
-        namespace = super()._read_configfile()
-        self.sections = deepcopy({name: namespace[name] for name in _SECTIONS if name in namespace})
+        # Some analysis configs initialize a file log only when the caller
+        # has not supplied a sink. Mark the existing console/logging context
+        # with a temporary sink so configured resolution need not write logs
+        # into the run or import the legacy plotting tools to set them up.
+        sink = logger.add(lambda message: None, filter=lambda record: False)
+        try:
+            namespace = super()._read_configfile(init_globals={"sinkid_file_config": sink})
+        finally:
+            logger.remove(sink)
+        indicator_sections = tuple(
+            name.removeprefix("IND-") for name in namespace.get("d_inst_model_def", {})
+            if name.startswith("IND-")
+        )
+        self.sections = deepcopy({name: namespace[name] for name in (*_SECTIONS, *indicator_sections)
+                                  if name in namespace})
 
     def _read_configfile(self, config_logger=None, log_full_config: bool = False) -> dict:
         """Return independent input for one legacy loading step.
@@ -125,18 +148,20 @@ def _check_scope(sections: dict) -> None:
     """
     if "l_dataset" in sections:
         datasets = sections["l_dataset"]
-        if (not isinstance(datasets, list) or not 1 <= len(datasets) <= 2
+        if (not isinstance(datasets, list) or not datasets
                 or not all(isinstance(dataset, str) for dataset in datasets)):
-            raise ValueError("l_dataset must contain one or two light-curve filenames.")
+            raise ValueError("l_dataset must contain light-curve or auxiliary indicator filenames.")
         names = set()
+        has_lc = False
         for dataset in datasets:
             filename = Path(dataset).name
             valid, dataset_class = _manager.validate_dataset_filename(filename)
-            if not valid or dataset_class is not _manager.get_dataset_subclass("LC"):
-                raise ValueError(f"Expected a standard LC dataset, got {dataset!r}.")
+            if not valid or dataset_class not in (_manager.get_dataset_subclass("LC"), IND_Dataset):
+                raise ValueError(f"Expected a standard LC dataset or auxiliary indicator, got {dataset!r}.")
+            has_lc |= dataset_class is not IND_Dataset
             names.add(_manager.dataset_name_from_file_name(filename))
-        if len(names) != len(datasets):
-            raise ValueError("l_dataset contains duplicate light-curve identities.")
+        if not has_lc or len(names) != len(datasets):
+            raise ValueError("l_dataset requires a light curve and unique observation identities.")
 
     if sections.get("data_folder") is not None:
         folder = sections["data_folder"]
@@ -149,40 +174,52 @@ def _check_scope(sections: dict) -> None:
         sections["data_folder"] = str(folder.resolve())
 
     if sections.get("model_category", "GravitionalGroups") != "GravitionalGroups":
-        raise ValueError("R05 supports the GravitionalGroups model category.")
-    for name in ("stars", "planets"):
-        if name in sections and sections[name] != 1:
-            if not isinstance(sections[name], list) or len(sections[name]) != 1:
-                raise ValueError(f"R05 requires one entry in {name}.")
+        raise ValueError("Configured photometry supports the GravitionalGroups model category.")
+    stars = sections.get("stars", 1)
+    if stars != 1 and (not isinstance(stars, list) or len(stars) != 1):
+        raise ValueError("Configured primary transits require one host star.")
+    for key in ("bandpasses_LC", "auxiliary_units"):
+        mapping = sections.get(key, {})
+        if not isinstance(mapping, dict) or not all(
+            isinstance(name, str) and isinstance(unit_or_band, str) and unit_or_band.strip()
+            for name, unit_or_band in mapping.items()
+        ):
+            raise ValueError(f"{key} requires a mapping of identities to nonempty strings.")
 
     for section in ("phasecurve_model", "occultation_model", "decorrelation_model_LC"):
         if any(config.get("do") for config in sections.get(section, {}).values()):
-            raise ValueError(f"R05 does not support active {section}.")
+            raise ValueError(f"Configured photometry does not support active {section}.")
     if sections.get("decorrelation_likelihood_LC", {}).get("do"):
-        raise ValueError("R05 does not support active decorrelation_likelihood_LC.")
+        raise ValueError("Configured photometry does not support active decorrelation_likelihood_LC.")
     for config in sections.get("polynomial_model_LC", {}).values():
         if config and config.get("do"):
-            if config.get("order", 0) != 0 or set(config) - {"do", "order", "tref"}:
-                raise ValueError("R05 supports only a constant instrument flux offset in polynomial_model_LC.")
+            order = config.get("order", 0)
+            if type(order) is not int or order not in (0, 1) or set(config) - {"do", "order", "tref"}:
+                raise ValueError("Configured instrument polynomials support constant and linear terms.")
+            if order == 1 and (config.get("tref") is None or not isfinite(config["tref"])):
+                raise ValueError("A linear instrument polynomial requires a finite tref in days.")
     if sections.get("joint_priors"):
-        raise ValueError("R05 does not support joint_priors.")
+        raise ValueError("Configured photometry does not support joint_priors.")
     if sections.get("individual_priors", {}).get("GP1D"):
-        raise ValueError("R05 supports only an empty individual_priors['GP1D'] container.")
+        raise ValueError("Configured photometry requires an empty individual_priors['GP1D'] container.")
 
     duplicates = sections.get("duplicates", {})
     aliases = [alias for targets in duplicates.values() for alias in targets]
     if len(aliases) != len(set(aliases)) or set(aliases).intersection(duplicates):
         raise ValueError("Each duplicate must have one canonical source that is itself independent.")
 
-    for instruments in sections.get("d_noise_model_def", {}).values():
+    for category, instruments in sections.get("d_noise_model_def", {}).items():
         for models in instruments.values():
             for noise in models.values():
-                if noise != "gaussian":
-                    raise ValueError(f"R05 requires Gaussian noise, got {noise!r}.")
+                if category == "LC" and noise != "gaussian":
+                    raise ValueError(f"Configured photometry requires Gaussian noise, got {noise!r}.")
+                if category.startswith("IND-") and noise is not None:
+                    raise ValueError(f"Indicator {category} must be auxiliary with noise set to None.")
 
 
 def _observation(
     dataset: Core_DatasetTimeSeries, instrument_model: str, exposure_days: float | None,
+    bandpass: str | None,
 ) -> DatasetSpec:
     """Read one public light-curve table and copy its columns in reader order.
 
@@ -194,6 +231,8 @@ def _observation(
         Full name of the assigned instrument model.
     exposure_days : float or None
         Configured integration duration in days.
+    bandpass : str or None
+        Explicit passband assignment, or the default instrument identity.
 
     Returns
     -------
@@ -215,19 +254,53 @@ def _observation(
     if (table[error] < 0).any():
         raise ValueError(f"{dataset.filename}: flux uncertainties must be nonnegative.")
 
+    return DatasetSpec(
+        name=dataset.dataset_name, filename=dataset.filename, object_name=dataset.object_name,
+        instrument_category=dataset.instrument.full_category,
+        instrument_name=dataset.instrument.get_name(), instrument_model=instrument_model,
+        visit=dataset.number, columns=_columns(table), time_column=time, flux_column=flux,
+        uncertainty_column=error, time_reference_days=float(table[time].min()),
+        exposure_days=exposure_days, bandpass=bandpass,
+    )
+
+
+def _columns(table: DataFrame) -> tuple[ObservationColumn, ...]:
+    """Own public-reader columns in table order, converting text objects to Unicode."""
     columns = []
     for name in table.columns:
         values = table[name].to_numpy()
         if values.dtype.kind == "O" and all(isinstance(value, str) for value in values):
             values = values.astype(str)
         columns.append(ObservationColumn(name, values))
-    return DatasetSpec(
-        name=dataset.dataset_name, filename=dataset.filename, object_name=dataset.object_name,
-        instrument_category=dataset.instrument.full_category,
-        instrument_name=dataset.instrument.get_name(), instrument_model=instrument_model,
-        visit=dataset.number, columns=tuple(columns), time_column=time, flux_column=flux,
-        uncertainty_column=error, time_reference_days=float(table[time].min()),
-        exposure_days=exposure_days,
+    return tuple(columns)
+
+
+def _auxiliary(dataset: IND_Dataset, model: Core_Model, companions: dict, units: dict) -> AuxiliarySpec:
+    """Snapshot an unscored indicator and its optional identity-matched light curve.
+
+    Times and values retain file ordering and units. B1a records association
+    by target, instrument and visit without asserting timestamp alignment.
+    """
+    category = dataset.instrument.full_category
+    instrument_name = dataset.instrument.get_name()
+    assignment = model.get_instmod(dataset.dataset_name)
+    indicator_models = model.get_instcat_model("IND")
+    if assignment.noise_model_category is not None or indicator_models.indinst_model_is_modeled[assignment.full_name]:
+        raise ValueError(f"{dataset.dataset_name}: configured indicators must be unscored auxiliary inputs.")
+    table = dataset.load_dataset_content()
+    time, value, error = dataset.time_column_name, dataset.data_column_name, dataset.data_err_column_name
+    error = error if error in table else None
+    numeric = table[[time, value] + ([error] if error is not None else [])]
+    if (table.empty or any(dtype.kind not in "iuf" for dtype in numeric.dtypes)
+            or not np.isfinite(numeric.to_numpy(dtype=float)).all()
+            or (error is not None and (table[error] < 0).any())):
+        raise ValueError(f"{dataset.filename}: expected finite indicator data and nonnegative errors.")
+    native_units = {"IND-ROLL": "degree", "IND-CONTA": "dimensionless"} if instrument_name == "CHEOPS" else {}
+    return AuxiliarySpec(
+        dataset.dataset_name, dataset.filename, dataset.object_name, category, instrument_name,
+        assignment.full_name, dataset.number,
+        companions.get((dataset.object_name, instrument_name, dataset.number)),
+        time, value, error, units.get(category, native_units.get(category, "native")), _columns(table),
     )
 
 
@@ -273,7 +346,7 @@ def _prior_argument(value: object) -> PriorValue:
         entries = tuple(_prior_argument(item) for item in value)
         if all(not isinstance(entry, tuple) for entry in entries):
             return entries
-    raise ValueError(f"R05 prior arguments require numeric values, got {value!r}.")
+    raise ValueError(f"Configured prior arguments require numeric values, got {value!r}.")
 
 
 def _parameter_specs(
@@ -326,14 +399,14 @@ def _parameter_specs(
         if parameter.duplicate is not None:
             canonical = _name(parameter.duplicate)
             if canonical not in by_name or _METADATA[by_name[canonical][0]][1] != unit:
-                raise ValueError(f"R05 cannot tie {name} to {canonical} with a different or unavailable unit.")
+                raise ValueError(f"Configured bindings cannot tie {name} to {canonical} with a different or unavailable unit.")
         elif not parameter.free:
             fixed_value = _prior_argument(parameter.value)
             if not isinstance(fixed_value, (int, float)) or not isfinite(fixed_value):
                 raise ValueError(f"Fixed parameter {name} requires a finite numeric value.")
         else:
             if parameter.joint or parameter.prior_category not in ("normal", "uniform"):
-                raise ValueError(f"R05 does not support the prior for {name}: {parameter.prior_category!r}.")
+                raise ValueError(f"Configured photometry does not support the prior for {name}: {parameter.prior_category!r}.")
             prior = PriorSpec(parameter.prior_category, tuple(
                 (key, _prior_argument(value)) for key, value in sorted(parameter.prior_args.items())
             ))
@@ -341,62 +414,82 @@ def _parameter_specs(
     return tuple(records)
 
 
-def _snapshot_visit(
-    model: Core_Model, dataset: Core_DatasetTimeSeries, sections: dict,
-) -> tuple[DatasetSpec, TransitSpec, GaussianSpec, dict[str, Parameter]]:
-    """Extract the observation, selected components and parameters for one visit.
-
-    Parameters
-    ----------
-    model : Core_Model
-        Validated, parameterized legacy model.
-    dataset : Core_DatasetTimeSeries
-        Public-reader dataset with an assigned instrument model.
-    sections : dict
-        Original section values, used where legacy loaders omit option checks.
-
-    Returns
-    -------
-    tuple
-        Observation, transit and Gaussian records, followed by legacy
-        Parameter objects by scientific role for build-time identity checks.
-
-    Raises
-    ------
-    ValueError
-        If the configured models or numerical options exceed R05 support.
-    """
-    inst = model.get_instmod(dataset.dataset_name)
-    star_name, = model.stars
-    planet_name, = model.planets
-    lc = model.get_instcat_model("LC")
-
-    if not model.orbital_model.get_do(planet_name) or not lc.transit_model.get_do(planet_name):
-        raise ValueError("R05 requires both the orbit and transit to be active.")
-    orbit = model.orbital_model.get_model(planet_name, inst.full_name)
-    transit = lc.transit_model.get_model(planet_name, inst.full_name)
+def _snapshot_transit(
+    model: Core_Model, lc: LC_InstCat_Model, inst_name: str, dataset_name: str, star_name: str, planet_name: str,
+    supersampling: int, sections: dict,
+) -> tuple[TransitSpec, dict[str, Parameter]]:
+    """Extract one primary-transit definition and its legacy parameter bindings."""
+    if not model.orbital_model.get_do(planet_name):
+        raise ValueError(f"{planet_name}: a configured transit requires an active orbit.")
+    orbit = model.orbital_model.get_model(planet_name, inst_name)
+    transit = lc.transit_model.get_model(planet_name, inst_name)
     if orbit.category != "batman" or transit.category != "batman":
-        raise ValueError("R05 requires batman orbital and transit models.")
+        raise ValueError("Configured primary transits require batman orbital and transit models.")
     for section, selected in (("orbital_model", orbit), ("transit_model", transit)):
         definition = sections[section][planet_name]["model_definitions"][selected.model_name]
         unknown = set(definition) - {"category", "parametrisation", "param_extensions", "args"}
         if unknown:
-            raise ValueError(f"R05 does not support options {sorted(unknown)} in {section}.")
-    if orbit.use_aR or not orbit.parametrisation["use_tic"] or orbit.args:
-        raise ValueError("R05 uses stellar density and the inferior-conjunction epoch for the orbit.")
+            raise ValueError(f"Unsupported options {sorted(unknown)} in {section}.")
+    if (orbit.use_aR or not orbit.parametrisation["use_tic"] or orbit.args
+            or orbit.parametrisation["ew_format"] != "ecosw-esinw" or orbit.parametrisation["inc_format"] != "cosinc"):
+        raise ValueError("Configured batman orbits require density, inferior conjunction and ecosw-esinw/cosinc.")
 
-    ld_name = lc.ldmodel4instmodfname[inst.full_name][star_name]
+    ld_name = lc.ldmodel4instmodfname[inst_name][star_name]
     ld = lc.LDs[f"{star_name}_{ld_name}"]
-    if ld.ld_type != "quadratic":
-        raise ValueError(f"R05 requires quadratic limb darkening, got {ld.ld_type!r}.")
+    if ld.ld_type not in ("quadratic", "nonlinear"):
+        raise ValueError(f"Unsupported limb-darkening law {ld.ld_type!r}.")
+    orbit_params = {role: parameter for group in orbit.get_parameters().values() for role, parameter in group.items()}
+    radius = transit.get_parameters(object_category="planet")["planet"]["Rrat"]
+    roles = tuple(f"ldc{i}" for i in range(1, (4 if ld.ld_type == "nonlinear" else 2) + 1))
+    coefficients = tuple(ld.parameters[key] for key in roles)
+    prefix = "nonlinear_" if ld.ld_type == "nonlinear" else ""
+    inputs = {**orbit_params, "Rrat": radius,
+              **{prefix + role: parameter for role, parameter in zip(roles, coefficients, strict=True)}}
+    return TransitSpec(
+        dataset=dataset_name, star=star_name, planet=planet_name,
+        orbital_model=orbit.model_name, transit_model=transit.model_name, category=transit.category,
+        eccentricity_format=orbit.parametrisation["ew_format"], inclination_format=orbit.parametrisation["inc_format"],
+        use_a_over_r=orbit.use_aR, use_inferior_conjunction=orbit.parametrisation["use_tic"],
+        orbital_parameters=tuple((role, _name(parameter)) for role, parameter in sorted(orbit_params.items())),
+        radius_ratio=_name(radius), limb_darkening_model=ld_name, limb_darkening_law=ld.ld_type,
+        limb_darkening_parameters=tuple(map(_name, coefficients)), supersampling=supersampling,
+        batman_options=tuple(
+            (key, int(value) if key == "nthreads" else float(value))
+            for key, value in sorted(transit.TransitModel_kwargs.items())
+        ),
+    ), inputs
 
+
+def _snapshot_visit(
+    model: Core_Model, dataset: Core_DatasetTimeSeries, sections: dict,
+) -> tuple[DatasetSpec, tuple[TransitSpec, ...], CalibrationSpec, GaussianSpec, list[dict[str, Parameter]]]:
+    """Resolve one scored visit and its separately bound models.
+
+    Parameters
+    ----------
+    model : Core_Model
+        Parameterized legacy model before any source generation.
+    dataset : Core_DatasetTimeSeries
+        Public-reader light curve with an instrument-model association.
+    sections : dict
+        Original configuration values for options the legacy loaders ignore.
+
+    Returns
+    -------
+    tuple
+        Immutable light curve, transit tuple, calibration and Gaussian, then
+        the per-component source parameter maps for construction-time checks.
+    """
+    inst = model.get_instmod(dataset.dataset_name)
+    star_name, = model.stars
+    lc = model.get_instcat_model("LC")
     star_polynomial = model.stars[star_name].get_dico_config_polymodel(inst_cat="LC", notexist_ok=True)
-    offset = inst.get_dico_config_polymodel(notexist_ok=True)
     if star_polynomial and star_polynomial["do"]:
-        raise ValueError("R05 does not support an active stellar flux polynomial.")
+        raise ValueError("Configured photometry does not support an active stellar flux polynomial.")
+
     exposure = sections["SuperSamps_LC"]
     if inst.full_name not in exposure or set(exposure[inst.full_name]) != {"supersamp", "exptime"}:
-        raise ValueError("R05 requires supersamp and exptime for the selected instrument model.")
+        raise ValueError("Configure supersamp and exptime for each scored instrument model.")
     supersampling = lc.SSE4instmodfname.get_supersamp(inst.full_name)
     exptime = lc.SSE4instmodfname.get_exptime(inst.full_name)
     if isinstance(supersampling, bool) or not isinstance(supersampling, (int, np.integer)) or supersampling < 1:
@@ -415,39 +508,36 @@ def _snapshot_visit(
     if (set(gaussian_config) - {"args", "parametrisation", "param_extensions"}
             or set(noise_args) - {"jitter_type"} or noise_args.get("jitter_type", "additive") != "additive"
             or gaussian.log10jitter or gaussian.use_Baluevfactor):
-        raise ValueError("R05 requires additive, linear Gaussian jitter with the Baluev factor disabled.")
-
-    orbit_params = {role: parameter for group in orbit.get_parameters().values() for role, parameter in group.items()}
-    radius = transit.get_parameters(object_category="planet")["planet"]["Rrat"]
-    coefficients = tuple(ld.parameters[key] for key in ("ldc1", "ldc2"))
+        raise ValueError("Configured photometry requires additive, linear Gaussian jitter and disables Baluev.")
     jitter = gaussian.get_parameters()["instrument"]["jitter"]
-    inputs = dict(orbit_params, Rrat=radius, ldc1=coefficients[0], ldc2=coefficients[1],
-                  contam=inst.contam, jitter=jitter)
-    if offset and offset["do"]:
+    inputs = {"contam": inst.contam, "jitter": jitter}
+    offset, drift, tref = None, None, None
+    polynomial = inst.get_dico_config_polymodel(notexist_ok=True)
+    if polynomial and polynomial["do"]:
         inputs["DeltaF"] = inst.parameters["DeltaF"]
+        offset = _name(inputs["DeltaF"])
+        if polynomial["order"] == 1:
+            inputs["drift1"] = inst.parameters["drift1"]
+            drift = _name(inputs["drift1"])
+            tref = float(polynomial["tref"])
 
+    transits = []
+    parameter_sources = [inputs]
+    for planet_name in model.planets:
+        if lc.transit_model.get_do(planet_name):
+            transit, source = _snapshot_transit(
+                model, lc, inst.full_name, dataset.dataset_name, star_name, planet_name, int(supersampling), sections,
+            )
+            transits.append(transit)
+            parameter_sources.append(source)
+    if not transits:
+        raise ValueError(f"{dataset.dataset_name}: configure at least one active primary transit.")
     return (
-        _observation(dataset, inst.full_name, exptime),
-        TransitSpec(
-            dataset=dataset.dataset_name, star=star_name, planet=planet_name,
-            orbital_model=orbit.model_name, transit_model=transit.model_name, category=transit.category,
-            eccentricity_format=orbit.parametrisation["ew_format"], inclination_format=orbit.parametrisation["inc_format"],
-            use_a_over_r=orbit.use_aR, use_inferior_conjunction=orbit.parametrisation["use_tic"],
-            orbital_parameters=tuple((role, _name(parameter)) for role, parameter in sorted(orbit_params.items())),
-            radius_ratio=_name(radius), contamination=_name(inst.contam),
-            flux_offset=_name(inputs["DeltaF"]) if "DeltaF" in inputs else None,
-            limb_darkening_model=ld_name, limb_darkening_law=ld.ld_type,
-            limb_darkening_parameters=tuple(map(_name, coefficients)), supersampling=int(supersampling),
-            batman_options=tuple(
-                (key, int(value) if key == "nthreads" else float(value))
-                for key, value in sorted(transit.TransitModel_kwargs.items())
-            ),
-        ),
-        GaussianSpec(
-            dataset.dataset_name, inst.full_name, gaussian.category, _name(jitter),
-            gaussian.jitter_type, gaussian.log10jitter, gaussian.use_Baluevfactor,
-        ),
-        inputs,
+        _observation(dataset, inst.full_name, exptime, sections.get("bandpasses_LC", {}).get(inst.full_name)),
+        tuple(transits), CalibrationSpec(dataset.dataset_name, _name(inst.contam), offset, drift, tref),
+        GaussianSpec(dataset.dataset_name, inst.full_name, gaussian.category, _name(jitter),
+                     gaussian.jitter_type, gaussian.log10jitter, gaussian.use_Baluevfactor),
+        parameter_sources,
     )
 
 
@@ -469,36 +559,39 @@ def _snapshot(configured: Posterior, sections: dict) -> RunSpec:
     Raises
     ------
     ValueError
-        If the paired visits require separate astrophysics or unsupported
-        instrument-model membership.
+        If the selected configurations cannot be represented without
+        dropping a scored component or active parameter.
     """
     model = configured.model
     # Follow the configuration list even if a database groups datasets by instrument.
     by_name = {dataset.dataset_name: dataset for dataset in configured.dataset_db.get_datasets()}
     ordered = tuple(by_name[_manager.dataset_name_from_file_name(Path(path).name)]
                     for path in sections["l_dataset"])
-    instruments = {model.get_instmod(dataset.dataset_name).full_name for dataset in ordered}
-    if len(ordered) == 2:
-        first, second = ordered
-        if first.instrument is not second.instrument or first.object_name != second.object_name or len(instruments) != 2:
-            raise ValueError("Two visits require one target and instrument with distinct instrument models.")
+    if any(dataset.object_name != configured.object_name for dataset in ordered):
+        raise ValueError("Configured photometry requires all observations to have the run target identity.")
+    scored = tuple(dataset for dataset in ordered if dataset.instrument.category == "LC")
+    indicators = tuple(dataset for dataset in ordered if isinstance(dataset, IND_Dataset))
+    instruments = {model.get_instmod(dataset.dataset_name).full_name for dataset in scored}
     if set(sections["SuperSamps_LC"]) != instruments:
-        raise ValueError("SuperSamps_LC must cover the selected instrument models.")
+        raise ValueError("SuperSamps_LC must cover the selected photometric instrument models.")
+    if sections.get("bandpasses_LC", {}).keys() - instruments:
+        raise ValueError("Unknown instrument model in bandpasses_LC.")
+    if sections.get("auxiliary_units", {}).keys() - {dataset.instrument.full_category for dataset in indicators}:
+        raise ValueError("Unknown indicator category in auxiliary_units.")
 
-    visits = [_snapshot_visit(model, dataset, sections) for dataset in ordered]
-    if len(visits) == 2:
-        first_inputs, second_inputs = visits[0][3], visits[1][3]
-        # Both views must read the same physical orbital, radius and LD inputs.
-        for role in first_inputs.keys() - {"contam", "jitter", "DeltaF"}:
-            if first_inputs[role] is not second_inputs.get(role):
-                raise ValueError(f"Two visits require shared astrophysical input {role!r}.")
+    visits = [_snapshot_visit(model, dataset, sections) for dataset in scored]
+    companions = {(dataset.object_name, dataset.instrument_name, dataset.visit): dataset.name
+                  for dataset, *_ in visits}
     return RunSpec(
         object_name=configured.object_name,
         model_category=model.category,
         datasets=tuple(visit[0] for visit in visits),
-        transits=tuple(visit[1] for visit in visits),
-        gaussians=tuple(visit[2] for visit in visits),
-        parameters=_parameter_specs(model, [visit[3] for visit in visits]),
+        transits=tuple(transit for visit in visits for transit in visit[1]),
+        calibrations=tuple(visit[2] for visit in visits),
+        gaussians=tuple(visit[3] for visit in visits),
+        parameters=_parameter_specs(model, [source for visit in visits for source in visit[4]]),
+        auxiliary=tuple(_auxiliary(dataset, model, companions, sections.get("auxiliary_units", {}))
+                        for dataset in indicators),
     )
 
 
@@ -515,8 +608,8 @@ def resolve_run(config_path: str | Path) -> RunSpec:
     Returns
     -------
     RunSpec
-        Self-contained scientific inputs for one or two Gaussian light curves
-        of the same batman transit. Standard pickle can reconstruct this result
+        Self-contained scientific inputs for Gaussian light curves with
+        primary batman transits and optional auxiliary indicators. Standard pickle can reconstruct this result
         independently of the configuration and observation files.
 
     Raises

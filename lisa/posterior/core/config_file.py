@@ -52,19 +52,29 @@ class ConfigFile(object):
             self.__path = path
             logger.info(f"Config file path set to {self.path}.")
 
-    def _read_configfile(self, config_logger=None, log_full_config=False):
-        """Function that reads the config file
+    def _read_configfile(self, config_logger=None, log_full_config=False,
+                         *, init_globals: dict | None = None) -> dict:
+        """Execute this file using the legacy configuration logger.
 
-        Arguments
-        ---------
-        path_config_file: None or str
-            If None the function will offer the possibility to create a default datasets file
-            It str, should be the path to an existing datasets file.
+        Parameters
+        ----------
+        config_logger : object, optional
+            Retained loader argument. Configuration uses the standard logger.
+        log_full_config : bool, optional
+            Log names of the resulting configuration variables.
+        init_globals : dict or None, optional
+            Additional execution globals supplied by a configured caller.
+
+        Returns
+        -------
+        dict
+            Configuration namespace after removing legacy internal names.
         """
-        # Make sure that the config_logger is defined
         config_logger = define_config_logger(config_logger=None)
-        # Read the content of the config file
-        dico = runpy.run_path(self.path, init_globals={'logger': config_logger})
+        globals_for_config = {"logger": config_logger}
+        if init_globals is not None:
+            globals_for_config.update(init_globals)
+        dico = runpy.run_path(self.path, init_globals=globals_for_config)
         for var_name in ["self", "cwd", "ff", "path_config_file", "file_path", 'default_file_content']:
             if var_name in dico:
                 dico.pop(var_name)

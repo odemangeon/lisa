@@ -139,8 +139,8 @@ class Posterior(Named, RunFolderAttr, DstDbLockAttr, ConfigFileAttr):
             follow the legacy working-directory rules.
         backend : {'legacy', 'configured'}, optional
             The default uses the legacy configuration and authoring workflow.
-            Select 'configured' to build the serial batman/Gaussian proof
-            from a complete configuration without progressive authoring.
+            Select 'configured' to build primary-transit photometry with
+            independent additive Gaussian scoring from a complete configuration.
 
         Returns
         -------
