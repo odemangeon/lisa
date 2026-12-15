@@ -1193,3 +1193,73 @@ PY
 Both qualified pandas overlays passed **75 maintained tests** with `python -m unittest discover -s tests/architecture_refactoring -t .`. The corrected R15b reports matched one another and the approved SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. The R01 report from `68bc766` matched the committed historical reference (`eb1ca04c79bdc6abb6bc751c3d4fd6ebfd39c3c7582707241e67ebf0f747c2fc`). The R15a report from `ebc2911` reproduced the approved characterization (`427a10968943ece7e675fd63e2f9302865ab05161cfbbe97797f0911718d358b`). These reruns used the [R26 reproduction procedure](#r26-usage-and-reproduction).
 
 The external review was static. The closure records the accepted scientific failure policy and the planned batman investigation, the deferred prior observations, and the developer-confirmed `PolarPrior` measure. The scientific implementation retains the qualified R26a behavior. Milestone A remains closed for EulerCam on local macOS ARM64. Interrupted HDF5 writes, filesystem failure, graceful scheduler termination and cluster persistence remain outside the recovery qualification. **R26a is approved and closed.** [Scientific failure policy](TARGET_ARCHITECTURE.md#scientific-evaluation-failures) · [Prior observations and PolarPrior measure](KNOWN_ISSUES.md#ki-28-legacy-prior-source-review) · [Owner decisions](DECISIONS.md)
+
+## B0 production photometry investigation
+
+Evidence uses the legacy scientific implementation at `c1166e7`, local macOS ARM64, Python 3.11.11, NumPy 2.1.3, pandas 2.3.3, SciPy 1.17.1, batman 2.5.3 and celerite2 0.3.2. B0 is an investigation. It qualifies neither configured production photometry nor cluster execution. [Requirements and proposed implementation](MILESTONE_B.md) · [Input fingerprints](b0_input_manifest.json) · [Numerical reference summary](b0_reference.json)
+
+### Primary named references and scientific checks
+
+Ran `probe_b0_photometry` against byte-identical scratch copies of the original configs. It redirects `run_folder`, supplies LISA's configuration logger and an initialized scratch sink to the WASP handler, preserves the supported section-load call sequence, and disables interactive authoring. The HD LDTk relative path resolves through a scratch link to its original read-only prior directory. Both primary configs executed 17 times per construction under the pinned global NumPy seed 42076. The probe verifies the named free sets of the existing fit and chain layouts (WASP 59, HD 43). WASP uses the fitted TSV medians and HD the named fitted pickle values. These are representative points scored under B0's pinned resolved priors. Exact chain-era hyperparameters and original chain-array values were outside the reference capture.
+
+Each valid point uses the actual generated composed mean, scores and physical components. The probe recovers both Gaussian terms by zeroing the other term and its baseline in the component-only call. Their sum recovers the combined phase component within `2e-15` relative-flux absolute tolerance. The probe replays each SciPy stage independently, checks the final mean passed into the likelihood within `2e-13` absolute, and matches the normalized Gaussian contributions for WASP or the two independent group scores for HD. It sums active marginal prior terms to the stored prior, exercising actual prior reachability. Reports retain named free vectors, units as supplied by the legacy metadata, fixed/alias records, active prior arguments, contribution values and scientific array summaries with digests. Null legacy units are kept as observed and will need an explicit physical mapping during production layout qualification.
+
+| Primary | Point | Log likelihood | Log prior | Log posterior |
+| --- | --- | ---: | ---: | ---: |
+| WASP-76 b | Saved fit | 132489.63028849 | 382.05816301 | 132871.68845151 |
+| WASP-76 b | Transit epoch +0.00002 d | 132490.68882202 | 380.54847553 | 132871.23729755 |
+| WASP-76 b | First Gaussian amplitude +3 ppm | 132489.05163143 | 382.05816301 | 132871.10979445 |
+| HD 209458 b | Saved fit | 251906.67459229 | 182.95019759 | 252089.62478988 |
+| HD 209458 b | Transit epoch +0.00002 d | 251905.87076974 | 182.98449954 | 252088.85526928 |
+| HD 209458 b | CHEOPS cosine amplitude +3 ppm | 251906.65396424 | 182.95019759 | 252089.60416183 |
+
+GPCH and GPT scores at the HD fit are 147340.47896641 and 104566.19562588. Direct conditioning at 17 in-range times with the residuals and jitter actually used for scoring reproduces the joint group log densities. The public plotting predictor uses the separately exposed per-visit corrections. At the fitted points those corrections differ from the scored corrections by up to 211 ppm (WASP) and 343 ppm (HD). At the sampled HD times the GPCH conditional mean changes by up to 0.023 ppm between the public plotting call and conditioning on the scored residuals, while GPT and prediction standard deviations agree to numerical precision. This is measured only at the selected grid and points. A direct eight-point Cholesky control using each fitted RotationTerm and heteroscedastic diagonal agreed with celerite2 within `1.4e-12` on normalized log likelihood and `2.1e-16` on the predictive mean at five new coordinates. Latent variance agreed within `1.5e-19`. This checks dense versus fast arithmetic given the chosen kernel. An independent implementation of the kernel parameterization remains an R21a acceptance check. Resolved bounded normals need additive log offsets of 0.0378483 (WASP) and 0.0216276 (HD) for normalized truncated densities under the captured definitions, with no shape change within their existing finite support. Jeffreys emitted density at 5, 10 and 100 for support [5, 100] matched SciPy while the direct method returned `None` at 10.
+
+The spline-order comparison reused the same arrays and parameters throughout. The likelihood appends unseen stages as it encounters affected datasets. For example, HD emitted `T7, BKG7, XYyear3, ROLL7, T8, BKG8, ROLL8, T9, BKG9, ROLL9`. This means the shared XY stage saw visits 8 and 9 before their declared TF/BKG corrections. At the fitted points, enforcing the declared sequence in the independent replay changed log likelihood by +27.34351 (WASP) and +17.52453 (HD), with largest mean changes 308.00 ppm and 379.67 ppm. Across all six points the same effect remained. The declared-order experiment is a comparison with an alternative ordering and has no status as a corrected reference. Repeated fresh processes reproduced the scalar references exactly under the same seed. The HD check with hash seed 78 reproduced its fitted and perturbed densities and emitted order. That check does not establish order invariance to dataset reordering. No optimizer or long MCMC was run.
+
+### Measured cost
+
+Each primary used 13 warmed fixed-vector and 13 three-point alternating evaluations, one native thread per runtime. Model/spline/noise attribution wraps actual calls in a separate pass and times native spline construction by operation. Fixed/varying medians are from the uninstrumented calls. Startup begins after imports and separates configuration from generating all legacy functions. Peak RSS is the full probe process high-water mark on macOS and includes imports and diagnostic work, not the incremental sampler footprint.
+
+| Workload | LC rows / dimensions | Resolve / build | Fixed median / range | Alternating median / range | Peak RSS |
+| --- | --- | --- | --- | --- | --- |
+| WASP-76 b | 19,528 / 59 | 1.27 s / 28.14 s | 14.17 ms / 13.87–14.45 ms | 14.74 ms / 14.04–15.05 ms | 466 MiB |
+| HD 209458 b | 35,863 / 43 | 0.59 s / 4.33 s | 17.17 ms / 16.55–17.66 ms | 18.16 ms / 16.81–18.95 ms | 527 MiB |
+
+| Median in alternating attribution pass | WASP-76 b | HD 209458 b |
+| --- | ---: | ---: |
+| Deterministic base mean | 1.29 ms | 2.62 ms |
+| Univariate fitter sum | 3.94 ms | 3.98 ms |
+| Bivariate fitter sum | 6.51 ms | 7.12 ms |
+| Noise scores (Gaussian or RotationCelerite groups) | 0.19 ms | 1.79 ms |
+
+WASP's 42 univariate fits each took 0.077–0.120 ms, and XY0/XY2/XY3 took 1.05/0.48/4.98 ms. HD's nine univariate fits took 0.415–0.455 ms each, and XYyear3 took 7.12 ms. Spline construction accounted for roughly 71% and 61% of the respective alternating median wall times (attribution and elapsed times come from separate passes). These figures leave out the separate FITPACK evaluation/reduction overhead. The first throughput target is to remove repeated scientific construction and reuse invariant indexing, leaving the measured fit work intact until an equivalence or scientific change is approved. No production performance optimization was carried out.
+
+### Extended executability and controls
+
+- The specified HD two-season run uses the actual spelling `run_PC_year1+2_woTESS_v0`. All 63 required files were absent at its configured home path. Redirecting only that path to `/Volumes/CAUP1bis/Data/lisa/HD209458` in a scratch copy reached the LDTk lookup and stopped because the home pickle lists `CHEOPS` and `TESS`, without `CHEOPS/CHEOPS.band`. A separate scratch attempt deliberately used the archived prior directory at `/Volumes/CAUP1bis/Projects/CHEOPS/Axis2/target_studied/HD209458/lisa_analysis/priors_definition`. Its distinct LDTk pickle provides the requested filter. With both archival inputs the generation passed, 29 free identities matched the saved names, and a named fit gave log likelihood 327588.89562836, log prior 52.53151903 and log posterior 327641.42714739 across 46,267 LC rows. The configuration has one SA rotation realization, an active eccentricity PolarPrior, shared roll followed by two centroid groups and then TF/BKG. Visits 1104 and 1105 share an instrument model. These are candidate extended results with an explicit input path override. Neither the chain-era source of the LDTk priors nor its actual resolved prior hyperparameters are proven.
+- The mounted disk contains `run_All_v4_2gauss`, `run_All_v3kelp` and `run_All_v5kelp-refl` with common 261-file manifests. All historical inputs named in those manifests exist. The active LISA constructor raises `TypeError` on the archived drivers' `Posterior(object_name=...)` call and uses a different config interface. Historical drivers were inspected statically and the incompatible constructor was checked in isolation. No attempt executed the drivers, ran a chain, remapped their inputs onto home observations or recovered the historical environment.
+- Kelp native thermal classes and the CHEOPS bandpass import from installed Kelp `0.5.1.dev32+g219a92284`. The standalone Cython thermal control used a blackbody at 6329 K, 20×100 integration, the CHEOPS filter binned by ten, a synthetic orbit and A/B/A hotspot shifts. A/B/A was array-identical for the repeated state. At 256 phases the first call took 0.43 s and warmed calls 2.3 ms. At 1,640 phases calls took 13.2–13.5 ms. The two grids produced approximately 1.76–12.59 ppm and a 0.58 ppm max hotspot-shift perturbation. This is a package-level smoke/timing control with a synthetic spectrum choice. The legacy LISA `kelp.jax` import fails with JAX 0.7.2 (`ModuleNotFoundError: jax.config`) and disables the combined emitter gate. Historical thermal PHOENIX and reflected-light performance remain pending.
+- The isolated linear scaling check used times [1, 2, 3] and values [4, 8, 12]. With range scaling, predicted values at [0, 1.5, 2, 2.5, 4] were [-1, -0.5, 0, 0.5, 1]. A constant regressor returned zero across the interpolation and endpoint-fill cases. Production linear behavior with binding and composition remains B2b work.
+
+### Reproduce the primary reports
+
+Use the [R09 scratch cache adapter, interpreter and one-thread exports](#maintained-suite-references-and-reproduction) and its pandas 2.3.3 overlay. Run the two primary cases sequentially, with fresh output file paths. The current scientific code of the B0 checkout is the same legacy code as `c1166e7`. The capture harness lives in the B0 checkpoint. Inputs must match [the manifest](b0_input_manifest.json). The full scratch JSON includes each visit's min/max/RMS/digest for mean, component, stage and residual arrays. The compact reference contains selected per-visit summaries and the overall digest for each array-summary family.
+
+```sh
+b0_run=$(mktemp -d /private/tmp/lisa-b0.XXXXXX)
+b0_targets="$HOME/Projects/CHEOPS/Axis2/target_studied"
+export PYTHONHASHSEED=77 LOGURU_LEVEL=ERROR
+"$r09_python" -m tests.architecture_refactoring.probe_b0_photometry wasp \
+  "$b0_targets/WASP-76/lisa_analysis/run_CHEOPS_2seasons/config_file.py" \
+  "$b0_run/wasp.json"
+"$r09_python" -m tests.architecture_refactoring.probe_b0_photometry hd \
+  "$b0_targets/HD209458/lisa_analysis/run_PC_year3NTESS_v0/config_file.py" \
+  "$b0_run/hd.json"
+```
+
+Compare named points, bindings and scientific results. Array-summary set digests use SHA-256 of `json.dumps(group, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()` over keys `components`, `stages`, `base_mean`, `corrected_mean` and `residuals` in each scratch result. Exact hashes describe this interpreter and numerical stack. Cross-platform or new-backend qualification should compare arrays with documented numerical tolerances. The input files, chains and analysis products stayed external. The reference report holds summary evidence and the named probe values.
+
+### Maintained regression checks
+
+The maintained command `python -m unittest discover -s tests/architecture_refactoring -t .` passed all 75 tests under pandas 2.3.3 and all 75 under pandas 3.0.0. The R15b command `python -m tests.architecture_refactoring.reader_compatibility --reference corrected` reproduced SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8` byte for byte under both overlays. The B0 primary reports were captured under pandas 2.3.3. Production implementation files and historical reference suites were unmodified.
