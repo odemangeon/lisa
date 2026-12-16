@@ -120,9 +120,23 @@ class PlanetaryLight:
 
     def __init__(
         self, dataset: DatasetSpec, times: FloatVector, phases: tuple[PhaseSpec, ...],
-        eclipses: tuple[OccultationSpec, ...], layout: ParameterLayout,
+        eclipses: tuple[OccultationSpec, ...], layout: ParameterLayout, *, intrinsic_only: bool = False,
     ) -> None:
         """Compile local components, check their composition and own native state.
+
+        Parameters
+        ----------
+        dataset : DatasetSpec
+            Dataset identity and exposure conventions.
+        times : ndarray, shape (n_time,)
+            Time coordinates in days on the dataset time system.
+        phases, eclipses : tuple
+            Resolved analytic functions and standalone eclipses in declared order.
+        layout : ParameterLayout
+            Canonical parameter bindings in physical units.
+        intrinsic_only : bool, optional
+            Prepare phase functions alone, without building any geometry.
+            Use predict_intrinsic for this instance.
 
         Raises
         ------
@@ -131,6 +145,7 @@ class PlanetaryLight:
             combinations are incompatible on the observation grid.
         """
         self._times = times
+        self._intrinsic_only = intrinsic_only
         settings = {(phase.supersampling, phase.integration) for phase in phases}
         if len(settings) > 1:
             raise ValueError(f"{dataset.name}: phase components must use the same visit exposure convention.")
@@ -203,18 +218,40 @@ class PlanetaryLight:
                         or dict(spec.orbital_parameters).get("P") != phase.period
                         or dict(spec.orbital_parameters).get("tic") != phase.epoch):
                     raise ValueError(f"{dataset.name}: phase and visibility select different orbits or exposures.")
-                geometry = bind_geometry(spec, self._product_samples > 1)
+                if not intrinsic_only:
+                    geometry = bind_geometry(spec, self._product_samples > 1)
             names = tuple(value for value in (phase.amplitude, phase.phase_offset, phase.baseline, phase.width)
                           if isinstance(value, str))
             self._phases.append(_Phase(phase, timing_keys[timing_key], geometry, layout.bind(names)))
-        self._eclipses = tuple((item, bind_geometry(item.geometry, False), layout.bind((item.depth,)))
-                               for item in eclipses)
+        self._eclipses = (() if intrinsic_only else
+                          tuple((item, bind_geometry(item.geometry, False), layout.bind((item.depth,)))
+                                for item in eclipses))
 
     def _average(self, flux: FloatVector) -> FloatVector:
         """Average explicit product-mode samples per row, retaining midpoint arrays."""
         if self._product_samples > 1:
             return flux.reshape(-1, self._product_samples).mean(axis=1)
         return flux
+
+    def _cycle_vectors(self, theta: FloatVector) -> list[FloatVector]:
+        """Resolve the shared orbital phase coordinates in cycles."""
+        cycles = []
+        for timing in self._timings:
+            period, epoch = timing.physical_values(timing.project(theta))
+            if not (isfinite(period) and isfinite(epoch) and period > 0):
+                raise PhotometricDomainError("Analytic phase requires a positive period and finite epoch.")
+            cycles.append((self._times - epoch) / period)
+        return cycles
+
+    def predict_intrinsic(self, theta: FloatVector) -> tuple[tuple[PhaseSpec, FloatVector], ...]:
+        """Evaluate intrinsic phase functions on this grid without computing visibility.
+
+        The ordered output pairs each phase definition with its normalized-flux
+        array. Product-mode values are averaged over the configured exposure.
+        """
+        cycles = self._cycle_vectors(theta)
+        return tuple((phase.definition, self._average(phase.intrinsic(theta, cycles[phase.timing])))
+                     for phase in self._phases)
 
     def _evaluate(
         self, theta: FloatVector, total: FloatVector, *, strict_native_errors: bool,
@@ -226,13 +263,10 @@ class PlanetaryLight:
         The input total is an owned observed-grid perturbation in normalized
         flux. Returned visibility arrays are on each native evaluation grid.
         """
+        if self._intrinsic_only:
+            raise ValueError("This phase evaluator was prepared for intrinsic predictions only.")
         visibility = tuple(model(theta, strict_native_errors=strict_native_errors) for _, model, _ in self._geometry)
-        cycles = []
-        for timing in self._timings:
-            period, epoch = timing.physical_values(timing.project(theta))
-            if not (isfinite(period) and isfinite(epoch) and period > 0):
-                raise PhotometricDomainError("Analytic phase requires a positive period and finite epoch.")
-            cycles.append((self._times - epoch) / period)
+        cycles = self._cycle_vectors(theta)
         for phase in self._phases:
             intrinsic = phase.intrinsic(theta, cycles[phase.timing])
             visible = self._average(intrinsic if phase.geometry is None else intrinsic * visibility[phase.geometry])

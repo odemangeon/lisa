@@ -1,6 +1,6 @@
 """Open configured exploration metadata and committed samples independently of science."""
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from functools import cached_property
 import json
 from pathlib import Path
@@ -8,6 +8,10 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from .predictions import (
+    DEFAULT_MEMORY_BYTES, ComponentSelection, ObservedPrediction, ObservedVisit, PredictionBatch, PredictionKey,
+    _components, collect_predictions, grid_components, observed_components,
+)
 from .samples import ESTIMATORS, JointSamples, PosteriorSelection, SampleParameter, Selection
 from ..sampling.run_directory import read_chain, read_run_records
 from ..sampling.snapshot import read_snapshot
@@ -15,6 +19,7 @@ from ..sampling.snapshot import read_snapshot
 if TYPE_CHECKING:
     from ..posterior.core.configured_posterior import ConfiguredPosterior
     from ..posterior.core.run_spec import RunSpec
+    from ..posterior.core.photometric_grid import AstrophysicalPrediction
 
 
 @dataclass(frozen=True)
@@ -29,6 +34,7 @@ class EstimatorComparison:
     scores: object
     differences: object
     scaled_differences: object
+    settings: dict
 
 
 class ExplorationRun:
@@ -154,6 +160,134 @@ class ExplorationRun:
                 or samples.parameters != self.parameters):
             raise ValueError("The sample selection belongs to a different exploration or parameter layout.")
 
+    def _observed(self, theta: np.ndarray, datasets: tuple[str, ...], *, include_splines: bool) -> ObservedPrediction:
+        """Combine scientific diagnostics with native observations on identical rows."""
+        engine = self.posterior_model
+        if include_splines:
+            models, stages = engine.predict_with_splines(theta, datasets=datasets)
+        else:
+            models, stages = engine.predict(theta, datasets=datasets), ()
+        inputs = {record.name: record for record in self.spec.datasets}
+        visits = []
+        for model in models:
+            record = inputs[model.dataset]
+            columns = {column.name: column.values for column in record.columns}
+            if not np.isfinite(model.mean).all():
+                raise ValueError(f"{model.dataset}: nonfinite configured observed-frame model.")
+            visits.append(ObservedVisit(columns[record.time_column], columns[record.flux_column],
+                                        columns[record.uncertainty_column], model))
+        return ObservedPrediction(tuple(visits), stages)
+
+    def predict(
+        self, theta: np.ndarray | JointSamples, *, datasets: tuple[str, ...] | list[str] | None = None,
+        components: ComponentSelection | None = None, include_splines: bool = False,
+        max_bytes: int = DEFAULT_MEMORY_BYTES,
+    ) -> ObservedPrediction | PredictionBatch:
+        """Evaluate the complete observed-frame model with its joint spline fits.
+
+        Parameters
+        ----------
+        theta : ndarray, shape (n_free,), or JointSamples
+            Canonical physical coordinates or an identified set of samples.
+        datasets : sequence of str or None, optional
+            Light curves to return. All shared fit members still participate.
+        components : sequence or None, optional
+            For batch evaluation, retain these component names or identity
+            tuples such as ('spline', operation_name). Default is 'mean'.
+        include_splines : bool, optional
+            For a single vector, retain fitted stages, training inputs and
+            corrections in declared order from the same evaluation.
+        max_bytes : int, optional
+            Limit on retained batch arrays, excluding model workspace.
+
+        Returns
+        -------
+        ObservedPrediction or PredictionBatch
+            Aligned diagnostics for one vector or selected arrays per sample.
+        """
+        records = {record.name: record for record in self.spec.datasets}
+        names = tuple(records) if datasets is None else tuple(datasets)
+        if not names or len(set(names)) != len(names) or set(names) - records.keys():
+            raise ValueError("Select distinct scored datasets for predictions.")
+        if not isinstance(theta, JointSamples):
+            if components is not None:
+                raise ValueError("Component selection applies to batch predictions.")
+            return self._observed(np.asarray(theta, dtype=np.float64), names, include_splines=include_splines)
+        if include_splines:
+            raise ValueError("Fitted spline traces are available for one vector at a time.")
+        self._require_selection(theta)
+        request = _components(("mean",) if components is None else components)
+        times = {name: next(column.values for column in records[name].columns
+                            if column.name == records[name].time_column) for name in names}
+        engine = self.posterior_model
+        indices = {name: list(records).index(name) for name in names}
+
+        def evaluate(vector: np.ndarray) -> dict:
+            if request == (("mean",),):
+                means = engine.mean(vector)
+                return {PredictionKey(name, ("mean",)): means[index] for name, index in indices.items()}
+            return observed_components(self._observed(vector, names, include_splines=False), request)
+
+        return collect_predictions(theta, request, evaluate, times, max_bytes)
+
+    def predict_astrophysical(
+        self, theta: np.ndarray | JointSamples, *, time: np.ndarray, dataset: str,
+        components: ComponentSelection | None = None, max_bytes: int = DEFAULT_MEMORY_BYTES,
+    ) -> "AstrophysicalPrediction | PredictionBatch":
+        """Evaluate configured astrophysical flux on explicit exposure midpoints.
+
+        Parameters
+        ----------
+        theta : ndarray, shape (n_free,), or JointSamples
+            Physical coordinates in canonical order, or identified joint rows.
+        time : ndarray, shape (n_time,)
+            Times in days on the selected dataset's time system.
+        dataset : str
+            Scored dataset identifying the bandpass and exposure conventions.
+        components : sequence or None, optional
+            Batch array selection. The default retains the total astrophysical
+            flux. Requesting intrinsic phase components only skips transit,
+            visibility and instrumental work.
+        max_bytes : int, optional
+            Limit on retained batch arrays, excluding model workspace.
+
+        Returns
+        -------
+        AstrophysicalPrediction or PredictionBatch
+            Zero-centered normalized astrophysical flux. No indicator or
+            observation arrays are needed for arbitrary-time prediction.
+        """
+        from ..posterior.core.photometric_grid import AstrophysicalGrid
+
+        if not isinstance(theta, JointSamples):
+            if components is not None:
+                raise ValueError("Component selection applies to batch predictions.")
+            return AstrophysicalGrid(self.spec, dataset, time).predict(np.asarray(theta, dtype=np.float64))
+        self._require_selection(theta)
+        request = _components(("astrophysical",) if components is None else components)
+        intrinsic_only = all(key[0] in {"phase_intrinsic", "intrinsic_planet_flux"} for key in request)
+        phase_models = ({key[1:] for key in request} if intrinsic_only
+                        and all(key[0] == "phase_intrinsic" for key in request) else None)
+        grid = AstrophysicalGrid(self.spec, dataset, time, intrinsic_only=intrinsic_only, phase_models=phase_models)
+
+        def evaluate(vector: np.ndarray) -> dict:
+            return grid_components(grid.predict(vector), request)
+
+        return collect_predictions(theta, request, evaluate, {dataset: grid.time}, max_bytes)
+
+    def derive_orbit(self, samples: JointSamples, *, dataset: str, planet: str | None = None,
+                     star: str | None = None, external=None, functions=None):
+        """Return sample-aligned orbital quantities and user-defined physical outputs.
+
+        The orbit follows the specified configured dataset and planet. External
+        inputs explicitly carry units, provenance and any joint draw alignment.
+        """
+        from .derived import derive_orbit
+
+        self._require_selection(samples)
+        return derive_orbit(self.spec, samples, dataset=dataset, planet=planet, star=star,
+                            external=external, functions=functions)
+
     def evaluate_samples(self, samples: JointSamples):
         """Scientifically re-evaluate complete draws, including runs without blobs.
 
@@ -217,7 +351,9 @@ class ExplorationRun:
         return EstimatorComparison(pd.DataFrame(vectors, index=methods, columns=self.parameter_names),
                                    pd.DataFrame(reports).set_index("method"),
                                    xr.DataArray(differences, coords=coords, dims=dims),
-                                   xr.DataArray(scaled, coords=coords, dims=dims))
+                                   xr.DataArray(scaled, coords=coords, dims=dims),
+                                   {"methods": list(methods), "hdi_mass": hdi_mass,
+                                    "circular": {name: asdict(domain) for name, domain in domains.items()}})
 
 
 def open_run(path: str | Path) -> ExplorationRun:

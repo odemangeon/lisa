@@ -594,6 +594,35 @@ class ConfiguredPosterior:
             If the vector is incompatible or transit coordinates are outside
             the supported domain. The close-orbit model sentinel is retained.
         """
+        return self._predict_observed(theta, datasets=datasets, record_splines=None)
+
+    def predict_with_splines(
+        self, theta: FloatVector, *, datasets: Sequence[str] | None = None,
+    ) -> tuple[tuple[VisitPrediction, ...], tuple[SplinePrediction, ...]]:
+        """Return visit diagnostics and their shared fitted stages in one evaluation.
+
+        Parameters
+        ----------
+        theta : ndarray, shape (n_global_free,), dtype float64
+            Global vector in canonical order and physical units.
+        datasets : sequence of str or None, optional
+            Output subset of light curves. All spline member observations are
+            still used, and the complete ordered fitted-stage trace is returned.
+
+        Returns
+        -------
+        visits, stages : tuple
+            Observed-frame predictions and fitted spline operations in order.
+        """
+        stages = []
+        visits = self._predict_observed(theta, datasets=datasets, record_splines=stages.append)
+        return visits, tuple(stages)
+
+    def _predict_observed(
+        self, theta: FloatVector, *, datasets: Sequence[str] | None,
+        record_splines: Callable[[SplinePrediction], None] | None,
+    ) -> tuple[VisitPrediction, ...]:
+        """Compute observed diagnostics, optionally retaining each fitted stage."""
         _require_vector(theta, len(self.free_parameters), "Global theta")
         names = tuple(self._indices) if datasets is None else tuple(datasets)
         if len(set(names)) != len(names) or any(name not in self._indices for name in names):
@@ -612,7 +641,7 @@ class ConfiguredPosterior:
                 if match.dataset in corrections:
                     corrections[match.dataset].append(VisitSplineCorrection(definition.name, value))
 
-        self._apply_splines(means, record_corrections=capture)
+        self._apply_splines(means, record=record_splines, record_corrections=capture)
         return tuple(self._visits[index].describe(theta, parts, means[index],
                                                    tuple(corrections[self._visits[index].dataset.name]))
                      for index, parts in selected.items())

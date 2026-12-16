@@ -1,7 +1,7 @@
 """Named statistical selections and complete joint draws, independent of science engines."""
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 import numpy as np
 
@@ -219,7 +219,8 @@ class PosteriorSelection:
                             "estimate": stats[estimator], **stats, **intervals})
         frame = pd.DataFrame.from_records(records, index="parameter")
         frame.attrs.update(estimator=estimator, estimator_mass=estimator_mass,
-                           interval=interval, credible_levels=levels)
+                           interval=interval, credible_levels=levels, quantiles=quantiles, bins=bins,
+                           circular={name: asdict(domain) for name, domain in domains.items()})
         return frame
 
     def get_estimate(self, method: str = "marginal_median", *, hdi_mass: float = .03,

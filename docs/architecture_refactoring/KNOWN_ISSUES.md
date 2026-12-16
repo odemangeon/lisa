@@ -101,3 +101,10 @@ Existing findings reached in B0 include KI-23 bounded-normal scoring in both pri
 | ID | Evidence and consequence | Disposition |
 | --- | --- | --- |
 | KI-36 · Legacy mixed-mask derivative likelihood | During per-dataset likelihood generation for the B2a shared-spline fixture, `get_condition` indexed a shorter radius list after encountering a phase component without a radius binding. The configuration combined masked and unmasked bands and used the shared match order `[1, 0]`. | Configured shared fits qualify this mixed-mask case. The equivalent legacy timing control enables visibility for both bands. Retain the legacy source for historical comparison. [Performance and compatibility](VALIDATION.md#performance-and-compatibility) |
+
+## B3a limitations and findings
+
+| ID | Evidence and consequence | Disposition |
+| --- | --- | --- |
+| KI-37 · Historical impact parameter helper | The legacy `convert.getb` documents omega in degrees but passes it directly to NumPy sine. The discrepancy matters for eccentric orbits. | The configured analysis defines projected separation at inferior conjunction from the active model's inclination, axis and sampled e sin(omega). The derived regression checks an independent degree-to-radian calculation. Historical correction requires separate authorization. |
+| KI-38 · Unqualified HDF5 failure recovery | A local writer defers ordinary Ctrl-C during an emcee write. Hard termination, interrupted HDF5 writes, concurrent noncooperating readers and shared-filesystem semantics remain unqualified. | Follow the documented stale-lock procedure and preserve the original before external recovery. B3b owns scheduler and filesystem qualification. [Recovery](B3A.md#local-locking-and-recovery) |
