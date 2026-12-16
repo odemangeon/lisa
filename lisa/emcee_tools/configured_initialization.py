@@ -1,6 +1,6 @@
 """Place a finite, independent emcee ensemble using configured scientific scores."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from math import isfinite
 from numbers import Integral, Real
 
@@ -144,6 +144,8 @@ def initialize_walkers(
     max_attempts: int | None = None,
     mode: EvaluationMode = "scalar",
     moves: MoveSchedule | None = None,
+    seed_candidates: Callable[[NDArray[np.float64]], None] | None = None,
+    require_distinct: bool = False,
 ) -> State:
     """Draw and score complete walker candidates with a finite attempt budget.
 
@@ -168,6 +170,12 @@ def initialize_walkers(
         Include structured log_likelihood and log_prior blobs in blob mode.
     moves : emcee move or sequence, optional
         Move or schedule used for ensemble validation. Defaults to StretchMove.
+    seed_candidates : callable or None, optional
+        Replace coordinates of each candidate matrix in place before explicit
+        overrides. The callback owns its source selection and preserves row
+        associations when transferring values from a previous chain.
+    require_distinct : bool, optional
+        Count exact repeats of accepted candidates as bounded rejections.
 
     Returns
     -------
@@ -212,17 +220,24 @@ def initialize_walkers(
     positions = np.empty((nwalkers, ndim), dtype=np.float64)
     log_prob = np.empty(nwalkers, dtype=np.float64)
     blobs = np.empty(nwalkers, dtype=default_blobs_dtype) if mode == "blobs" else None
-    accepted = attempted = nonfinite_coords = nonfinite_prior = nonfinite_posterior = 0
+    accepted = attempted = nonfinite_coords = nonfinite_prior = nonfinite_posterior = duplicates = 0
+    distinct = set()
     while accepted < nwalkers and attempted < max_attempts:
         # Draw at most the missing walker count so every generated row is scored or rejected.
         size = min(nwalkers - accepted, max_attempts - attempted)
         candidates = engine.prior.sample(rng, size)
+        if seed_candidates is not None:
+            seed_candidates(candidates)
         for slot, mu, sigma in replacements:
             candidates[:, slot] = rng.normal(mu, sigma, size=size)
         attempted += size
         for theta in candidates:
             if not np.isfinite(theta).all():
                 nonfinite_coords += 1
+                continue
+            key = tuple(theta) if require_distinct else None
+            if key in distinct:
+                duplicates += 1
                 continue
             score, likelihood, prior = engine.with_blobs(theta, strict_native_errors=True)
             if prior is None:
@@ -231,6 +246,8 @@ def initialize_walkers(
             if not isfinite(score):
                 nonfinite_posterior += 1
                 continue
+            if require_distinct:
+                distinct.add(key)
             positions[accepted] = theta
             log_prob[accepted] = score
             if blobs is not None:
@@ -239,7 +256,7 @@ def initialize_walkers(
 
     report = (f"accepted {accepted}/{nwalkers} walkers after {attempted} attempted draws "
               f"(nonfinite coordinates: {nonfinite_coords}, nonfinite prior: {nonfinite_prior}, "
-              f"nonfinite posterior: {nonfinite_posterior})")
+              f"nonfinite posterior: {nonfinite_posterior}, duplicate coordinates: {duplicates})")
     if accepted != nwalkers:
         raise ValueError(f"Walker initialization exhausted max_attempts={max_attempts}: {report}.")
     try:
