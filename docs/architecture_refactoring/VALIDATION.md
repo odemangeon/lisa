@@ -1523,3 +1523,53 @@ The first dual-overlay run surfaced two watchdog test failures. Moving only the 
 ### B3a.4 deterministic predictions and derived quantities
 
 `python -m unittest -v tests.architecture_refactoring.test_b3a_predictions tests.architecture_refactoring.test_b1b_photometry tests.architecture_refactoring.test_b2a_spline` passed 18 tests. A subset fit retained every shared stage exactly once, reproduced the configured joint mean, and verified corrected observations and observational/effective error scales. Fitted spline predictions used the retained training axes and rejected out-of-domain coordinates. Transit and intrinsic/visible phase components matched the observed-grid implementation on a reversed product-exposure grid to (10^{-14}). Batch rows agreed with individual predictions. Intrinsic-only batches completed with spline and visibility calls disabled. A controlled target recovered an actual stored joint vector and its original IDs. Derived values agreed with configured batman parameters, an independent eccentric-conjunction projection and explicitly aligned stellar-radius samples.
+
+### B3a.5 integration and current WASP qualification
+
+The named analysis regression writes a selection before and after extension, replays its explicit range at the later length, verifies aligned derived and prediction exports, and tests overwrite rejection and rollback. Eight code cells in the editable example notebook ran in a local Jupyter kernel against the bounded current WASP run. The file generated trace, observed/corrected/residual visit and deterministic model-band PNGs, as well as marginal and estimator-comparison tables and derived parameters. The editable notebook is saved without its qualification outputs. The notebook schema and all changed Python sources parsed successfully.
+
+The original configuration generates Monte Carlo priors on each Python execution (KI-39). An uncontrolled rerun changed the two resolved Normal distributions and their prior scores while leaving the B2a likelihood identical. The end-to-end probe uses NumPy seed 321 before executing the untouched configuration, resulting in the fixed-point tuple `(132899.03625461634, 132516.97380141309, 382.06245320323836)`. Reconstructed scientific inputs use the exact persisted prior specifications, including limb-darkening prior values resolved by the original config. The independent historical spline-order checks in B2a still apply.
+
+The bounded WASP proof runs 118 walkers over 59 parameters, 14 light curves, 19,528 scored rows, 112 auxiliary series and the complete 45-operation declared sequence. Three uninterrupted serial steps are compared with one serial step and a two-step local spawn continuation in a fresh interpreter whose audit hook blocks the original configuration and observational inputs. Chain, log posterior, blobs, acceptance totals and sampler random state must match exactly. The probe then saves a named analysis, continues to four total steps, and checks that the original three-step selection can be reconstructed exactly. It rechecks original file fingerprints. The short qualification chains do not provide converged scientific inference or a performance comparison between posterior estimators. For 500 and 1,000 batch rows the probe samples with replacement from the 354 retained source draws to measure computation and memory at those sizes.
+
+```sh
+b3a_dir=$(mktemp -d /private/tmp/lisa-b3a.XXXXXX)
+"$r09_python" -m tests.architecture_refactoring.probe_b3a_wasp \
+  "$b3a_dir/wasp" > "$b3a_dir/wasp.json"
+"$r09_python" -m unittest discover -s tests/architecture_refactoring -t .
+"$r09_python" -m tests.architecture_refactoring.reader_compatibility --reference corrected
+```
+
+Use the [qualified interpreter and pandas overlays](#maintained-suite-references-and-reproduction). [Reproduce archived references](#reproduce-r01) with the pinned revisions from the B2a regression instructions.
+
+#### Local performance
+
+The final capture used macOS ARM64, Python 3.11.11, pandas 2.3.3, NumPy 2.1.3, SciPy 1.17.1, emcee 3.1.6, HDF5 1.14.3 and one native numerical thread. These are elapsed times on the local qualification host. The B2a controlled timing results remain the comparable scoring baseline. [Raw profile and environment](../../tests/architecture_refactoring/benchmark_results/b3a_wasp_macos_arm64.json)
+
+| Operation | Measured time |
+| --- | ---: |
+| Resolve original configuration and build posterior | 1.55 s |
+| Place and score 118 initial walkers | 1.97 s |
+| Stage authoritative science and chain | 0.24 s |
+| Cold two-worker context through readiness, including interpreter and imports | 7.35 s |
+| First and repeated map of two fitted-point vectors on ready workers | 18.1 ms / 16.8 ms |
+| Shut down the two-worker context | 0.55 s |
+| Fresh continuation validation, including exact rescoring of 118 walkers | 2.94 s |
+| Read verified observation snapshot / construct the configured model | 46 ms / 462 ms |
+| Open immutable metadata / select all 354 chain samples | 5.1 ms / 2.7 ms |
+| Marginal summaries / joint estimator comparison | 7.3 ms / 158 ms |
+| One observed visit including full spline trace / one arbitrary 1,000-point grid | 21.8 ms / 42.2 ms |
+| Write named analysis with tables and optional prediction export | 0.27 s |
+
+| Prediction batch | 100 draws | 500 draws | 1,000 draws | Retained at 1,000 |
+| --- | ---: | ---: | ---: | ---: |
+| Intrinsic phase, 1,000 grid points | 0.004 s | 0.017 s | 0.038 s | 7.6 MiB |
+| Full astrophysical model, same grid | 0.059 s | 0.134 s | 0.254 s | 7.6 MiB |
+| Complete observed model, 14 light curves | 1.92 s | 9.31 s | 18.94 s | 149.0 MiB |
+| Observed mean, corrected observations and total spline across 14 curves | 2.05 s | 9.35 s | 19.96 s | 447.0 MiB |
+
+The parent process RSS high-water mark was 691 MiB across the sequential batches, including interpreter, scientific libraries, worker orchestration, retained arrays and allocator reuse. Retained bytes were counted from output arrays directly. Single evaluation measurements include grid construction where applicable. These measurements do not extrapolate aggregate worker RSS or scheduler resources.
+
+#### Final regression gate
+
+All **111 maintained tests** passed on both pandas 2.3.3 and 3.0.0. The suite retains all pre-B3a tests and adds 17 focused checks. The corrected R15b reports both matched `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. Archived R01 and R15a reproduced `eb1ca04c79bdc6abb6bc751c3d4fd6ebfd39c3c7582707241e67ebf0f747c2fc` and `427a10968943ace7e675fd63e2f9302865ab05161cfbbe97797f0911718d358b`. The example script completed a bounded two-step EulerCam workflow and returned an already-satisfied target on the next invocation. The rollback control preserved the previous named directory after a simulated publication error. The source-digest gate rejected attempts to continue when LISA code was edited between experimental subprocess runs. All final exact-continuation checks ran against stable source.

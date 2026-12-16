@@ -1,0 +1,212 @@
+{
+  "scientific_identity": "627ad91e61fa0390d8f39d2221943bc38a5713dda2eae5b7f6265b805421747b",
+  "dataset_count": 14,
+  "auxiliary_count": 112,
+  "spline_operations": 45,
+  "n_free": 59,
+  "n_walkers": 118,
+  "fixed_point_scores": [
+    132899.03625461634,
+    132516.97380141309,
+    382.06245320323836
+  ],
+  "configuration_numpy_random_seed": 321,
+  "exact_uninterrupted_vs_fresh_spawn": true,
+  "analysis_preserved_after_extension": true,
+  "resolve_and_model_seconds": 1.5465905419550836,
+  "full_three_steps_seconds": 8.321024208911695,
+  "split_one_step_seconds": 4.378349957987666,
+  "fresh_resume_two_steps_seconds": 10.19723425002303,
+  "pool_ready_seconds": 7.349986041896045,
+  "first_worker_map_seconds": 0.018051291001029313,
+  "reused_worker_map_seconds": 0.016785459010861814,
+  "pool_shutdown_seconds": 0.5508337919600308,
+  "open_metadata_seconds": 0.005075416993349791,
+  "snapshot_read_seconds": 0.04586316703353077,
+  "model_build_seconds": 0.4618689169874415,
+  "chain_selection_seconds": 0.0027264580130577087,
+  "summary_seconds": 0.007304791011847556,
+  "comparison_seconds": 0.15803704201243818,
+  "one_visit_with_joint_splines_seconds": 0.021834625047631562,
+  "one_arbitrary_grid_seconds": 0.042206082958728075,
+  "export_seconds": 0.27085566602181643,
+  "extra_serial_resume_seconds": 4.604780124966055,
+  "session_metrics": [
+    {
+      "committed_steps": 1,
+      "elapsed_seconds": 2.167166707920842,
+      "initialization_seconds": 1.9699632920091972,
+      "staging_seconds": 0.23949891596566886,
+      "worker_startup_seconds": 5.792011506855488e-06
+    },
+    {
+      "committed_steps": 3,
+      "elapsed_seconds": 4.6303597500082105,
+      "validation_seconds": 2.938287000055425,
+      "worker_startup_seconds": 2.2292507499223575
+    },
+    {
+      "committed_steps": 4,
+      "elapsed_seconds": 2.0010793750407174,
+      "validation_seconds": 2.6024592500180006,
+      "worker_startup_seconds": 6.375019438564777e-06
+    }
+  ],
+  "observations_npz_bytes": 1949909,
+  "prediction_batches": [
+    {
+      "n_samples": 100,
+      "type": "intrinsic_grid",
+      "seconds": 0.004030875046737492,
+      "retained_bytes": 800000,
+      "rss_before_mib": 483.3125,
+      "peak_rss_mib": 483.3125
+    },
+    {
+      "n_samples": 100,
+      "type": "astrophysical_grid",
+      "seconds": 0.058790375012904406,
+      "retained_bytes": 800000,
+      "rss_before_mib": 483.3125,
+      "peak_rss_mib": 483.3125
+    },
+    {
+      "n_samples": 100,
+      "type": "observed_mean",
+      "seconds": 1.9193592499941587,
+      "retained_bytes": 15622400,
+      "rss_before_mib": 483.3125,
+      "peak_rss_mib": 483.3125
+    },
+    {
+      "n_samples": 100,
+      "type": "observed_rich",
+      "seconds": 2.0458700839662924,
+      "retained_bytes": 46867200,
+      "rss_before_mib": 483.3125,
+      "peak_rss_mib": 496.203125
+    },
+    {
+      "n_samples": 500,
+      "type": "intrinsic_grid",
+      "seconds": 0.016774749965406954,
+      "retained_bytes": 4000000,
+      "rss_before_mib": 496.8125,
+      "peak_rss_mib": 499.8125
+    },
+    {
+      "n_samples": 500,
+      "type": "astrophysical_grid",
+      "seconds": 0.13388308288995177,
+      "retained_bytes": 4000000,
+      "rss_before_mib": 499.8125,
+      "peak_rss_mib": 499.8125
+    },
+    {
+      "n_samples": 500,
+      "type": "observed_mean",
+      "seconds": 9.314095207955688,
+      "retained_bytes": 78112000,
+      "rss_before_mib": 499.8125,
+      "peak_rss_mib": 542.125
+    },
+    {
+      "n_samples": 500,
+      "type": "observed_rich",
+      "seconds": 9.348093541921116,
+      "retained_bytes": 234336000,
+      "rss_before_mib": 542.125,
+      "peak_rss_mib": 690.734375
+    },
+    {
+      "n_samples": 1000,
+      "type": "intrinsic_grid",
+      "seconds": 0.038395000039599836,
+      "retained_bytes": 8000000,
+      "rss_before_mib": 690.734375,
+      "peak_rss_mib": 690.734375
+    },
+    {
+      "n_samples": 1000,
+      "type": "astrophysical_grid",
+      "seconds": 0.2541639580158517,
+      "retained_bytes": 8000000,
+      "rss_before_mib": 690.734375,
+      "peak_rss_mib": 690.734375
+    },
+    {
+      "n_samples": 1000,
+      "type": "observed_mean",
+      "seconds": 18.941170332953334,
+      "retained_bytes": 156224000,
+      "rss_before_mib": 690.734375,
+      "peak_rss_mib": 690.734375
+    },
+    {
+      "n_samples": 1000,
+      "type": "observed_rich",
+      "seconds": 19.9564539170824,
+      "retained_bytes": 468672000,
+      "rss_before_mib": 690.734375,
+      "peak_rss_mib": 690.734375
+    }
+  ],
+  "environment": {
+    "python": "3.11.11",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "architecture": "arm64",
+    "dependencies": {
+      "numpy": "2.1.3",
+      "scipy": "1.17.1",
+      "batman-package": "2.5.3",
+      "emcee": "3.1.6",
+      "h5py": "3.13.0",
+      "astropy": "7.2.0",
+      "pandas": "2.3.3",
+      "xarray": "2024.11.0",
+      "arviz": "0.23.4",
+      "matplotlib": "3.10.8",
+      "corner": "2.2.3"
+    },
+    "numerical_settings": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "77"
+    },
+    "native_runtime": {
+      "hdf5": "1.14.3",
+      "build_dependencies": {
+        "numpy": {
+          "blas": {
+            "name": "accelerate",
+            "version": "unknown",
+            "openblas configuration": "unknown"
+          },
+          "lapack": {
+            "name": "accelerate",
+            "version": "unknown",
+            "openblas configuration": "unknown"
+          }
+        },
+        "scipy": {
+          "blas": {
+            "name": "Accelerate",
+            "version": "unknown",
+            "openblas configuration": "unknown"
+          },
+          "lapack": {
+            "name": "Accelerate",
+            "version": "unknown",
+            "openblas configuration": "unknown"
+          }
+        }
+      }
+    },
+    "git_revision": "35eac01958d3c1106ea1af8b8cdc4a3551fc7a80",
+    "git_dirty": true,
+    "source_sha256": "d2a57227680e67585440f0ffc41c85ab815ebc6208b42f769c1baf57cab07ed6"
+  }
+}

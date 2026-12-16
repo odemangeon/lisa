@@ -75,7 +75,9 @@ def _check_positions(positions: NDArray[np.float64], layout: ParameterLayout,
     if not np.isfinite(positions).all():
         raise ValueError("Walker positions must all be finite.")
     _check_move_count(len(positions), len(layout.names), moves)
-    if not walkers_independent(positions):
+    # Mean-centering can give an exactly constant nonzero column a tiny
+    # nonzero residual. Reject it before emcee's scaled condition check.
+    if np.any(positions.min(axis=0) == positions.max(axis=0)) or not walkers_independent(positions):
         raise ValueError("Walker positions fail emcee's ensemble independence check.")
 
 

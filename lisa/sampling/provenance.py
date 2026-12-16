@@ -45,6 +45,24 @@ def software_environment() -> dict:
         The source digest covers Python files under lisa, including local
         edits. It is not a fingerprint of all native libraries or system state.
     """
+    import h5py
+    import numpy as np
+    configurations = {"numpy": np.__config__}
+    try:
+        from scipy import __config__ as scipy_config
+    except ImportError:
+        pass
+    else:
+        configurations["scipy"] = scipy_config
+    build_info = {}
+    for package_name, config in configurations.items():
+        dependencies = getattr(config, "CONFIG", {}).get("Build Dependencies", {})
+        build_info[package_name] = {
+            library: {key: dependencies[library][key]
+                      for key in ("name", "version", "openblas configuration") if key in dependencies[library]}
+            for library in ("blas", "lapack") if library in dependencies
+        }
+    native_runtime = {"hdf5": h5py.version.hdf5_version, "build_dependencies": build_info}
     package = Path(__file__).resolve().parents[1]
     source = sha256()
     for path in sorted(package.rglob("*.py")):
@@ -79,5 +97,5 @@ def software_environment() -> dict:
         "git_dirty": None if status is None else bool(status), "source_sha256": source.hexdigest(),
         "python": platform.python_version(), "python_abi": sysconfig.get_config_var("SOABI"),
         "platform": platform.platform(), "architecture": platform.machine(), "byteorder": sys.byteorder,
-        "dependencies": dependencies, "numerical_settings": numerical_settings,
+        "dependencies": dependencies, "numerical_settings": numerical_settings, "native_runtime": native_runtime,
     }

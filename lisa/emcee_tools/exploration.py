@@ -28,7 +28,7 @@ from ..sampling.convergence import autocorrelation
 from ..sampling.execution import evaluate_theta, spawn_posterior_pool
 from ..sampling.provenance import digest_file, software_environment
 from ..sampling.run_directory import (
-    BLOBS_DTYPE, EXPLORATION_SCHEMA, bind_hdf, defer_interrupt, read_run_records, run_lock,
+    BLOBS_DTYPE, EXPLORATION_SCHEMA, bind_hdf, defer_interrupt, publish_directory, read_run_records, run_lock,
     safe_name, timestamp, validate_hdf,
 )
 from ..sampling.snapshot import canonical_json, read_snapshot, write_json, write_snapshot
@@ -133,7 +133,8 @@ def _validate_execution(startup_timeout: float, batch_timeout: float,
 
 def _compatible_environment(saved: dict, current: dict) -> None:
     """Require the qualified source and numerical environment for exact continuation."""
-    keys = ("source_sha256", "python", "python_abi", "platform", "architecture", "byteorder", "numerical_settings")
+    keys = ("source_sha256", "python", "python_abi", "platform", "architecture", "byteorder",
+            "numerical_settings", "native_runtime")
     changed = [key for key in keys if saved.get(key) != current[key]]
     for name in ("numpy", "scipy", "batman-package", "emcee", "h5py", "astropy"):
         if saved.get("dependencies", {}).get(name) != current["dependencies"][name]:
@@ -278,23 +279,6 @@ def _pool(engine: ConfiguredPosterior, workers: int, store_blobs: bool, startup_
         return spawn_posterior_pool(engine.spec, workers=workers, mode="blobs" if store_blobs else "scalar",
                                     startup_timeout=startup_timeout)
     return nullcontext()
-
-
-def _publish(staged: Path, destination: Path, *, overwrite: bool) -> None:
-    """Publish a staged run, restoring the old directory if replacement fails."""
-    backup = staged.with_name("previous")
-    with defer_interrupt():
-        replacing = destination.exists()
-        if replacing:
-            if not overwrite:
-                raise FileExistsError(destination)
-            destination.rename(backup)
-        try:
-            staged.rename(destination)
-        except BaseException:
-            if replacing:
-                backup.rename(destination)
-            raise
 
 
 def explore(
@@ -443,7 +427,7 @@ def explore(
             pool_started = monotonic()
             with _pool(posterior, workers, store_blobs, startup_timeout) as pool:
                 startup_seconds = monotonic() - pool_started
-                _publish(stage, run, overwrite=overwrite)
+                publish_directory(stage, run, overwrite=overwrite)
                 backend = _CommittedBackend(str(run / "chain.h5"))
                 with _session(run, backend, workers=workers, environment=environment, n_steps=steps,
                               target_steps=None, convergence=convergence, overwrite=overwrite, progress=progress,

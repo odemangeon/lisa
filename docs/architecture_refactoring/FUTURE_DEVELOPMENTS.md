@@ -28,7 +28,7 @@ Random sampling from marginal and joint priors is a permanent operation for simu
 
 ## Persistence provenance and recovery
 
-Consider storing the LISA revision, dependency versions and sampler move configuration as additional provenance. Consider graceful scheduler termination and cluster-filesystem persistence qualification in R27 or a later persistence task. The local R26 proof covers evaluation failures and interruption of active mapped proposals. Interrupted HDF5 writes and filesystem failure require separate qualification. [R26 recovery evidence](VALIDATION.md#r26-failure-recovery)
+B3a records the LISA revision, dependency versions and qualified move definitions. B3b owns graceful scheduler termination, cluster-filesystem persistence and recovery qualification. Interrupted HDF5 writes, forced termination and filesystem failures require separate evidence. [B3a recovery boundary](B3A.md#local-locking-and-recovery)
 
 
 ## Milestone B follow-on scopes

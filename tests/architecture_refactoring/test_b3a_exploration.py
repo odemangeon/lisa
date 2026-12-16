@@ -3,7 +3,6 @@
 from dataclasses import replace
 import json
 import os
-from pathlib import Path
 import signal
 import subprocess
 import sys
@@ -16,9 +15,10 @@ from emcee.moves import DEMove, DESnookerMove, GaussianMove
 import h5py
 import numpy as np
 
-from lisa.emcee_tools import explore, resume
+from lisa.emcee_tools import Convergence, explore, resume
 from lisa.emcee_tools import exploration
 from lisa.posterior.core.configured_posterior import ConfiguredPosterior
+from lisa.sampling.convergence import Autocorrelation
 from lisa.sampling.run_directory import run_lock
 
 from .test_configured_emcee import assert_state_equal, fixture
@@ -88,6 +88,21 @@ class ExplorationTests(unittest.TestCase):
                 self.assertLess(np.std(coords[:, idx]), .00003)
                 self.assertNotIn("blobs", initial)
 
+            with self.assertRaisesRegex(ValueError, "explicit resample"):
+                explore(run_name="smaller", n_walkers=2*len(posterior.layout.names),
+                        initialize_from={"run": first.run, "method": "last_ensemble"}, **defaults)
+            smaller = explore(run_name="smaller", n_walkers=2*len(posterior.layout.names),
+                              initialize_from={"run": first.run, "method": "last_ensemble",
+                                               "resample": "without_replacement"}, **defaults)
+            with np.load(smaller.run / "initial.npz") as initial:
+                self.assertEqual(len(initial["coords"]), 2*len(posterior.layout.names))
+                valid_rows = {tuple(row) for row in data[-1]}
+                self.assertTrue(all(tuple(row) in valid_rows for row in initial["coords"]))
+            conflicting = ConfiguredPosterior(replace(spec, parameters=tuple(
+                replace(p, meaning="Different physical meaning") if p.name == name else p for p in spec.parameters)))
+            with self.assertRaisesRegex(ValueError, "Incompatible scientific definition"):
+                explore(posterior=conflicting, output_folder=output, run_name="bad", n_steps=1,
+                        initialize_from={"run": first.run})
             before = (first.run / "manifest.json").read_bytes()
             with self.assertRaises(FileExistsError):
                 explore(run_name="first", **defaults)
@@ -102,6 +117,19 @@ class ExplorationTests(unittest.TestCase):
                     resume(first.run, n_steps=1)
                 with self.assertRaises(FileExistsError):
                     explore(run_name="first", overwrite=True, **defaults)
+                process = subprocess.run(
+                    [sys.executable, "-c", "import sys; from lisa.emcee_tools import resume; "
+                     "resume(sys.argv[1], n_steps=1)", str(first.run)], text=True,
+                    capture_output=True, timeout=30,
+                )
+                self.assertNotEqual(process.returncode, 0)
+                self.assertIn("Run is reserved", process.stderr)
+            # Even unique valid source rows can be scientifically rank deficient.
+            with h5py.File(first.run / "chain.h5", "r+") as handle:
+                handle["mcmc/chain"][4, :, 0] = data[-1, 0, 0]
+            with self.assertRaisesRegex(ValueError, "ensemble independence"):
+                explore(run_name="rank_deficient", initialize_from={"run": first.run, "method": "last_ensemble"},
+                        **defaults)
 
     def test_committed_state_and_recovery(self) -> None:
         """Record failures and an ordinary interrupt, then restore exact scalar samples."""
@@ -134,6 +162,23 @@ class ExplorationTests(unittest.TestCase):
                 del handle["mcmc"].attrs["random_state_1"]
             with self.assertRaisesRegex(ValueError, "random state"):
                 resume(split.run, n_steps=1)
+
+    def test_resume_monitor_uses_accumulated_chain(self) -> None:
+        """Check that the continued monitor sees the original steps after explicit burn-in."""
+        with TemporaryDirectory() as output, fixture("A") as (_, _, spec, _, _):
+            configured = ConfiguredPosterior(spec)
+            saved = explore(posterior=configured, output_folder=output, run_name="monitor", n_steps=4, seed=3)
+            lengths = []
+
+            def control(chain, *, tol):
+                lengths.append(len(chain))
+                return Autocorrelation(True, np.ones(chain.shape[-1]), np.ones(chain.shape[-1]))
+
+            with patch.object(exploration, "autocorrelation", side_effect=control):
+                result = resume(saved.run, target_steps=10, convergence=Convergence(check_every=1, discard=2))
+            self.assertEqual(lengths, [3, 4])
+            self.assertEqual(result.committed_steps, 6)
+            self.assertEqual(result.stopping_reason, "converged")
 
     def test_incompatible_settings(self) -> None:
         """Reject conflicting emcee options, unsupported moves and tampered settings."""

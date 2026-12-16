@@ -275,6 +275,12 @@ class ExplorationRun:
 
         return collect_predictions(theta, request, evaluate, {dataset: grid.time}, max_bytes)
 
+    def save_analysis(self, name: str, posterior: PosteriorSelection, **outputs) -> Path:
+        """Save an explicit posterior selection and named products under this run."""
+        from .export import save_analysis
+
+        return save_analysis(self, name, posterior, **outputs)
+
     def derive_orbit(self, samples: JointSamples, *, dataset: str, planet: str | None = None,
                      star: str | None = None, external=None, functions=None):
         """Return sample-aligned orbital quantities and user-defined physical outputs.

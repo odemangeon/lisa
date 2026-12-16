@@ -47,3 +47,35 @@ The median is the default point estimate. The narrow marginal HDI mean averages 
 `run.predict_astrophysical` binds to the dataset's bandpass and exposure convention on the supplied time grid in days. The two phase exposure modes retain their existing meanings, including averaging the intrinsic-times-visible product in product mode. Intrinsic-only batch selections can skip building transit and visibility models. For individual components use tuples like `("phase_intrinsic", star, planet, model)`, `("phase_visible", star, planet, model)` or `("spline", operation)`. Batch arrays preserve actual joint sample identities. Their deterministic model bands omit observation noise. Representative samples minimize a weighted squared discrepancy on the selected component grid.
 
 Derived orbital outputs use the configured eccentricity angle, density and scaled-axis conversions and expose the dimensionless projected separation at the inferior-conjunction anomaly. External stellar radius or other inputs explicitly carry physical units and source provenance. A vector must supply matching step/walker coordinates. Named Python callables can calculate additional quantities from the supplied inputs.
+
+## End-to-end use and named analyses
+
+The [editable exploration script](../../examples/configured_emcee/explore_photometry.py) and [analysis notebook](../../examples/configured_emcee/analyze_photometry.ipynb) are the normal entry points. The notebook demonstrates exchange with ArviZ, parameter correlations, both credible interval families, corrected visits, arbitrary grids, posterior model bands, representative draws and derived quantities.
+
+A compact entry from Python:
+
+```python
+from lisa import Posterior
+from lisa.analysis import open_run
+from lisa.emcee_tools import explore, resume
+
+model = Posterior.from_config("config_file.py", backend="configured")
+result = explore(posterior=model, output_folder="explorations", run_name="photometry",
+                 n_steps=100, walkers_per_parameter=4, seed=42)
+resume(result.run, target_steps=150)
+run = open_run(result.run)
+selection = run.get_posterior(discard=50)
+summary = selection.summary(estimator="marginal_hdi_mean", estimator_mass=.03)
+run.save_analysis("initial", selection, summary=summary)
+```
+
+Analysis export records both the committed length at selection and the observed length at export. The half-open selection reproduces the same samples after extension. Standard exports include marginal and joint estimator tables, derived quantities, optional batch arrays and requested figures. Selection seeds, exact prediction draw IDs, component identities, time grids, external arrays and available callable provenance are retained when those products are supplied. Use the extra settings field to record custom execution, representative-target weights or the source of a callable whose definition is unavailable. The export directory contains no automatic copy of the input chain.
+
+## Qualification boundaries
+
+- Statistical reads need the HDF group and resolved metadata. Loading observations verifies the embedded archive. Scientific predictions use the installed configured models and their native libraries. Exact resume additionally requires the recorded source and local numerical compatibility, and exact rescoring of the stored ensemble.
+- The current WASP Python source uses unseeded Monte Carlo draws for two prior definitions. The qualification seeds this existing source externally. Sampler seeds control initialization and emcee separately from Python configuration execution. Reconstructing an existing exploration uses its frozen values.
+- The B3b gate can open independently once the owner accepts the B3a.1–B3a.2 checkpoints. Remaining work includes the Linux/Deucalion environment, scheduler allocation and termination, spawn resource limits and the real HDF/filesystem recovery boundary. Full release also requires owner acceptance of the analysis workflow.
+- Broad historical chain conversion, arbitrary adaptive moves, per-walker minimization, parallel model predictions, SLURM orchestration and a backend-default change remain outside B3a. The archived legacy scientific settings and exploration files retain their existing purpose.
+
+[Detailed validation and reproduction](VALIDATION.md#b3a-scientific-persistence-and-workflow) · [Issue register](KNOWN_ISSUES.md#b3a-limitations-and-findings)

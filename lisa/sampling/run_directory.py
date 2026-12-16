@@ -6,9 +6,12 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import os
 from pathlib import Path
+import shutil
 import signal
 import socket
 from threading import current_thread, main_thread
+from uuid import uuid4
+from warnings import warn
 
 import h5py
 import numpy as np
@@ -53,6 +56,34 @@ def defer_interrupt() -> Iterator[None]:
             signal.signal(signal.SIGINT, signal.default_int_handler)
             if pending:
                 raise KeyboardInterrupt
+
+
+def publish_directory(staged: Path, destination: Path, *, overwrite: bool) -> None:
+    """Install a complete staged directory under a caller-held reservation.
+
+    Keep any previous directory outside the temporary staging tree until the
+    new one is installed. If restoration itself fails, the backup remains
+    available for manual recovery.
+    """
+    backup = None
+    with defer_interrupt():
+        if destination.exists():
+            if not overwrite:
+                raise FileExistsError(destination)
+            backup = destination.with_name(f".{destination.name}.previous-{uuid4().hex}")
+            destination.rename(backup)
+        try:
+            staged.rename(destination)
+        except BaseException:
+            if backup is not None:
+                backup.rename(destination)
+            raise
+    if backup is not None:
+        try:
+            shutil.rmtree(backup)
+        except OSError as exc:
+            warn(f"Published {destination}. Cleanup of the previous directory at {backup} failed: {exc}",
+                 RuntimeWarning, stacklevel=2)
 
 
 @contextmanager
