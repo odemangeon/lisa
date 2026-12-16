@@ -180,4 +180,10 @@ Masked analytic functions multiply the intrinsic flux by uniform planetary visib
 
 `phase_exposure_LC` selects the optional `product` convention per instrument model. LISA samples intrinsic flux and instantaneous visibility together and averages their product once. The default `legacy` mode combines midpoint intrinsic phase with native averaged visibility, and batman owns primary and standalone eclipse exposure integration in both modes. Factor one evaluates the observation timestamp. `VisitPrediction` exposes model and geometry identities, intrinsic and visible phase flux, standalone eclipse arrays, and the complete astrophysical sum on the observed grid. [B1b conventions and validation](VALIDATION.md#b1b-analytic-phase-and-occultation)
 
+### B2a ordered residual operations
+
+`RunSpec.splines` records the global order, and each `SplineSpec` separately records the ordered member and axis matches. The axis records retain their native units. Exact timestamps establish the positional row association for each member. An evaluator binds static axes and scatter/sort mappings at construction. Each call computes all calibrated means, fits every operation once to its current joint residuals, and adds finite corrections before scoring the final means. The independent Gaussian scoring contract can consume final arrays even when means depend on a shared operation.
+
+`predict(theta, datasets=...)` selects visits after the joint calculation. `spline_diagnostics(theta)` additionally retains the joint fit and input residuals of each operation. Corrections live in the observed flux frame and are removed along with the instrument polynomial before undilution. The scalar likelihood keeps only per-evaluation working means and spline scratch. Workers construct their own evaluators from resolved records. [B2a evidence](VALIDATION.md#b2a-ordered-spline-decorrelation)
+
 Workers still receive the interpreted RunSpec and build native state locally. The existing R26 digest representation is used for equivalent Milestone A records. Extended records carry their additional semantics in the digest. A durable manifest and full restart provenance remain B3a work.

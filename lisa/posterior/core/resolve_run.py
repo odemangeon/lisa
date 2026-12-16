@@ -17,6 +17,7 @@ from .config_file import ConfigFile, ConfigFileAttr
 from .dataset_and_instrument.dataset import Core_DatasetTimeSeries
 from .dataset_and_instrument.indicator import IND_Dataset
 from .dataset_and_instrument.manager_dataset_instrument import Manager_Inst_Dataset
+from .likelihood.decorrelation.configured_spline import spline_axes
 from .model.core_model import Core_Model
 from ..exoplanet.model.gravgroup.LC_instcat_model import LC_InstCat_Model
 from ..exoplanet.model.gravgroup.planetstarmodel import OrbitalModelBatman, PhaseCurveModelGauss, PhaseCurveModelSinCos
@@ -24,7 +25,8 @@ from .parameter import Parameter
 from .posterior import Posterior
 from .run_spec import (
     AuxiliarySpec, CalibrationSpec, DatasetSpec, GaussianSpec, ObservationColumn, OccultationSpec,
-    ParameterSpec, PhaseIntegration, PhaseSpec, PriorSpec, PriorValue, RunSpec, TransitSpec, VisibilitySpec,
+    ParameterSpec, PhaseIntegration, PhaseSpec, PriorSpec, PriorValue, RunSpec, SplineMatch, SplineSpec,
+    TransitSpec, VisibilitySpec,
 )
 from ...setup import input_data_folder
 
@@ -218,8 +220,7 @@ def _check_scope(sections: dict) -> None:
             raise ValueError("An active occultation_model requires assigned batman instances.")
     if any(config.get("do") for config in sections.get("decorrelation_model_LC", {}).values()):
         raise ValueError("Configured photometry does not support active decorrelation_model_LC.")
-    if sections.get("decorrelation_likelihood_LC", {}).get("do"):
-        raise ValueError("Configured photometry does not support active decorrelation_likelihood_LC.")
+    _spline_specs(sections.get("decorrelation_likelihood_LC", {}))
     for config in sections.get("polynomial_model_LC", {}).values():
         if config and config.get("do"):
             order = config.get("order", 0)
@@ -227,8 +228,16 @@ def _check_scope(sections: dict) -> None:
                 raise ValueError("Configured instrument polynomials support constant and linear terms.")
             if order == 1 and (config.get("tref") is None or not isfinite(config["tref"])):
                 raise ValueError("A linear instrument polynomial requires a finite tref in days.")
-    if sections.get("joint_priors"):
-        raise ValueError("Configured photometry does not support joint_priors.")
+    # Legacy scores joint priors only when they bind free parameters. A
+    # completely frozen declaration supplies no prior term, including WASP's
+    # circular eccentricity pair. The resolved parameter check still rejects
+    # any joint reference registered on a free parameter.
+    frozen = set(sections.get("frozens", ())) & sections.get("frozen_values", {}).keys()
+    for definition in sections.get("joint_priors", {}).values():
+        params = definition.get("params", {})
+        names = [name for value in params.values() for name in (value if isinstance(value, list) else [value])]
+        if not names or any(not isinstance(name, str) or name not in frozen for name in names):
+            raise ValueError("Configured photometry does not support joint_priors with active free coordinates.")
     if sections.get("individual_priors", {}).get("GP1D"):
         raise ValueError("Configured photometry requires an empty individual_priors['GP1D'] container.")
 
@@ -331,6 +340,70 @@ def _auxiliary(dataset: IND_Dataset, model: Core_Model, companions: dict, units:
         companions.get((dataset.object_name, instrument_name, dataset.number)),
         time, value, error, units.get(category, native_units.get(category, "native")), _columns(table),
     )
+
+
+def _spline_specs(config: dict) -> tuple[SplineSpec, ...]:
+    """Normalize active residual splines in the author's global order.
+
+    Parameters
+    ----------
+    config : dict
+        The `decorrelation_likelihood_LC` section. The separate match mapping
+        within each operation determines its group concatenation order.
+
+    Returns
+    -------
+    tuple of SplineSpec
+        Ordered definitions for the supported adaptive, unweighted families.
+
+    Raises
+    ------
+    ValueError
+        If an active entry has incompatible settings or missing matches.
+    """
+    if not config.get("do"):
+        return ()
+    names = config.get("order_models", ())
+    definitions = config.get("model_definitions", {})
+    if (not isinstance(names, (list, tuple)) or not names or not isinstance(definitions, dict)
+            or any(not isinstance(name, str) or not name or name not in definitions for name in names)
+            or len(set(names)) != len(names)):
+        raise ValueError("An active decorrelation_likelihood_LC requires unique, defined order_models entries.")
+    result = []
+    for name in names:
+        definition = definitions[name]
+        family = definition.get("category")
+        if family not in ("spline", "bispline"):
+            raise ValueError(f"{name}: expected an adaptive spline or bispline residual operation.")
+        univariate = family == "spline"
+        kind = "UnivariateSpline" if univariate else "SmoothBivariateSpline"
+        if definition.get("spline_type", kind) != kind:
+            raise ValueError(f"{name}: configured {family} supports {kind}.")
+        keys = ("k",) if univariate else ("kx", "ky")
+        settings = definition.get("spline_kwargs", {})
+        if not isinstance(settings, dict) or settings.keys() - {*keys, "s"}:
+            raise ValueError(f"{name}: adaptive unweighted spline accepts degree and smoothing settings.")
+        degrees = tuple(settings.get(key, 3) for key in keys)
+        smoothing = settings.get("s")
+        if (any(type(degree) is not int or not 1 <= degree <= 5 for degree in degrees)
+                or smoothing is not None and (not isfinite(smoothing) or smoothing < 0)):
+            raise ValueError(f"{name}: spline degrees must be 1–5 and smoothing must be finite and nonnegative.")
+        matches = definition.get("match datasets")
+        if not isinstance(matches, dict) or not matches:
+            raise ValueError(f"{name}: supply a nonempty 'match datasets' mapping.")
+        bound = []
+        for dataset, selection in matches.items():
+            if univariate:
+                axes = (selection,)
+            elif isinstance(selection, dict) and selection.keys() == {"X", "Y"}:
+                axes = selection["X"], selection["Y"]
+            else:
+                raise ValueError(f"{name}, {dataset}: bivariate matches require one X and one Y indicator.")
+            if any(not isinstance(axis, str) for axis in axes) or len(axes) != len(set(axes)):
+                raise ValueError(f"{name}, {dataset}: supply distinct named indicator axes.")
+            bound.append(SplineMatch(dataset, axes))
+        result.append(SplineSpec(name, tuple(bound), degrees, None if smoothing is None else float(smoothing)))
+    return tuple(result)
 
 
 def _name(parameter: Parameter) -> str:
@@ -721,20 +794,30 @@ def _snapshot(configured: Posterior, sections: dict) -> RunSpec:
         raise ValueError("Unknown indicator category in auxiliary_units.")
 
     visits = [_snapshot_visit(model, dataset, sections) for dataset in scored]
+    datasets = tuple(visit[0] for visit in visits)
     companions = {(dataset.object_name, dataset.instrument_name, dataset.visit): dataset.name
-                  for dataset, *_ in visits}
+                  for dataset in datasets}
+    auxiliary = tuple(_auxiliary(dataset, model, companions, sections.get("auxiliary_units", {}))
+                      for dataset in indicators)
+    splines = _spline_specs(sections.get("decorrelation_likelihood_LC", {}))
+    if splines:
+        by_dataset = {dataset.name: dataset for dataset in datasets}
+        by_indicator = {record.name: record for record in auxiliary}
+        for spline in splines:
+            for match in spline.matches:
+                spline_axes(spline.name, match, by_dataset, by_indicator)
     return RunSpec(
         object_name=configured.object_name,
         model_category=model.category,
-        datasets=tuple(visit[0] for visit in visits),
+        datasets=datasets,
         transits=tuple(transit for visit in visits for transit in visit[1]),
         calibrations=tuple(visit[2] for visit in visits),
         gaussians=tuple(visit[3] for visit in visits),
         parameters=_parameter_specs(model, [source for visit in visits for source in visit[4]]),
-        auxiliary=tuple(_auxiliary(dataset, model, companions, sections.get("auxiliary_units", {}))
-                        for dataset in indicators),
+        auxiliary=auxiliary,
         occultations=tuple(occultation for visit in visits for occultation in visit[5]),
         phases=tuple(phase for visit in visits for phase in visit[6]),
+        splines=splines,
     )
 
 

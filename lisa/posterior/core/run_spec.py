@@ -408,6 +408,44 @@ class PhaseSpec:
 
 
 @dataclass(frozen=True)
+class SplineMatch:
+    """One light curve and its explicitly row-aligned indicator axes.
+
+    Row i in each named indicator is associated with row i of the light
+    curve. Resolution checks the native timestamps before recording this
+    identity mapping. A bivariate match lists its X axis before its Y axis.
+    The auxiliary records carry each axis's values and units.
+    """
+
+    dataset: str
+    indicators: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class SplineSpec:
+    """One adaptive unweighted residual spline in the configured sequence.
+
+    Attributes
+    ----------
+    name : str
+        Unique operation identity within the run.
+    matches : tuple of SplineMatch
+        Members in the declared match mapping's concatenation order.
+    degrees : tuple of int
+        One or two FITPACK degrees in axis order. The length identifies
+        the univariate or bivariate family.
+    smoothing : float or None
+        FITPACK sum-of-squares target in normalized flux squared. None
+        preserves SciPy's unweighted default.
+    """
+
+    name: str
+    matches: tuple[SplineMatch, ...]
+    degrees: tuple[int, ...]
+    smoothing: float | None = None
+
+
+@dataclass(frozen=True)
 class RunSpec:
     """Resolved photometric model and Gaussian scoring inputs.
 
@@ -429,6 +467,8 @@ class RunSpec:
         Active standalone eclipses grouped by dataset.
     phases : tuple of PhaseSpec
         Active analytic phase instances in dataset and component order.
+    splines : tuple of SplineSpec
+        Shared or single-visit residual splines in global execution order.
     parameters : tuple of ParameterSpec
         Definitions sorted by identity. This order has no sampling or
         evaluation semantics.
@@ -449,6 +489,7 @@ class RunSpec:
     auxiliary: tuple[AuxiliarySpec, ...] = ()
     occultations: tuple[OccultationSpec, ...] = ()
     phases: tuple[PhaseSpec, ...] = ()
+    splines: tuple[SplineSpec, ...] = ()
 
     @property
     def transit(self) -> TransitSpec:

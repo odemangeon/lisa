@@ -84,6 +84,8 @@ def _spec_digest(spec: RunSpec) -> str:
         record.pop("occultations")
     if not spec.phases:
         record.pop("phases")
+    if not spec.splines:
+        record.pop("splines")
     # Preserve the existing R26 digest for equivalent EulerCam science after
     # moving calibration out of each transit record in B1a.
     if (not spec.auxiliary and len(spec.transits) == len(spec.datasets) <= 2

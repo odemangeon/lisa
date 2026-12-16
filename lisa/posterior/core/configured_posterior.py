@@ -1,6 +1,7 @@
 """Sampler-independent configured photometry with dataset-level scoring."""
 
 from collections import defaultdict
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from math import inf, isfinite
 
@@ -11,9 +12,10 @@ from ..exoplanet.model.gravgroup.configured_phase import (
 )
 from ..exoplanet.model.gravgroup.configured_transit import BatmanTransit, PhotometricDomainError, build_transit
 from .likelihood.configured_gaussian import AdditiveGaussian
+from .likelihood.decorrelation.configured_spline import OrderedSpline, SplineDomainError, SplinePrediction
 from .parameter_layout import FloatVector, ParameterLayout, ParameterProjection, _require_vector
 from .prior.configured_prior import ConfiguredPrior
-from .run_spec import DatasetSpec, RunSpec
+from .run_spec import DatasetSpec, RunSpec, SplineSpec
 
 
 @dataclass(frozen=True)
@@ -41,6 +43,14 @@ class TransitPrediction:
 
 
 @dataclass(frozen=True)
+class VisitSplineCorrection:
+    """One named additive correction on the visit's observed flux grid."""
+
+    operation: str
+    flux: FloatVector
+
+
+@dataclass(frozen=True)
 class VisitPrediction:
     """Opt-in observed-grid diagnostics, owned by this evaluation.
 
@@ -58,8 +68,13 @@ class VisitPrediction:
     transit, diluted_model, drift, mean, effective_error, residual : ndarray
         Relative-flux views in original row order, shape (n_observations,).
         The combined transit and drift are zero-centered. The diluted
-        astrophysical reference is dilution, and the complete mean adds
-        the instrument polynomial. Error is a standard deviation.
+        astrophysical reference is dilution. The final mean includes the
+        instrument polynomial and any ordered spline corrections. Error is
+        a standard deviation in the observed frame.
+    initial_mean : ndarray, shape (n_observations,)
+        Calibrated astrophysical prediction before any residual operations.
+    spline_corrections : tuple of VisitSplineCorrection
+        Additive components in global operation order for this dataset.
     dilution, offset : float
         Multiplicative factor 1-c and additive flux at the polynomial origin.
     log_likelihood : float
@@ -83,6 +98,16 @@ class VisitPrediction:
     phases: tuple[PhasePrediction, ...]
     visibility: tuple[VisibilityPrediction, ...]
     occultations: tuple[OccultationPrediction, ...]
+    initial_mean: FloatVector
+    spline_corrections: tuple[VisitSplineCorrection, ...] = ()
+
+    @property
+    def cumulative_spline(self) -> FloatVector:
+        """Sum the ordered additive spline corrections in normalized observed flux."""
+        result = np.zeros_like(self.mean)
+        for correction in self.spline_corrections:
+            result += correction.flux
+        return result
 
     @property
     def intrinsic_planet_flux(self) -> dict[tuple[str, str], FloatVector]:
@@ -110,30 +135,68 @@ class VisitPrediction:
         component, = self.components
         return component.identity
 
-    def undilute(self, flux: FloatVector) -> FloatVector:
-        """Remove instrument calibration from any aligned observed-frame flux.
+    def instrument_corrected(self, flux: FloatVector) -> FloatVector:
+        """Subtract the polynomial and splines, retaining the diluted flux frame.
 
         Parameters
         ----------
         flux : ndarray, shape (n_observations,)
-            Relative flux on the same row grid, with its additive instrument
-            polynomial and dilution still applied.
+            Relative flux on the same row grid, with its additive corrections
+            and dilution still applied.
 
         Returns
         -------
         ndarray, shape (n_observations,)
-            Undiluted, zero-centered astrophysical flux.
+            Instrument-corrected flux with reference level equal to dilution.
 
         Raises
         ------
         ValueError
-            For an incompatible grid shape or noninvertible dilution.
+            For an incompatible grid shape.
         """
         if flux.shape != self.mean.shape:
             raise ValueError(f"{self.dataset}: flux does not match the observed grid.")
+        corrected = flux - (self.offset + self.drift)
+        if self.spline_corrections:
+            corrected -= self.cumulative_spline
+        return corrected
+
+    def _invertible_dilution(self) -> float:
+        """Return the signed dilution or report a noninvertible flux frame."""
         if not isfinite(self.dilution) or self.dilution == 0:
             raise ValueError(f"{self.dataset}: calibration dilution is not invertible.")
-        return (flux - (self.offset + self.drift)) / self.dilution - 1.0
+        return self.dilution
+
+    def undilute(self, flux: FloatVector) -> FloatVector:
+        """Return aligned observed flux in the zero-centered astrophysical frame.
+
+        The polynomial and spline corrections are removed before dividing
+        by the signed dilution. An incompatible grid or noninvertible scale
+        raises ValueError.
+        """
+        return self.instrument_corrected(flux) / self._invertible_dilution() - 1.0
+
+    @property
+    def undiluted_error(self) -> FloatVector:
+        """Return effective flux errors divided by the absolute dilution."""
+        return self.effective_error / abs(self._invertible_dilution())
+
+
+@dataclass(frozen=True)
+class _VisitComponents:
+    """Owned astrophysical and calibration diagnostics before joint spline fits."""
+
+    components: tuple[TransitPrediction, ...]
+    transit: FloatVector
+    dilution: float
+    diluted: FloatVector
+    offset: float
+    drift: FloatVector
+    initial_mean: FloatVector
+    perturbation: FloatVector
+    phases: tuple[PhasePrediction, ...]
+    visibility: tuple[VisibilityPrediction, ...]
+    occultations: tuple[OccultationPrediction, ...]
 
 
 @dataclass(frozen=True)
@@ -217,11 +280,15 @@ class _Visit:
             perturbation = self.evaluate(theta, strict_native_errors=strict_native_errors)
         except PhotometricDomainError:
             return -inf
-        jitter, = self.jitter.physical_values(self.jitter.project(theta))
-        return self.gaussian(self.compose(theta, perturbation), jitter)
+        return self.score_at(theta, self.compose(theta, perturbation))
 
-    def predict(self, theta: FloatVector) -> VisitPrediction:
-        """Evaluate aligned components, calibration, errors and scoring on request."""
+    def score_at(self, theta: FloatVector, mean: FloatVector) -> float:
+        """Score the visit's final observed-frame mean with its bound jitter."""
+        jitter, = self.jitter.physical_values(self.jitter.project(theta))
+        return self.gaussian(mean, jitter)
+
+    def predict_components(self, theta: FloatVector) -> _VisitComponents:
+        """Evaluate aligned astrophysical components and the initial calibrated mean."""
         components = tuple(TransitPrediction(identity, transit(transit.projection.project(theta)))
                            for identity, transit in self.components)
         transit_flux = components[0].flux if components else np.zeros_like(self.gaussian.flux)
@@ -237,12 +304,18 @@ class _Visit:
         dilution, diluted, offset, drift, mean = self._calibrate(theta, perturbation, details=True)
         if self.drift_time is None:
             drift = np.zeros_like(perturbation)
+        return _VisitComponents(components, transit_flux, dilution, diluted, offset, drift, mean,
+                                perturbation, phases, visibility, occultations)
+
+    def describe(self, theta: FloatVector, parts: _VisitComponents, mean: FloatVector,
+                 corrections: tuple[VisitSplineCorrection, ...] = ()) -> VisitPrediction:
+        """Combine existing component diagnostics with the final mean and score."""
         jitter, = self.jitter.physical_values(self.jitter.project(theta))
         return VisitPrediction(
             self.dataset.name, self.dataset.instrument_name, self.dataset.bandpass_name,
-            components, transit_flux, dilution, diluted, offset, drift, mean,
+            parts.components, parts.transit, parts.dilution, parts.diluted, parts.offset, parts.drift, mean,
             self.gaussian.effective_errors(jitter), self.gaussian.flux - mean, self.gaussian(mean, jitter),
-            perturbation, phases, visibility, occultations,
+            parts.perturbation, parts.phases, parts.visibility, parts.occultations, parts.initial_mean, corrections,
         )
 
 
@@ -262,8 +335,9 @@ class ConfiguredPosterior:
     -----
     Each component owns native state, and each visit binds one calibration
     and Gaussian term. Canonical parameters can span visits and bandpasses.
-    Auxiliary observations belong to the immutable RunSpec and never enter
-    scoring in this slice. An instance is intended for serial evaluation.
+    Auxiliary observations supply spline axes through explicitly aligned
+    rows. They contribute no independent density. An instance is intended
+    for serial evaluation.
     """
 
     def __init__(self, spec: RunSpec) -> None:
@@ -349,10 +423,45 @@ class ConfiguredPosterior:
             visits.append(_Visit(dataset, components, layout.bind(baseline), drift_time,
                                  layout.bind((noise.jitter_parameter,)), gaussian, light))
         self._visits = tuple(visits)
+        self._indices = {visit.dataset.name: index for index, visit in enumerate(visits)}
+        self._fluxes = tuple(visit.gaussian.flux for visit in visits)
+        self._splines = ()
+        if spec.splines:
+            auxiliary = {series.name: series for series in spec.auxiliary}
+            names = tuple(spline.name for spline in spec.splines)
+            if len(auxiliary) != len(spec.auxiliary) or len(set(names)) != len(names) or not all(names):
+                raise ValueError("Ordered splines and auxiliary indicators require unique identities.")
+            datasets = {dataset.name: dataset for dataset in spec.datasets}
+            self._splines = tuple(OrderedSpline(spline, datasets, auxiliary, self._indices) for spline in spec.splines)
+
+    def _initial_means(self, theta: FloatVector, *, strict_native_errors: bool = False) -> tuple[FloatVector, ...]:
+        """Evaluate calibrated observed-grid means before any residual operation."""
+        return tuple(visit.compose(theta, visit.evaluate(theta, strict_native_errors=strict_native_errors))
+                     for visit in self._visits)
+
+    def _apply_splines(
+        self, means: tuple[FloatVector, ...], *, record: Callable[[SplinePrediction], None] | None = None,
+        record_corrections: Callable[[SplineSpec, tuple[FloatVector, ...]], None] | None = None,
+    ) -> None:
+        """Update owned means in the exact resolved global order."""
+        for operation in self._splines:
+            operation.apply(self._fluxes, means, record=record, record_corrections=record_corrections)
+
+    def _final_means(self, theta: FloatVector, *, strict_native_errors: bool = False) -> tuple[FloatVector, ...]:
+        """Evaluate the complete joint deterministic model in the observed frame."""
+        means = self._initial_means(theta, strict_native_errors=strict_native_errors)
+        self._apply_splines(means)
+        return means
 
     def _log_likelihood(self, theta: FloatVector, *, strict_native_errors: bool = False) -> float:
         """Sum the independent visit densities for a validated global vector."""
-        return sum(visit.score(theta, strict_native_errors=strict_native_errors) for visit in self._visits)
+        if not self._splines:
+            return sum(visit.score(theta, strict_native_errors=strict_native_errors) for visit in self._visits)
+        try:
+            means = self._final_means(theta, strict_native_errors=strict_native_errors)
+        except (PhotometricDomainError, SplineDomainError):
+            return -inf
+        return sum(visit.score_at(theta, mean) for visit, mean in zip(self._visits, means, strict=True))
 
     def log_prior(self, theta: FloatVector) -> float:
         """Evaluate the natural-log marginal prior independently of the model.
@@ -447,13 +556,16 @@ class ConfiguredPosterior:
         likelihood = self._log_likelihood(theta, strict_native_errors=strict_native_errors)
         return likelihood + prior, likelihood, prior
 
-    def predict(self, theta: FloatVector) -> tuple[VisitPrediction, ...]:
-        """Return owned observed-grid diagnostics in the resolved dataset order.
+    def predict(self, theta: FloatVector, *, datasets: Sequence[str] | None = None) -> tuple[VisitPrediction, ...]:
+        """Return owned observed-grid diagnostics from the joint evaluation.
 
         Parameters
         ----------
         theta : ndarray, shape (n_global_free,), dtype float64
             Global vector in layout order.
+        datasets : sequence of str or None, optional
+            Requested dataset identities in output order. All configured
+            members still participate in every ordered spline fit.
 
         Returns
         -------
@@ -468,7 +580,41 @@ class ConfiguredPosterior:
             the supported domain. The close-orbit model sentinel is retained.
         """
         _require_vector(theta, len(self.free_parameters), "Global theta")
-        return tuple(visit.predict(theta) for visit in self._visits)
+        names = tuple(self._indices) if datasets is None else tuple(datasets)
+        if len(set(names)) != len(names) or any(name not in self._indices for name in names):
+            raise ValueError("Select distinct configured light curves for joint diagnostics.")
+        selected = {self._indices[name]: self._visits[self._indices[name]].predict_components(theta) for name in names}
+        if not self._splines:
+            return tuple(self._visits[index].describe(theta, parts, parts.initial_mean)
+                         for index, parts in selected.items())
+        means = tuple(selected[index].initial_mean.copy() if index in selected
+                      else visit.compose(theta, visit.evaluate(theta)) for index, visit in enumerate(self._visits))
+        corrections = {name: [] for name in names}
+
+        def capture(definition: SplineSpec, values: tuple[FloatVector, ...]) -> None:
+            """Keep the jointly fitted corrections for just the requested visits."""
+            for match, value in zip(definition.matches, values, strict=True):
+                if match.dataset in corrections:
+                    corrections[match.dataset].append(VisitSplineCorrection(definition.name, value))
+
+        self._apply_splines(means, record_corrections=capture)
+        return tuple(self._visits[index].describe(theta, parts, means[index],
+                                                   tuple(corrections[self._visits[index].dataset.name]))
+                     for index, parts in selected.items())
+
+    def spline_diagnostics(self, theta: FloatVector) -> tuple[SplinePrediction, ...]:
+        """Return fitted stages, input residuals and corrections in global order.
+
+        The input is a global float64 parameter vector in configured order.
+        Each diagnostic stage retains its joint fit for new indicator-grid
+        interpolation. A scientific spline failure raises SplineDomainError.
+        """
+        _require_vector(theta, len(self.free_parameters), "Global theta")
+        if not self._splines:
+            return ()
+        stages = []
+        self._apply_splines(self._initial_means(theta), record=stages.append)
+        return tuple(stages)
 
     def mean(self, theta: FloatVector) -> tuple[FloatVector, ...]:
         """Return only the deterministic observed-grid means in dataset order.
@@ -484,7 +630,7 @@ class ConfiguredPosterior:
             Owned normalized-flux arrays without diagnostic products.
         """
         _require_vector(theta, len(self.free_parameters), "Global theta")
-        return tuple(visit.compose(theta, visit.evaluate(theta)) for visit in self._visits)
+        return self._final_means(theta)
 
     def prior_terms(self, theta: FloatVector) -> dict[str, float]:
         """Return independent marginal log densities by canonical name."""
@@ -493,4 +639,11 @@ class ConfiguredPosterior:
     def likelihood_terms(self, theta: FloatVector) -> dict[str, float]:
         """Return visit log densities by dataset identity without applying priors."""
         _require_vector(theta, len(self.free_parameters), "Global theta")
-        return {visit.dataset.name: visit.score(theta) for visit in self._visits}
+        if not self._splines:
+            return {visit.dataset.name: visit.score(theta) for visit in self._visits}
+        try:
+            means = self._final_means(theta)
+        except (PhotometricDomainError, SplineDomainError):
+            return dict.fromkeys(self._indices, -inf)
+        return {visit.dataset.name: visit.score_at(theta, mean)
+                for visit, mean in zip(self._visits, means, strict=True)}
