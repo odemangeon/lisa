@@ -29,6 +29,7 @@ from .run_spec import (
     TransitSpec, VisibilitySpec,
 )
 from ...setup import input_data_folder
+from ...sampling.provenance import ScientificSources, digest_file
 
 
 _SECTIONS = (
@@ -848,18 +849,38 @@ def resolve_run(config_path: str | Path) -> RunSpec:
         If a required configuration section, loader prerequisite, data input
         or setting is invalid or outside supported configured photometry.
     """
+    spec, _ = _resolve(config_path, capture_sources=False)
+    return spec
+
+
+def _resolve(config_path: str | Path, *, capture_sources: bool) -> tuple[RunSpec, ScientificSources | None]:
+    """Resolve the science and optionally capture available original source provenance."""
     path = Path(config_path).expanduser().resolve()
     if not path.is_file():
         raise FileNotFoundError(f"Configuration file not found: {path}")
     try:
         _check_registry()
         with _manager._isolate_resolution():
+            configuration = path.read_bytes() if capture_sources else None
             source = _ResolutionConfig(path)
             _check_scope(source.sections)
             configured = Posterior()
             ConfigFileAttr.__init__(configured, config_file=source)
             configured._configure()
-            return _snapshot(configured, source.sections)
+            spec = _snapshot(configured, source.sections)
+            if configuration is None:
+                return spec, None
+            if configuration != path.read_bytes():
+                raise ValueError("Configuration source changed during resolution.")
+            fingerprints = []
+            for dataset in configured.dataset_db.get_datasets():
+                original = Path(dataset.filepath).resolve()
+                try:
+                    checksum = digest_file(original)
+                except OSError:
+                    checksum = None
+                fingerprints.append((dataset.dataset_name, str(original), checksum))
+            return spec, ScientificSources(path, configuration, tuple(fingerprints))
     except (ValueError, AssertionError, AttributeError, KeyError, TypeError) as exc:
         detail = str(exc) or "a legacy configuration consistency check failed"
         raise ValueError(f"{path}: {detail}") from exc

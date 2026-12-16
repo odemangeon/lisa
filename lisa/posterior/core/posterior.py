@@ -47,6 +47,8 @@ from ...tools.function_w_doc import DocFunction
 from ...tools.human_machine_interface.standard_questions import ask4CreationDefaultFile
 from ...tools.time_series_toolbox import get_time_supersampled, average_supersampled_values
 from ...tools.miscellaneous import spacestring_like, look4file_withdeffolder
+# Import registry setup for the legacy and configured Python configuration loaders.
+from ...setup import dataset_inst, prior
 
 if TYPE_CHECKING:
     from .configured_posterior import ConfiguredPosterior
@@ -162,9 +164,10 @@ class Posterior(Named, RunFolderAttr, DstDbLockAttr, ConfigFileAttr):
         """
         if backend == "configured":
             from .configured_posterior import ConfiguredPosterior
-            from .resolve_run import resolve_run
+            from .resolve_run import _resolve
 
-            return ConfiguredPosterior(resolve_run(config_path))
+            spec, sources = _resolve(config_path, capture_sources=True)
+            return ConfiguredPosterior(spec, sources=sources)
         if backend != "legacy":
             raise ValueError(f"Unknown posterior backend {backend!r}. Choose 'legacy' or 'configured'.")
         posterior = cls()

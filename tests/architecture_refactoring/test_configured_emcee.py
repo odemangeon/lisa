@@ -24,6 +24,7 @@ from lisa.posterior.core.configured_posterior import ConfiguredPosterior
 from lisa.posterior.core.resolve_run import resolve_run
 from lisa.tools.output_folders import get_def_output_folders
 
+from .worker_faults import exit_worker
 from .benchmark_r09 import CASES, stage
 from .legacy_reference import REPO
 from .probe_prior_draws import ENSEMBLE_SEED
@@ -61,10 +62,6 @@ def worker_error(theta: np.ndarray) -> float:
     """Raise an ordinary exception through emcee's actual spawn callback."""
     raise RuntimeError("R26 evaluation fault")
 
-
-def worker_exit(theta: np.ndarray) -> float:
-    """Lose an in-flight emcee proposal by abruptly exiting its worker."""
-    os._exit(73)
 
 
 def worker_stall(theta: np.ndarray) -> float:
@@ -266,7 +263,7 @@ class ConfiguredEmceeTests(unittest.TestCase):
             reference = r26.open_configured_chain(spec, reference_path, mode="blobs")
             cases = (
                 ("error", worker_error, RuntimeError, "R26 evaluation fault", None),
-                ("abrupt", worker_exit, TimeoutError, "batch exceeded", 1.0),
+                ("abrupt", exit_worker, TimeoutError, "batch exceeded", 1.0),
                 ("interrupt", worker_stall, KeyboardInterrupt, "", None),
             )
             for name, callback, error, diagnostic, deadline in cases:

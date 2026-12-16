@@ -7,6 +7,7 @@ from math import inf, isfinite
 
 import numpy as np
 
+from ...sampling.provenance import ScientificSources
 from ..exoplanet.model.gravgroup.configured_phase import (
     OccultationPrediction, PhasePrediction, PlanetaryLight, VisibilityPrediction,
 )
@@ -340,7 +341,7 @@ class ConfiguredPosterior:
     for serial evaluation.
     """
 
-    def __init__(self, spec: RunSpec) -> None:
+    def __init__(self, spec: RunSpec, *, sources: ScientificSources | None = None) -> None:
         """Construct from resolved records and compile all numerical bindings.
 
         Parameters
@@ -348,6 +349,8 @@ class ConfiguredPosterior:
         spec : RunSpec
             Resolved LC visits with their astrophysical components, calibration
             and independent additive Gaussian terms.
+        sources : ScientificSources or None, optional
+            Source provenance from the Python configuration entry point.
 
         Raises
         ------
@@ -357,6 +360,8 @@ class ConfiguredPosterior:
         ImportError
             If the selected transit dependency is unavailable.
         """
+        self._spec = spec
+        self._sources = sources
         self.layout = layout = ParameterLayout(spec.parameters)
         self.free_parameters = layout.free_parameters
         self.prior = ConfiguredPrior(layout)
@@ -433,6 +438,16 @@ class ConfiguredPosterior:
                 raise ValueError("Ordered splines and auxiliary indicators require unique identities.")
             datasets = {dataset.name: dataset for dataset in spec.datasets}
             self._splines = tuple(OrderedSpline(spline, datasets, auxiliary, self._indices) for spline in spec.splines)
+
+    @property
+    def spec(self) -> RunSpec:
+        """Return the immutable resolved scientific inputs of this evaluator."""
+        return self._spec
+
+    @property
+    def sources(self) -> ScientificSources | None:
+        """Return source provenance when captured during Python resolution."""
+        return self._sources
 
     def _initial_means(self, theta: FloatVector, *, strict_native_errors: bool = False) -> tuple[FloatVector, ...]:
         """Evaluate calibrated observed-grid means before any residual operation."""

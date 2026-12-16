@@ -1,18 +1,36 @@
-"""
-lisa package.
+"""LISA scientific modelling and persisted exploration analysis."""
 
-The objective of this package is to provides a framework for posterior function generation. The main
-focus for now is the analysis of exoplanet datasets and in particular transit photometry and radial
-velocity data.
-"""
+from importlib import import_module
 
 __version__ = "6.0"
+__all__ = ["Posterior"]
 
-# __all__ = []  # Put here the import classes or function from the modules or packages of lisa
-# from .data_interface import  # import the main classes or function defined in data_interface
-from .posterior.core.posterior import Posterior
-from .setup import dataset_inst
-from .setup import prior
 
-__all__ = ["Posterior", ]
-# NO CODE here expect what is above.
+def __getattr__(name: str) -> object:
+    """Load modelling exports on demand so sample readers need no native models.
+
+    Parameters
+    ----------
+    name : str
+        Public export or legacy registry module name.
+
+    Returns
+    -------
+    object
+        The requested package attribute.
+
+    Raises
+    ------
+    AttributeError
+        If the package has no such export.
+    """
+    if name == "Posterior":
+        from .posterior.core.posterior import Posterior
+
+        globals()[name] = Posterior
+        return Posterior
+    if name in {"dataset_inst", "prior"}:
+        module = import_module(f".setup.{name}", __name__)
+        globals()[name] = module
+        return module
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

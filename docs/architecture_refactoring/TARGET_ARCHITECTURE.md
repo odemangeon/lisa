@@ -187,3 +187,7 @@ Masked analytic functions multiply the intrinsic flux by uniform planetary visib
 `predict(theta, datasets=...)` selects visits after the joint calculation. `spline_diagnostics(theta)` additionally retains the joint fit and input residuals of each operation. Corrections live in the observed flux frame and are removed along with the instrument polynomial before undilution. The scalar likelihood keeps only per-evaluation working means and spline scratch. Workers construct their own evaluators from resolved records. [B2a evidence](VALIDATION.md#b2a-ordered-spline-decorrelation)
 
 Workers still receive the interpreted RunSpec and build native state locally. The existing R26 digest representation is used for equivalent Milestone A records. Extended records carry their additional semantics in the digest. A durable manifest and full restart provenance remain B3a work.
+
+### B3a reproducible exploration and analysis
+
+A configured posterior exposes its immutable RunSpec. A scientific snapshot encodes these records and their observation columns in versioned, verified JSON and NPZ. Configuration and exploration scripts are source provenance. Statistical access opens a committed HDF selection independently of scientific model construction. Scientific predictions instantiate the configured evaluator lazily and use its scoring and composition conventions. See [the staged contracts](B3A.md).

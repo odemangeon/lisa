@@ -25,6 +25,7 @@ from lisa.sampling import execution
 from .benchmark_r09 import CASES, stage
 from .euler_cam import nominal_points
 from .euler_cam_independent import independent_points
+from .worker_faults import exit_worker
 
 
 _build_times: list[int] = []
@@ -96,10 +97,6 @@ def silent_initializer(spec: RunSpec, mode: execution.EvaluationMode, status: Qu
     """Simulate a worker that fails to report readiness within its deadline."""
     sleep(30)
 
-
-def exit_worker(theta: FloatVector) -> None:
-    """Simulate a native process exit before Pool can send a task result."""
-    os._exit(73)
 
 
 class SpawnExecutionTests(unittest.TestCase):

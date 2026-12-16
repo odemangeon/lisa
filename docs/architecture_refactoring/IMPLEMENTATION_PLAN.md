@@ -67,7 +67,7 @@ The owner approved R25a disposition B for R26. The proof uses explicit reproduci
 
 - B1a's configured primary-transit and Gaussian foundation and B1b's analytic phase, eclipse, shared visibility and aligned diagnostics are accepted. Product exposure integration is opt-in. [B1b qualification](VALIDATION.md#b1b-analytic-phase-and-occultation)
 - B2a implements R19/R22/R23 with the approved declared global order, joint-scope diagnostics and numerical fitting failure policy. The complete current WASP configuration resolves and evaluates locally. B3a is the next dependency for release. B2b can independently qualify the LC part of R17. [B2a qualification](VALIDATION.md#b2a-ordered-spline-decorrelation)
-- B3a extends R24/R26/R26a for reproducible exploration and essential chain analysis. B3b qualifies the first WASP-76 b release through scoped R27–R29 gates in the parallel Deucalion environment.
+- [B3a](B3A.md) extends R24/R26/R26a in five stages. After owner acceptance of persistence and local exact continuation (B3a.1–B3a.2), B3b can start its separate R27–R29 Deucalion qualification while analysis development continues. Full release requires the analysis stages as well.
 - B4a/B4b bring forward R14a/R14b thermal and reflected-light work. The thermal provider can qualify first. B5a/B5b bring forward Jeffreys, RotationCelerite and conditional predictions (R18a/R21a) for the HD release.
 - Proposed R23a/B6a studies and implements periodic instrumental GP likelihoods and predictions. Proposed R23b/B7b follows after both independent GP modes. Historical and multi-epoch analyses and injections proceed under B7a, including the effect of legacy spline ordering on the published WASP-76 b phase-curve inference.
 
