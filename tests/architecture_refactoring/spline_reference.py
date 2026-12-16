@@ -8,7 +8,7 @@ from scipy.interpolate import SmoothBivariateSpline, UnivariateSpline
 
 def replay(
     baseline: dict[str, np.ndarray], flux: dict[str, np.ndarray], indicators: dict[str, np.ndarray],
-    decorrelation: dict, order: Sequence[str] | None = None,
+    decorrelation: dict, order: Sequence[str] | None = None, *, trace: bool = True,
 ) -> tuple[dict[str, np.ndarray], dict]:
     """Evaluate the author's spline declarations using direct legacy SciPy calls.
 
@@ -20,6 +20,8 @@ def replay(
         Original configuration settings, with individual match mappings.
     order : sequence of str or None
         Optional explicit comparison order. None follows the global declaration.
+    trace : bool, optional
+        Retain fit objects and input and output arrays for each stage.
 
     Returns
     -------
@@ -48,7 +50,8 @@ def replay(
             fit = SmoothBivariateSpline(x, y, centered, **kwargs)
             updates = {visit: fit(indicators[axes["X"]], indicators[axes["Y"]], grid=False)
                        for visit, axes in matches.items()}
-        stages[name] = (residual, centered, fit, updates)
+        if trace:
+            stages[name] = (residual, centered, fit, updates)
         for visit, correction in updates.items():
             means[visit] += correction
     return means, stages

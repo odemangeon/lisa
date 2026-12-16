@@ -60,7 +60,7 @@ def _pin_prior_groups(priors: dict, records: dict, excluded: set[str]) -> None:
     priors["GP1D"] = {}
 
 
-def project(case: str, work: Path, *, include_phase: bool = False) -> tuple[Path, dict]:
+def project(case: str, work: Path, *, include_phase: bool = False, include_splines: bool = False) -> tuple[Path, dict]:
     """Stage an explicitly reduced configuration using the B0 scientific inputs.
 
     Parameters
@@ -72,6 +72,9 @@ def project(case: str, work: Path, *, include_phase: bool = False) -> tuple[Path
         read-only from its parent to preserve the original relative path.
     include_phase : bool, optional
         Preserve the original analytic planetary light for the B1b projection.
+    include_splines : bool, optional
+        Preserve the declared residual model and frozen prior declarations
+        for the B2a projection.
 
     Returns
     -------
@@ -111,10 +114,12 @@ def project(case: str, work: Path, *, include_phase: bool = False) -> tuple[Path
             logger.remove(sink)
     kept = (*_SECTIONS, *(key[4:] for key in source["d_inst_model_def"] if key.startswith("IND-")))
     sections = {key: source[key] for key in kept if key in source}
-    sections.update(run_folder=str(work), data_folder=str(data), joint_priors={})
+    sections.update(run_folder=str(work), data_folder=str(data))
     if not include_phase:
         sections["phasecurve_model"] = {"b": {"do": False, "model_definitions": {}, "model4instrument": {}}}
-    sections["decorrelation_likelihood_LC"] = {"do": False, "model_definitions": {}, "order_models": []}
+    if not include_splines:
+        sections["decorrelation_likelihood_LC"] = {"do": False, "model_definitions": {}, "order_models": []}
+        sections["joint_priors"] = {}
 
     records = reference["bindings"]["parameters"]
     excluded = {name for name in records if name.startswith(("GPCH_", "GPT_"))}
@@ -132,13 +137,16 @@ def project(case: str, work: Path, *, include_phase: bool = False) -> tuple[Path
                 assignments[model] = "gaussian"
     _pin_prior_groups(sections["individual_priors"], records, excluded)
     # Legacy ignores inactive eccentricity joint refs. Omit those refs from the projection.
-    for category in sections["individual_priors"]["planets"].values():
-        for name in tuple(category):
-            if category[name].get("joint_prior_ref"):
-                del category[name]
+    if not include_splines:
+        for category in sections["individual_priors"]["planets"].values():
+            for name in tuple(category):
+                if category[name].get("joint_prior_ref"):
+                    del category[name]
 
-    stage = "B1b" if include_phase else "B1a"
+    stage = "B2a" if include_splines else ("B1b" if include_phase else "B1a")
     science = "transits, analytic phases" if include_phase else "primary transits"
+    if include_splines:
+        science += ", ordered spline settings"
     output = work / (stage.lower() + "_projected_config.py")
     output.write_text(f"# {stage} projection: {science}, calibration and Gaussian noise only.\n"
                       "from math import inf\n" + "\n".join(

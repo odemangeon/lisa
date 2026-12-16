@@ -1437,3 +1437,33 @@ The legacy generator concatenates each operation's participating datasets in the
 KI-30 changes the inter-operation order. `order_models` determines when each operation runs, independent of the order in which the user lists the light curves. Match mapping order still affects concatenation, including the treatment of tied coordinates. Representative current temperature series have 30–76 distinct coordinates among thousands of rows per visit. Both targets have unique scored timestamps within each visit. The resolver requires exact, unique positional timestamps and matching companion identities, and does not infer a different mapping from roughly matching times. The maintained fixture has unsorted and tied indicator values. Its independent replay distinguishes declared from dataset-first order and confirms exact stage, subset, detrending and source-free serial/spawn comparisons under pandas 2.3.3.
 
 The first direct check of the untouched WASP configuration resolved 45 operations and 59 free coordinates and returned a finite likelihood (`132516.97380141`) at the B0 fitted vector. Its source computes a stochastic stellar-density prior, so the direct check establishes full configuration support and a likelihood, independently of the exact B0-pinned prior. The PolarPrior declaration references two explicitly frozen eccentricity coordinates, so it contributes no free joint prior term under the existing legacy convention. Configured support still rejects active joint priors. The untouched HD configuration reports unsupported active GP prior settings.
+
+### FITPACK fit validity and diagnostics
+
+Each operation adds its corrections only after all of its observed predictions have been checked for finiteness. Nonfinite fit inputs or outputs and recognized smoothing convergence failures reject the complete proposal. Invalid row matches and impossible static fit settings fail during construction. Unexpected library exceptions and unfamiliar warning statuses propagate. The guarded calls capture SciPy 1.17.1 FITPACK warnings locally in each serial evaluator, avoiding repeated warning output during sampling.
+
+Neither production workload emitted a fit warning at its checked points. A tied-coordinate bivariate control returned FITPACK rank status `ier=-19` and an observed sum of squared residuals of `4.499715068755052` against target `4.5`. The validation accepts rank warnings only when knots, coefficients and predictions are finite and the observed objective satisfies the smoothing bound and agrees with FITPACK's value. A second real FITPACK fit returned an insufficient-storage warning and was rejected before applying any rows. Unclassified statuses, including repeated workspace requests from severely degenerate controls, remain explicit errors. The test checks subsequent valid evaluation and propagation of an injected unexpected error.
+
+Visit diagnostics retain initial and final means, every applicable correction in global order, their sum, the final observed residual and the independent normalized Gaussian score. `instrument_corrected` subtracts the polynomial and splines. `undilute` divides that result by the signed dilution and subtracts one. `undiluted_error` divides the observed uncertainty by the magnitude of dilution. An optional joint stage trace retains raw member-order residuals, centered fit-order residuals, fit status and the fitted object. `FittedSpline.predict` uses explicit indicator values, accepts interpolation within the observed univariate range or bivariate convex hull, and raises for requests outside that domain. No refit or arbitrary time-to-indicator mapping enters the prediction.
+
+### Legacy, independent and configured comparisons
+
+Fresh read-only runs of the original B0 legacy capture reproduce the original likelihood, prior, posterior and declared-order replay for all three named points on both targets. A second comparison pins the same B0 prior definitions. It holds the independent Gaussian scoring convention fixed between the emitted order and the declared order. The WASP scratch run includes all active scientific terms. The HD scratch run replaces the two GP likelihood groups with the existing visit-specific additive jitter Gaussian terms and omits the corresponding GP hyperparameters and Jeffreys priors. Both retain all spline operations and original observation arrays.
+
+At the saved fit, the WASP joint Gaussian log likelihood increases by `27.34351292` and the HD projected Gaussian log likelihood increases by `102.69224123`. The largest observed mean changes are `308.00 ppm` and `379.67 ppm`. B0's `+17.52` HD difference applies to the GP-scored model. The Gaussian projection changes the comparison density and preserves the same ordered mean correction. These fixed-point differences establish the numerical impact of execution order. B7a addresses historical inference.
+
+The probe compares original, centered and fitted residual stages with direct SciPy, checks the updated and final calibrated means, reconstructs the joint Gaussian likelihood and verifies each active marginal prior term. It repeats these checks at the B0 fitted, epoch and phase-amplitude points and at separate phase shape, planetary baseline, contamination, local calibration and jitter perturbations. On HD, for example, a 30 ppm calibration perturbation on visit 7 leaves the initial means of visits 8 and 9 identical and changes their corrected means by up to 25.82 and 13.94 ppm. All four TESS segments retain identical means. The late change follows the shared fitted spline. The fixture separately verifies that an independent univariate correction stays independent of other visits.
+
+### Reproduction
+
+Use the [R09 interpreter, pandas overlays, cache adapter and one-thread exports](#maintained-suite-references-and-reproduction). With pandas 2.3.3, the original-reference test repeats the [B0 read-only commands](#b0-production-photometry-investigation) at the verified current sources. The following commands capture B2a controlled reference comparisons, fitted-stage timing and the synthetic memory control sequentially. The output contains scalar evidence and timings. Scoring arrays remain local to the evaluator and scratch instruments.
+
+```sh
+b2a_dir=$(mktemp -d /private/tmp/lisa-b2a.XXXXXX)
+for b2a_case in wasp hd synthetic; do
+  "$r09_python" -m tests.architecture_refactoring.probe_b2a_spline \
+    "$b2a_case" "$b2a_dir/$b2a_case.json"
+done
+"$r09_python" -m tests.architecture_refactoring.benchmark_r09 \
+  --init-repeats 2 --hot-repeats 1 --batches 5 --batch-seconds .06 > "$b2a_dir/euler-b2a.json"
+```

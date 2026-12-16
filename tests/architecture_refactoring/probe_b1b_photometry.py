@@ -1,7 +1,6 @@
 """Reproduce B1b production projections and time equivalent photometric workloads."""
 
 import argparse
-from contextlib import chdir
 from dataclasses import replace
 import json
 from pathlib import Path
@@ -17,8 +16,8 @@ from lisa import Posterior
 from lisa.posterior.core.configured_posterior import ConfiguredPosterior
 from lisa.posterior.core.resolve_run import resolve_run
 
-from .probe_b0_photometry import array_summary, fingerprint, vector as legacy_vector
-from .probe_b1a_photometry import DOCS, _values, manager, physical_transit, project
+from .probe_b0_photometry import array_summary, vector as legacy_vector
+from .probe_b1a_photometry import _values, manager, physical_transit, project
 from .test_b1b_photometry import (
     _FIRST, _SECOND, _OCCULTATION_CONFIGURATION, _phase_fixture, _phase_point, _reference_batman,
 )
@@ -254,23 +253,12 @@ def _production(case: str, work: Path) -> dict:
         comparisons = {label: _compare(spec, engine, old, reference, point, reference["points"].get(label))
                        for label, point in (points | extra).items()}
 
-    provenance = json.loads((DOCS/"b0_input_manifest.json").read_text())["current"][case]
-    path = Path(provenance["configuration_path"]).expanduser()
-    with chdir(path.parent):
-        try:
-            Posterior.from_config(str(path), backend="configured")
-        except ValueError as exc:
-            rejection = str(exc).split(": ")[-1]
-            assert "active decorrelation_likelihood_LC" in rejection, rejection
-        else:
-            raise AssertionError("Original production configuration unexpectedly ran")
-    assert fingerprint(path)["sha256"] == provenance["configuration"]["sha256"]
     return {"case": case, "platform": platform.platform(), "configured_resolve_ns": resolve_ns,
             "configured_build_ns": build_ns, "legacy_resolve_ns": old_resolve_ns, "legacy_build_ns": old_build_ns,
             "observations": sum(visit.gaussian.flux.size for visit in engine._visits),
             "free_parameters": len(engine.layout.names), "phase_instances": len(spec.phases),
             "native_visibility_models": sum(len(visit.planetary._geometry) for visit in engine._visits),
-            "comparisons": comparisons, "perturbation_scope": scope, "original_rejection": rejection,
+            "comparisons": comparisons, "perturbation_scope": scope,
             "timing": timings}
 
 

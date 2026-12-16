@@ -314,5 +314,5 @@ class OrderedSpline:
         if record_corrections is not None:
             record_corrections(self.definition, corrections)
         if record is not None:
-            record(SplinePrediction(self.definition, residuals, centered, FittedSpline(fit, self._fit_coordinates, status),
-                                    corrections))
+            axes = tuple(axis.copy() for axis in self._fit_coordinates)
+            record(SplinePrediction(self.definition, residuals, centered, FittedSpline(fit, axes, status), corrections))

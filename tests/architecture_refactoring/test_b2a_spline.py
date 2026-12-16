@@ -6,16 +6,18 @@ from dataclasses import replace
 from pathlib import Path
 import pickle
 import runpy
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 import numpy as np
 
 from lisa import Posterior
+from lisa.emcee_tools.configured_exploration import explore_configured, open_configured_chain
 from lisa.posterior.core.configured_posterior import ConfiguredPosterior
 from lisa.posterior.core.likelihood.decorrelation.configured_spline import OrderedSpline, SplineDomainError
 from lisa.posterior.core.resolve_run import resolve_run
-from lisa.posterior.core.run_spec import RunSpec
+from lisa.posterior.core.run_spec import ObservationColumn, RunSpec
 from lisa.sampling.execution import build_serial_evaluator, evaluate_theta, spawn_posterior_pool
 
 from .spline_reference import replay
@@ -206,6 +208,49 @@ class OrderedSplineTests(unittest.TestCase):
                 engine.log_likelihood(theta)
         self.assertEqual(engine.with_blobs(theta), valid)
 
+    def test_native_rank_warning_and_unsatisfied_smoothing(self) -> None:
+        """Qualify a usable rank-deficient fit and a real FITPACK storage failure."""
+        with spline_fixture() as (path, _):
+            spec = resolve_run(path)
+        definition = spec.splines[-1]
+        first = spec.datasets[0]
+        count = 60
+        dataset = replace(first, columns=tuple(ObservationColumn(col.name, col.values[:count]) for col in first.columns))
+        selected = definition.matches[0].indicators
+
+        def bind(x, y, smoothing):
+            """Build a single observed group around the chosen numerical control."""
+            aux = {}
+            for identity, values in zip(selected, (x, y), strict=True):
+                original = next(row for row in spec.auxiliary if row.name == identity)
+                aux[identity] = replace(original, columns=(
+                    ObservationColumn(original.time_column, column(dataset, dataset.time_column)),
+                    ObservationColumn(original.value_column, values),
+                ))
+            return OrderedSpline(replace(definition, smoothing=smoothing), {dataset.name: dataset}, aux, {dataset.name: 0})
+
+        # Pin the start of the selected PCG64 trial so the FITPACK status
+        # remains reproducible without rerunning the exploratory search.
+        rng = np.random.default_rng(591)
+        rng.bit_generator.state = {**rng.bit_generator.state, "state": {
+            "state": 229644494468573316388724152739470170853, "inc": 31886937427809880744903127807401013945}}
+        x, y = np.round(2*rng.uniform(-1, 1, (2, count)))
+        residual = np.sin(18*x+1.3*y)+.35*rng.normal(size=count)
+        stage = bind(x, y, 4.5)
+        observed = np.zeros(count)
+        retained = []
+        stage.apply((residual,), (observed,), record=retained.append)
+        self.assertEqual(retained[0].fitted.status, "ier=-19")
+        self.assertAlmostEqual(float(np.sum((retained[0].centered_residuals-observed)**2)), 4.499715068755052)
+
+        rng = np.random.default_rng(42)
+        x, y = rng.uniform(-1, 1, (2, count))
+        rejected = bind(x, y, 1.e-10)
+        untouched = np.zeros(count)
+        with self.assertRaisesRegex(SplineDomainError, "requested smoothing"):
+            rejected.apply((rng.normal(size=count),), (untouched,))
+        np.testing.assert_array_equal(untouched, np.zeros(count))
+
     def test_spawn_without_sources(self) -> None:
         """Verify identical worker-local shared spline fitting after input deletion."""
         with spline_fixture() as (path, sections):
@@ -221,3 +266,19 @@ class OrderedSplineTests(unittest.TestCase):
             expected = [serial(point) for point in points]
             with spawn_posterior_pool(spec, workers=2, mode=mode) as pool:
                 self.assertEqual(pool.map(evaluate_theta, points), expected)
+
+    def test_bounded_emcee_smoke(self) -> None:
+        """Write and reopen a short chain using the ordinary configured explorer."""
+        with spline_fixture() as (config, _):
+            spec = resolve_run(config)
+        engine = ConfiguredPosterior(spec)
+        center = _pack(engine, named_point())
+        walkers = 2*len(center)+2
+        positions = center + np.random.default_rng(12).normal(size=(walkers, len(center)))*2e-7
+        with TemporaryDirectory() as working:
+            output = Path(working)/"splines.h5"
+            explore_configured(spec, output, positions=positions, parameter_names=engine.layout.names,
+                               seed=35, mode="blobs", nsteps=2)
+            reader = open_configured_chain(spec, output, mode="blobs")
+            self.assertEqual(reader.get_chain().shape, (2, walkers, len(center)))
+            self.assertTrue(np.isfinite(reader.get_log_prob()).all())
