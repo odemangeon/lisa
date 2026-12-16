@@ -1,0 +1,254 @@
+"""Named statistical selections and complete joint draws, independent of science engines."""
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+
+import numpy as np
+
+from .statistics import Circular, interval as credible_interval, marginal, probability
+from ..sampling.convergence import Autocorrelation, autocorrelation
+
+
+ESTIMATORS = ("marginal_mean", "marginal_median", "marginal_hdi_mean", "joint_hdr_mean",
+              "max_posterior", "max_likelihood")
+
+
+@dataclass(frozen=True)
+class SampleParameter:
+    """Canonical sample coordinate with scientific meaning and physical unit."""
+
+    name: str
+    meaning: str
+    unit: str
+
+
+@dataclass(frozen=True)
+class Selection:
+    """Run identity and zero-based, half-open committed iteration selection."""
+
+    run_id: str
+    scientific_identity: str
+    committed_steps: int
+    start: int
+    stop: int
+    thin: int
+
+
+@dataclass(frozen=True)
+class JointSamples:
+    """Sample-major parameter vectors aligned with original step and walker IDs.
+
+    Values have shape (n_samples, n_parameters) in layout order. Step and
+    walker are zero-based integer arrays with shape (n_samples,). Log
+    likelihood and log prior are None when no blobs were stored.
+    """
+
+    values: np.ndarray
+    step: np.ndarray
+    walker: np.ndarray
+    log_posterior: np.ndarray
+    log_likelihood: np.ndarray | None
+    log_prior: np.ndarray | None
+    parameters: tuple[SampleParameter, ...]
+    selection: Selection
+    seed: int | None = None
+
+    def named(self) -> dict[str, np.ndarray]:
+        """Return sample-aligned column views keyed by canonical name."""
+        return {p.name: self.values[:, slot] for slot, p in enumerate(self.parameters)}
+
+    def subset(self, indices: np.ndarray) -> "JointSamples":
+        """Select complete rows and retain their original identities and scores."""
+        return JointSamples(self.values[indices], self.step[indices], self.walker[indices],
+                            self.log_posterior[indices],
+                            None if self.log_likelihood is None else self.log_likelihood[indices],
+                            None if self.log_prior is None else self.log_prior[indices],
+                            self.parameters, self.selection, self.seed)
+
+    def to_dataframe(self):
+        """Return a pandas frame indexed by original (step, walker)."""
+        import pandas as pd
+
+        columns = self.named()
+        stats = {"log_posterior": self.log_posterior}
+        if self.log_likelihood is not None:
+            stats.update(log_likelihood=self.log_likelihood, log_prior=self.log_prior)
+        if columns.keys() & stats.keys():
+            raise ValueError("A parameter name conflicts with a statistic column.")
+        index = pd.MultiIndex.from_arrays([self.step, self.walker], names=["step", "walker"])
+        frame = pd.DataFrame(columns | stats, index=index)
+        frame.attrs["units"] = {p.name: p.unit for p in self.parameters}
+        return frame
+
+
+@dataclass(frozen=True)
+class PosteriorSelection:
+    """Named view of a stored emcee ensemble at explicitly selected iterations.
+
+    Chain coordinates have shape (step, walker, parameter) in canonical
+    order and physical units. Scores and optional blobs share the first two
+    dimensions. Draws are flattened in step-major order for inference.
+    """
+
+    chain: np.ndarray
+    log_posterior: np.ndarray
+    log_likelihood: np.ndarray | None
+    log_prior: np.ndarray | None
+    parameters: tuple[SampleParameter, ...]
+    selection: Selection
+
+    @property
+    def steps(self) -> np.ndarray:
+        """Return original zero-based committed step coordinates."""
+        return np.arange(self.selection.start, self.selection.stop, self.selection.thin)
+
+    def get_chain(self, *, flat: bool = False) -> np.ndarray:
+        """Return (step, walker, parameter) samples or a step-major 2D view."""
+        return self.chain.reshape(-1, self.chain.shape[-1]) if flat else self.chain
+
+    def named(self) -> dict[str, np.ndarray]:
+        """Return (step, walker) arrays keyed by canonical parameter name."""
+        return {p.name: self.chain[..., slot] for slot, p in enumerate(self.parameters)}
+
+    def _joint(self, indices: np.ndarray, seed: int | None = None) -> JointSamples:
+        """Gather flat indices without materializing unused coordinates."""
+        step, walker = np.divmod(indices, self.chain.shape[1])
+        selection = (step, walker)
+        return JointSamples(self.chain[selection], self.steps[step], walker,
+                            self.log_posterior[selection],
+                            None if self.log_likelihood is None else self.log_likelihood[selection],
+                            None if self.log_prior is None else self.log_prior[selection],
+                            self.parameters, self.selection, seed)
+
+    def draw_samples(self, n_samples: int, *, seed: int | None = None, replace: bool = False) -> JointSamples:
+        """Randomly select complete joint draws with NumPy's seedable generator.
+
+        The sample population is the selected step/walker grid. By default
+        each source identity is returned at most once.
+        """
+        if type(n_samples) is not int or n_samples < 1:
+            raise ValueError("n_samples must be a positive integer.")
+        if seed is not None and (type(seed) is not int or seed < 0):
+            raise ValueError("seed must be a nonnegative integer.")
+        if type(replace) is not bool:
+            raise ValueError("replace must be Boolean.")
+        rng_seed = np.random.SeedSequence(seed)
+        rng = np.random.default_rng(rng_seed)
+        return self._joint(rng.choice(self.log_posterior.size, n_samples, replace=replace), int(rng_seed.entropy))
+
+    def to_dataframe(self):
+        """Return all selected draws indexed by original (step, walker) IDs."""
+        return self._joint(np.arange(self.log_posterior.size)).to_dataframe()
+
+    def to_xarray(self):
+        """Return an xarray Dataset with step, walker and named parameter axes."""
+        import xarray as xr
+
+        dims = ("step", "walker")
+        data = {"value": (dims + ("parameter",), self.chain),
+                "log_posterior": (dims, self.log_posterior)}
+        if self.log_likelihood is not None:
+            data.update(log_likelihood=(dims, self.log_likelihood), log_prior=(dims, self.log_prior))
+        return xr.Dataset(data, coords={"step": self.steps, "walker": np.arange(self.chain.shape[1]),
+                                       "parameter": [p.name for p in self.parameters],
+                                       "unit": ("parameter", [p.unit for p in self.parameters]),
+                                       "meaning": ("parameter", [p.meaning for p in self.parameters])})
+
+    def to_arviz(self):
+        """Return InferenceData for interoperability and visualization.
+
+        ArviZ's chain axis encodes interacting ensemble walkers. Diagnostics
+        requiring independently initialized chains cannot be inferred from it.
+        """
+        import arviz as az
+        import xarray as xr
+
+        axes = ("chain", "draw")
+        coords = {"chain": np.arange(self.chain.shape[1]), "draw": self.steps}
+        attributes = {"sampling": "emcee ensemble; chain coordinate denotes an interacting walker"}
+        parameters = {p.name: (axes, self.chain[..., slot].T, {"unit": p.unit, "meaning": p.meaning})
+                      for slot, p in enumerate(self.parameters)}
+        stats = {"lp": (axes, self.log_posterior.T)}
+        if self.log_likelihood is not None:
+            stats.update(log_likelihood=(axes, self.log_likelihood.T), log_prior=(axes, self.log_prior.T))
+        return az.InferenceData(posterior=xr.Dataset(parameters, coords=coords, attrs=attributes),
+                                sample_stats=xr.Dataset(stats, coords=coords, attrs=attributes))
+
+    def diagnostics(self, *, tol: float = 50.) -> Autocorrelation:
+        """Return integrated autocorrelation time and approximate ESS when reliable."""
+        return autocorrelation(self.chain, thin=self.selection.thin, tol=tol)
+
+    def _circular(self, circular: Mapping[str, Circular] | None) -> dict[str, Circular]:
+        """Validate explicit periodic conventions against this parameter layout."""
+        domains = dict(circular or {})
+        if domains.keys() - {p.name for p in self.parameters} or any(
+                not isinstance(domain, Circular) for domain in domains.values()):
+            raise ValueError("Circular domains must map sampled parameter names to Circular records.")
+        return domains
+
+    def summary(
+        self, *, estimator: str = "median", estimator_mass: float = .03,
+        credible_levels: Sequence[float] = (.68, .997), interval: str = "hdi",
+        quantiles: tuple[float, ...] = (.16, .5, .84), circular: Mapping[str, Circular] | None = None,
+        bins: int = 64,
+    ):
+        """Summarize marginals with independently calculated absolute intervals.
+
+        Returns
+        -------
+        pandas.DataFrame
+            Per-parameter mean, standard deviation, median, narrow-HDI mean,
+            requested quantiles and estimate. Columns interval_<mass> contain
+            tuples of absolute (start, end) bounds, including disjoint regions
+            or boundary-crossing circular arcs where selected.
+        """
+        import pandas as pd
+
+        domains = self._circular(circular)
+        if estimator not in {"mean", "median", "marginal_hdi_mean"}:
+            raise ValueError(f"Unknown marginal estimator {estimator!r}.")
+        levels = tuple(probability(level) for level in credible_levels)
+        records = []
+        for parameter, values in zip(self.parameters, self.get_chain(flat=True).T, strict=True):
+            domain = domains.get(parameter.name)
+            stats = marginal(values, mass=estimator_mass, circular=domain, quantiles=quantiles)
+            intervals = {f"interval_{level}": credible_interval(values, level, method=interval,
+                                                               circular=domain, bins=bins).regions
+                         for level in levels}
+            records.append({"parameter": parameter.name, "meaning": parameter.meaning, "unit": parameter.unit,
+                            "estimate": stats[estimator], **stats, **intervals})
+        frame = pd.DataFrame.from_records(records, index="parameter")
+        frame.attrs.update(estimator=estimator, estimator_mass=estimator_mass,
+                           interval=interval, credible_levels=levels)
+        return frame
+
+    def get_estimate(self, method: str = "marginal_median", *, hdi_mass: float = .03,
+                     circular: Mapping[str, Circular] | None = None) -> np.ndarray:
+        """Return an estimator vector in canonical order and physical units.
+
+        Joint HDR mean averages the highest-ranked ceil(n * hdi_mass) sampled
+        vectors by stored log posterior, resolving ties by step/walker order.
+        The vector can cross degeneracies, fall outside support or lie between
+        modes. Density ranks depend on the sampled coordinates and do not
+        measure typicality. Sample maxima are stored draws, not optimizers.
+        """
+        domains = self._circular(circular)
+        chain = self.get_chain(flat=True)
+        if method == "max_posterior":
+            return chain[np.argmax(self.log_posterior)].copy()
+        if method == "max_likelihood":
+            if self.log_likelihood is None:
+                raise ValueError("Maximum sampled likelihood requires stored likelihood blobs.")
+            return chain[np.argmax(self.log_likelihood)].copy()
+        if method == "joint_hdr_mean":
+            count = max(1, int(np.ceil(len(chain) * probability(hdi_mass))))
+            index = np.argsort(-self.log_posterior.ravel(), kind="stable")[:count]
+            selected = chain[index]
+            return np.array([marginal(selected[:, slot], mass=hdi_mass, circular=domains.get(p.name))["mean"]
+                             for slot, p in enumerate(self.parameters)])
+        stats_key = {"marginal_mean": "mean", "marginal_median": "median",
+                     "marginal_hdi_mean": "marginal_hdi_mean"}.get(method)
+        if stats_key is None:
+            raise ValueError(f"Unknown estimate method {method!r}.")
+        return np.array([marginal(values, mass=hdi_mass, circular=domains.get(p.name))[stats_key]
+                         for p, values in zip(self.parameters, chain.T, strict=True)])

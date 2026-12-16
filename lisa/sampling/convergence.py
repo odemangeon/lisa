@@ -3,7 +3,6 @@
 from dataclasses import dataclass
 from math import isfinite
 
-from emcee.autocorr import AutocorrError, integrated_time
 import numpy as np
 
 
@@ -44,6 +43,8 @@ def autocorrelation(chain: np.ndarray, *, thin: int = 1, tol: float = 50.) -> Au
         raise ValueError("Autocorrelation requires positive finite tol and positive thin.")
     if len(chain) < 4 or np.any(np.ptp(chain, axis=0) == 0):
         return Autocorrelation(False)
+    from emcee.autocorr import AutocorrError, integrated_time
+
     try:
         # Degenerate numerical series can produce NaNs in the autocorrelation.
         with np.errstate(divide="ignore", invalid="ignore"):
