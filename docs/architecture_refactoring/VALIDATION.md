@@ -1452,6 +1452,11 @@ Fresh read-only runs of the original B0 legacy capture reproduce the original li
 
 At the saved fit, the WASP joint Gaussian log likelihood increases by `27.34351292` and the HD projected Gaussian log likelihood increases by `102.69224123`. The largest observed mean changes are `308.00 ppm` and `379.67 ppm`. B0's `+17.52` HD difference applies to the GP-scored model. The Gaussian projection changes the comparison density and preserves the same ordered mean correction. These fixed-point differences establish the numerical impact of execution order. B7a addresses historical inference.
 
+| Target | Emitted-order Gaussian log likelihood | Declared-order Gaussian log likelihood | Maximum change in mean (ppm) |
+| --- | ---: | ---: | ---: |
+| WASP-76 b | 132489.63028849 | 132516.97380141 | 308.00 |
+| HD 209458 b projection | 246265.38678688 | 246368.07902812 | 379.67 |
+
 The probe compares original, centered and fitted residual stages with direct SciPy, checks the updated and final calibrated means, reconstructs the joint Gaussian likelihood and verifies each active marginal prior term. It repeats these checks at the B0 fitted, epoch and phase-amplitude points and at separate phase shape, planetary baseline, contamination, local calibration and jitter perturbations. On HD, for example, a 30 ppm calibration perturbation on visit 7 leaves the initial means of visits 8 and 9 identical and changes their corrected means by up to 25.82 and 13.94 ppm. All four TESS segments retain identical means. The late change follows the shared fitted spline. The fixture separately verifies that an independent univariate correction stays independent of other visits.
 
 ### Reproduction
@@ -1467,3 +1472,32 @@ done
 "$r09_python" -m tests.architecture_refactoring.benchmark_r09 \
   --init-repeats 2 --hot-repeats 1 --batches 5 --batch-seconds .06 > "$b2a_dir/euler-b2a.json"
 ```
+
+### Performance and compatibility
+
+Sequential measurements used macOS ARM64, Python 3.11.11, pandas 2.3.3, NumPy 2.1.3, SciPy 1.17.1 and one native thread. Each fixed or varying series uses five batches of five evaluations. The legacy callback uses the emitted order. The independent replay uses declared order with baseline predictions from configured photometry and repeats its input preparation. The replay likelihood timing starts from prepacked physical vectors and precomputed variances. Direct stage instrumentation separately measures FITPACK construction, residual gathering, centering and warning classification, prediction, and scatter.
+
+| Projection | Configured resolve / build (ms) | First configured blobs (ms) | Configured warm scalar fixed / varying (ms) | Configured warm blobs fixed / varying (ms) | Legacy warm blobs fixed / varying (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| WASP-76 b | 1007 / 447 | 15.01 | 15.09 / 15.61 | 15.18 / 15.57 | 14.72 / 15.12 |
+| HD 209458 b | 314 / 228 | 16.42 | 17.83 / 17.05 | 16.67 / 18.35 | 17.20 / 18.31 |
+
+Varying configured likelihood calls took 15.34 ms for WASP and 16.53 ms for HD. The independent declared-order replay took 16.74 and 19.16 ms, and the legacy emitted-order likelihood took 15.02 and 17.61 ms. Varying configured means took 15.14 and 16.53 ms, visit diagnostics 15.77 and 17.63 ms, and full fitted-stage diagnostics 15.34 and 17.91 ms. The raw batches show measurement variation across the two density paths and across diagnostic calls.
+
+| Fitted-point stage | WASP-76 b (ms) | HD 209458 b (ms) |
+| --- | ---: | ---: |
+| Initial astrophysical and calibrated means | 1.181 | 1.968 |
+| Residual gathering across operations | 0.161 | 0.066 |
+| Univariate FITPACK calls | 4.044 | 4.099 |
+| Bivariate FITPACK calls | 6.752 | 7.340 |
+| Prediction across operations | 2.531 | 2.456 |
+| Scatter and dispatch | 0.188 | 0.075 |
+| Gaussian scoring | 0.206 | 0.211 |
+
+The 11-visit WASP `XY3` operation fits 14,968 rows and spent 5.16 ms in FITPACK and 0.93 ms in prediction. The three-visit HD `XYyear3` operation fits 20,614 rows and spent 7.34 and 1.26 ms in those stages. Adaptive FITPACK fitting remains the largest cost. Centering and warning checks took roughly 0.52 ms for WASP and 0.20 ms for HD. The legacy order can affect adaptive fit cost by changing the residual inputs. The independent replay times the same scientific order as the configured evaluation.
+
+The two-band timing fixture uses visibility for both bands because the legacy per-dataset emitter fails on its mixed-mask variant. The configured scientific tests retain the mixed case. Varying synthetic blob calls took 0.260 ms configured and 0.228 ms legacy. The configured synthetic worker peak RSS was about 463 MB per process on macOS, including interpreter and libraries. It covers the bounded shared-spline fixture. Production probe processes peaked at 527 MB for WASP and 597 MB for HD with both backends and diagnostic comparisons loaded. [KI-36](KNOWN_ISSUES.md#b2a-investigation-finding)
+
+The final maintained suite passed all **94 tests** with pandas 2.3.3 and 3.0.0. The source-free two-worker test matched serial scalar and blob values exactly. The bounded emcee test wrote and reopened a two-step spline-enabled chain. EulerCam A continued an older B1b HDF chain for two steps and reproduced the uninterrupted chain coordinates, log probabilities and blobs exactly. A/B/C and both B1a and B1b projections retained identical resolved digests. Corrected R15b reports under both overlays matched SHA-256 `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`. Archived R01 and R15a reproduced their approved digests `eb1ca04c79bdc6abb6bc751c3d4fd6ebfd39c3c7582707241e67ebf0f747c2fc` and `427a10968943ace7e675fd63e2f9302865ab05161cfbbe97797f0911718d358b`. [R26 reproduction](#r26-usage-and-reproduction)
+
+The spline-free B1a and B1b projection controls repeated their stored scientific comparisons and perturbation records exactly. EulerCam A/B/C varying blob medians were 37.29 / 75.24 / 74.96 µs with B2a and 37.35 / 75.73 / 75.56 µs in B1b. EulerCam A fixed scalar rose from 21.22 to 23.70 µs in the separate R09 captures. A same-process comparison of the earlier and current no-spline scoring paths measured 20.81 and 20.93 µs per fixed A blob call. The HD B1b projection's varying blobs measured 3.02 ms in the B2a capture versus 2.74 ms in the B1b report. In a ten-pair comparison using the earlier and current scoring methods on the same initial conditions, the median paired change was 0.018 ms. These follow-ups qualify the scale of the dispatch change under paired conditions. [Raw timing, parity and worker memory records](../../tests/architecture_refactoring/benchmark_results/b2a_spline_macos_arm64.json)

@@ -835,9 +835,10 @@ def resolve_run(config_path: str | Path) -> RunSpec:
     -------
     RunSpec
         Self-contained scientific inputs for Gaussian light curves with
-        primary batman transits, analytic phase functions, eclipses and
-        auxiliary indicators. Standard pickle reconstructs the records
-        independently of the configuration and observation files.
+        primary batman transits, analytic phase functions, eclipses and ordered
+        residual splines with aligned auxiliary indicators. Standard pickle
+        reconstructs these records independently of the configuration and
+        observation files.
 
     Raises
     ------

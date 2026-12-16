@@ -306,7 +306,11 @@ def _run(case: str, work: Path) -> dict:
 
 def _synthetic() -> dict:
     """Measure repeat and varying shared-operation fixture costs independently."""
-    with spline_fixture() as (path, sections):
+    # Legacy per-visit function generation can fail when an unmasked phase
+    # precedes a masked phase in a shared fit's selected visit order.
+    masks = "\nharmonic['args']['occultation'] = True\n"
+    masks += "harmonic['param_extensions']['planet']['Rrat'] = ''\n"
+    with spline_fixture(masks) as (path, sections):
         start = perf_counter_ns()
         spec = resolve_run(path)
         resolve_ns = perf_counter_ns()-start
@@ -323,7 +327,7 @@ def _synthetic() -> dict:
         measured = _measure(spec, engine, base, old, sections, (named, varied))
         points = (_theta(engine, named), _theta(engine, varied))
     with spawn_posterior_pool(spec, workers=2, mode="blobs") as pool:
-        readings = dict(pool.map(_worker_rss, points*16, chunksize=1))
+        readings = dict(pool.map_async(_worker_rss, points*16, chunksize=1).get(timeout=30))
     return {"case": "synthetic", "resolve_ns": resolve_ns, "build_ns": build_ns,
             "timing": measured, "worker_peak_rss_bytes": readings,
             "peak_process_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}
