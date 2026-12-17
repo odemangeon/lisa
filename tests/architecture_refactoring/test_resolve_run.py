@@ -15,6 +15,8 @@ import numpy as np
 import pandas as pd
 
 from lisa import Posterior
+from lisa.emcee_tools import explore
+from lisa.sampling.snapshot import read_snapshot
 from lisa.posterior.core.config_file import ConfigFile
 from lisa.posterior.core.dataset_and_instrument.dataset import Core_Dataset
 from lisa.posterior.core.resolve_run import resolve_run
@@ -55,6 +57,44 @@ class ResolveRunTests(unittest.TestCase):
         prompt = patch("builtins.input", side_effect=AssertionError("Unexpected authoring prompt"))
         self.prompt = prompt.start()
         self.addCleanup(prompt.stop)
+
+    def test_configured_folder_inputs(self) -> None:
+        """Keep science and explicit output independent of the legacy lookup folder."""
+        with _stage() as (path, _):
+            _append(path, "data_folder = 'data'")
+            expected = resolve_run(path)
+            _append(path, "from pathlib import Path\ndata_folder = Path(data_folder)\ndel run_folder")
+            original = path.read_bytes()
+            self.assertEqual(resolve_run(path), expected)
+            self.assertEqual(path.read_bytes(), original)
+
+            _append(path, "run_folder = Path('data')")
+            posterior = Posterior.from_config(path, backend="configured")
+            self.assertEqual(posterior.spec, expected)
+            output = Path.cwd() / "explicit"
+            result = explore(posterior=posterior, output_folder=output, run_name="trial", n_steps=1, seed=42)
+            self.assertEqual(result.run, output / "trial")
+            self.assertTrue((result.run / "chain.h5").is_file())
+            self.assertEqual(read_snapshot(result.run), expected)
+            self.assertFalse(Path("data/trial").exists())
+
+    def test_legacy_folder_inputs(self) -> None:
+        """Retain required legacy declarations, shared lookup state and directory validation."""
+        with _stage() as (path, options):
+            for code in ("", "from pathlib import Path\nrun_folder = Path(run_folder)\ndata_folder = Path(data_folder)"):
+                _append(path, code)
+                legacy = Posterior()
+                with manager._isolate_resolution():
+                    legacy.configure_posterior(str(path))
+                self.assertEqual(legacy.run_folder.path, options["run_folder"])
+                self.assertEqual(legacy.dataset_db.data_folder, options["data_folder"])
+                self.assertIs(legacy.model.run_folder, legacy.run_folder)
+            _append(path, "run_folder = 'missing-directory'")
+            with manager._isolate_resolution(), self.assertRaises(ValueError):
+                Posterior().configure_posterior(str(path))
+            _append(path, "del run_folder")
+            with manager._isolate_resolution(), self.assertRaisesRegex(AssertionError, "Unexpected authoring prompt"):
+                Posterior().configure_posterior(str(path))
 
     def test_scientific_configuration(self) -> None:
         """Compare every native column and active prior to the legacy loaders."""

@@ -6,7 +6,7 @@ which can be used by both the Posterior instance and the Model instance.
 """
 import runpy
 
-from os import getcwd, chdir
+from os import PathLike, chdir, fsdecode, getcwd
 
 import logging
 
@@ -69,12 +69,18 @@ class ConfigFile(object):
         -------
         dict
             Configuration namespace after removing legacy internal names.
+            Path-like data_folder and run_folder values become filesystem
+            strings. Each loader retains its own path resolution rules.
         """
         config_logger = define_config_logger(config_logger=None)
         globals_for_config = {"logger": config_logger}
         if init_globals is not None:
             globals_for_config.update(init_globals)
         dico = runpy.run_path(self.path, init_globals=globals_for_config)
+        # Keep native objects available throughout Python configuration execution.
+        for key in ("data_folder", "run_folder"):
+            if isinstance(dico.get(key), PathLike):
+                dico[key] = fsdecode(dico[key])
         for var_name in ["self", "cwd", "ff", "path_config_file", "file_path", 'default_file_content']:
             if var_name in dico:
                 dico.pop(var_name)

@@ -102,6 +102,8 @@ class _ResolutionConfig(ConfigFile):
             namespace = super()._read_configfile(init_globals={"sinkid_file_config": sink})
         finally:
             logger.remove(sink)
+        # The legacy folder hook requires this key even when no lookup is needed.
+        namespace.setdefault("run_folder", None)
         indicator_sections = tuple(
             name.removeprefix("IND-") for name in namespace.get("d_inst_model_def", {})
             if name.startswith("IND-")
