@@ -87,3 +87,7 @@ Analysis export records both the committed length at selection and the observed 
 - Broad historical chain conversion, arbitrary adaptive moves, per-walker minimization, parallel model predictions, SLURM orchestration and a backend-default change remain outside B3a. The archived legacy scientific settings and exploration files retain their existing purpose.
 
 [Detailed validation and reproduction](VALIDATION.md#b3a-scientific-persistence-and-workflow) · [Issue register](KNOWN_ISSUES.md#b3a-limitations-and-findings)
+
+## Owner review
+
+See the [investigation, runnable examples and proposed follow-up](B3A_REVIEW.md). For spline plots use native indicator values with native member corrections. For training diagnostics pair fit coordinates with centered residuals. Sampled posterior and likelihood maxima can be exceeded by a rescored constructed vector. Neither sampled maximum is an optimized solution.

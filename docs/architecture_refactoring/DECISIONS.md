@@ -91,3 +91,15 @@ B2a authorizes the configured KI-30 correction, adaptive unweighted univariate a
 ## B2a acceptance and B3a authorization
 
 The owner accepted the B2a scientific implementation and authorized the five stages of the [B3a reproducible workflow](B3A.md). The agreed design governs the exploration script, resolved persistence, exact continuation and analysis APIs. Production science and the legacy default retain their accepted contracts. Scientific corrections and B3b operational work require their own authorization.
+
+## B3a owner review directions, 2026-12-18
+
+The owner authorized investigation and planning only. B3a acceptance, production changes, scientific corrections and B3b remain separate decisions. [Findings and proposed approval sequence](B3A_REVIEW.md)
+
+- Retain executable, progressively authored Python while introducing typed records incrementally. Make dataset identity and metadata explicit independently of physical filenames. Preserve naming conventions and convenient dataset-generation helpers. Support portable paths with explicit provenance for external inputs and exported science.
+- Centralize Loguru lifecycle and retain useful configuration, exploration and analysis logs outside hot posterior calls. Keep sampler, model-backend and plotting dependencies modular and optional.
+- Preserve orbital parameterization choices and document prior measures. Keep complementary user concepts of duplicates (shared values) and param_extension (distinguishing parameter instances), with common internal identities where appropriate.
+- Extend the planned common dynamics interface toward N-body and photodynamical models. Allow multiple stars and gravitational systems without requiring one host star per planet. Retain the separately planned explicit spline knot and flexibility work.
+- Preserve strict exact continuation. Keep unthinned statistical summaries by default, explicit reproducible joint subsampling for expensive calculations and deliberate walker selection with provenance. Do not equate walker fractions with mode probabilities.
+
+[Future investigations and checks](FUTURE_DEVELOPMENTS.md#owner-review-follow-ons)
