@@ -117,3 +117,7 @@ The owner formally accepts and closes B3a-F1 at `4af29f3fd205a89c115a6da5947928f
 ## KI-46 acceptance and B3a-F2 authorization
 
 The owner accepts and closes KI-46 at `a0898f8d347ffd2b3a48fca284e7a5b13a466470`. The owner separately authorizes B3a-F2 for strict resume diagnostics, a spawn preflight for missing main-module spec, and executable launch guidance. Preserve the existing compatibility criteria, idempotent target check, exact state validation and rescoring, source and snapshot formats, and spawn strategy. Restrict changes to diagnostics and launcher preflight. Use temporary runs for qualification. B3a-F3–F5, B2b and B3b require separate authorization.
+
+## B3a-F2 acceptance and B3a-F3 authorization
+
+The owner accepts and closes B3a-F2 at `03e789d86cc04477883b75c3c1212de97a343065`. KI-43 and KI-44 are resolved within F2 scope. Retain the RadVel import side effect, repeated IPython %run limitation, limitations of native thread-pool inspection and strict source compatibility in the documentation. The owner authorizes B3a-F3 only for explicit per-parameter provisional/qualified autocorrelation diagnostics and cumulative diagnostic history. Use the existing length criterion, sample identities, fixed discard/thin and interval conventions. Preserve the aggregate diagnostic, automatic stopping, statistical and scientific contracts and persistence formats. Keep all existing walkers. B3a-F4, F5 and B3b require separate authorization.
