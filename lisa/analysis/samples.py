@@ -2,10 +2,12 @@
 
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
+from typing import Literal
 
 import numpy as np
 
 from .statistics import Circular, interval as credible_interval, marginal, probability
+from .convergence import ConvergenceHistory, ConvergenceReport, parameter_report, prefix_history
 from ..sampling.convergence import Autocorrelation, autocorrelation
 
 
@@ -177,6 +179,83 @@ class PosteriorSelection:
     def diagnostics(self, *, tol: float = 50.) -> Autocorrelation:
         """Return integrated autocorrelation time and approximate ESS when reliable."""
         return autocorrelation(self.chain, thin=self.selection.thin, tol=tol)
+
+    def parameter_diagnostics(self, *, tol: float = 50.) -> ConvergenceReport:
+        """Report qualified, provisional and unavailable autocorrelation estimates.
+
+        Parameters
+        ----------
+        tol : float, optional
+            Positive finite minimum retained length/tau ratio. Uses the same
+            criterion as diagnostics and the emcee walker-averaged estimator.
+
+        Returns
+        -------
+        ConvergenceReport
+            One row per canonical free parameter, with tau in retained and
+            original steps, approximate ESS, projected extra original steps,
+            qualification status and affected original walker IDs.
+
+        Notes
+        -----
+        This explicit analysis operation keeps all walkers. Provisional
+        estimates are excluded from automatic stopping. ESS is approximate
+        for interacting ensemble walkers. The projection assumes a stable
+        estimate and the same retained spacing. A length-qualified estimate
+        alone cannot establish convergence or stationarity.
+        """
+        return parameter_report(self, tol=tol)
+
+    def diagnostic_history(
+        self, *, stops: Sequence[int] | None = None, every: int | None = None, tol: float = 50.,
+        credible_levels: Sequence[float] = (.68, .997),
+        interval: Literal["hdi", "eti", "multimodal"] = "hdi",
+        circular: Mapping[str, Circular] | None = None, bins: int = 64,
+    ) -> ConvergenceHistory:
+        """Calculate cumulative prefix diagnostics and empirical marginal summaries.
+
+        Parameters
+        ----------
+        stops : sequence of int or None, optional
+            Increasing exclusive original committed step endpoints, within
+            this selection. Each endpoint must add at least one retained row.
+        every : int or None, optional
+            Evaluate every this many retained steps per walker, including the
+            full selection at the end. Specify exactly one of stops or every.
+        tol : float, optional
+            Minimum retained length/tau ratio for the per-parameter report.
+        credible_levels : sequence of float, optional
+            Requested probability masses in (0, 1].
+        interval : {'hdi', 'eti', 'multimodal'}, optional
+            Existing empirical credible interval convention.
+        circular : mapping of str to Circular or None, optional
+            Explicit periodic domains for marginal medians and intervals.
+            Autocorrelation uses the stored sampled coordinates.
+        bins : int, optional
+            Histogram bin count for multimodal credible intervals.
+
+        Returns
+        -------
+        ConvergenceHistory
+            Parent selection, summary settings and numerical prefix records
+            in order. All retain the same discard, thin and walker IDs.
+
+        Raises
+        ------
+        ValueError
+            For invalid endpoints, frequency, threshold or interval settings.
+
+        Notes
+        -----
+        Prefixes use views of the already-read chain. FFTs and marginal
+        calculations are repeated for each prefix, so choose a suitable
+        frequency for long chains. Invalid nonfinite marginals have no
+        median or interval. Finite short or constant marginals still have
+        descriptive summaries. The result is independent of scientific
+        reconstruction and plotting.
+        """
+        return prefix_history(self, stops=stops, every=every, tol=tol, credible_levels=credible_levels,
+                              interval_method=interval, circular=self._circular(circular), bins=bins)
 
     def _circular(self, circular: Mapping[str, Circular] | None) -> dict[str, Circular]:
         """Validate explicit periodic conventions against this parameter layout."""

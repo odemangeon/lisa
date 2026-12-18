@@ -48,7 +48,7 @@ Ordinary Ctrl-C during a proposal abandons it, and Ctrl-C during a normal HDF co
 
 ## Statistical conventions
 
-`open_run` pins run identity without constructing its science. Posterior selection is zero-based and half-open, with its first retained step at `discard`. Default thinning is one. Random subsampling is a separate operation which draws full joint vectors and returns original step/walker coordinates. Exports keep the natural-log posterior and optional total likelihood and prior aligned. ArviZ's chain axis represents interacting walkers. The autocorrelation diagnostic uses emcee's walker-averaged autocorrelation and only reports estimates that meet the length requirement.
+`open_run` pins run identity without constructing its science. Posterior selection is zero-based and half-open, with its first retained step at `discard`. Default thinning is one. Random subsampling is a separate operation which draws full joint vectors and returns original step/walker coordinates. Exports keep the natural-log posterior and optional total likelihood and prior aligned. ArviZ's chain axis represents interacting walkers. The conservative aggregate autocorrelation diagnostic uses emcee's walker-averaged autocorrelation and only reports estimates that meet the length requirement. The explicit [per-parameter diagnostic and cumulative prefix history](B3A_CONVERGENCE.md) expose provisional estimates, reasons for unavailable estimates, marginal summary evolution and original step coordinates.
 
 The median is the default point estimate. The narrow marginal HDI mean averages samples in the shortest interval containing the requested empirical mass (3% by default). HDIs and ETIs report absolute bounds independently of the point estimate. The multimodal option estimates a histogram HDR, includes bins tied at its density threshold, and returns separate regions. Supply each periodic domain explicitly. Circular arcs can cross the origin; circular ETIs use a mean-centered branch. The joint HDR mean averages the highest stored-density fraction of joint draws. Stable ties follow step/walker order. Constructed vectors can leave the fitted support. Comparison records scientific rescoring, differences and an empirical rank within the selected sample. It has no automatic typicality or convergence verdict.
 
@@ -96,6 +96,6 @@ Analysis export records both the committed length at selection and the observed 
 
 ## Owner review
 
-B3a-F1 was accepted and closed at `4af29f3fd205a89c115a6da5947928f65fe42c33`. KI-42 is resolved. KI-46 was accepted and closed at `a0898f8d347ffd2b3a48fca284e7a5b13a466470`.
+B3a-F1 was accepted and closed at `4af29f3fd205a89c115a6da5947928f65fe42c33`. KI-42 is resolved. KI-46 was accepted and closed at `a0898f8d347ffd2b3a48fca284e7a5b13a466470`. B3a-F2 was accepted and closed at `03e789d86cc04477883b75c3c1212de97a343065`. KI-43 and KI-44 are resolved within their authorized scope.
 
 See the [investigation, runnable examples and approved roadmap](B3A_REVIEW.md). For spline plots use native indicator values with native member corrections. For training diagnostics pair fit coordinates with centered residuals. Sampled posterior and likelihood maxima can be exceeded by a rescored constructed vector. Neither sampled maximum is an optimized solution.

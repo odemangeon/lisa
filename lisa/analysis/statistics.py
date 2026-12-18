@@ -173,6 +173,26 @@ def interval(values: np.ndarray, mass: float, *, method: Literal["hdi", "eti", "
     return Interval(mass, method, ((float(bounds[0]), float(bounds[1])),))
 
 
+def marginal_median(values: np.ndarray, *, circular: Circular | None = None) -> float:
+    """Return the median in the same convention as marginal, without other summaries.
+
+    Parameters
+    ----------
+    values : ndarray, shape (n_samples,)
+        Nonempty finite marginal samples in the parameter's physical units.
+    circular : Circular or None, optional
+        Unwrap on the circular mean branch before computing the median.
+
+    Returns
+    -------
+    float
+        Median in physical units, wrapped to the declared periodic domain
+        when applicable.
+    """
+    median = float(np.median(_unwrapped(_values(values), circular)))
+    return float(circular.wrap(median)) if circular is not None else median
+
+
 def marginal(values: np.ndarray, *, mass: float = .03, circular: Circular | None = None,
              quantiles: tuple[float, ...] = (.16, .5, .84)) -> dict:
     """Return mean, standard deviation, median, quantiles and narrow-HDI mean.

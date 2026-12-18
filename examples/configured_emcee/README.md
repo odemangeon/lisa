@@ -110,3 +110,7 @@ export PYTHONPATH="/absolute/path/to/lisa-original${PYTHONPATH:+:$PYTHONPATH}"
 Restore any original local Python edits in the separate checkout. Repeat the environment inspection above to verify the imported source path, full source digest, numerical settings and checked dependencies/runtime. Then use the guarded continuation script with the original run path and saved environment. Preserve the existing run directory and provenance records. The exact state and last-ensemble rescoring checks still apply.
 
 Statistical reading remains available independently through `lisa.analysis.open_run` and the existing notebook, even when the current LISA source is incompatible with exact continuation. A new exploration using a changed scientific source can be started separately with a new run name and the supported initialization interface.
+
+## Convergence progress
+
+For analysis between continuation sessions, reread the committed selection and use the explicit per-parameter diagnostic and cumulative prefix history. The [convergence guide](../../docs/architecture_refactoring/B3A_CONVERGENCE.md) contains numerical examples, original step coordinates, qualification reasons and interval conventions.

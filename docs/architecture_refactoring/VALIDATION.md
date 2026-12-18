@@ -1699,3 +1699,59 @@ The pre-existing nine-step split-versus-uninterrupted test now extends the seria
 **Reference gate.** Corrected R15b reports on both pandas overlays and archived R01/R15a reports matched byte for byte using the established F1/KI-46 commands. Their SHA-256 digests are respectively `ea029370095614cddd4cc52038ac3b109b092179b06dbea540e7ca99da287be8`, `eb1ca04c79bdc6abb6bc751c3d4fd6ebfd39c3c7582707241e67ebf0f747c2fc` and `427a10968943ace7e675fd63e2f9302865ab05161cfbbe97797f0911718d358b`.
 
 Final foreground `python -m unittest discover -v -s tests/architecture_refactoring -t .` passed **122 tests on pandas 2.3.3 and 122 on pandas 3.0.0** (138.592 s for each), including the explicit guarded-script worker-count assertion and existing exact serial and spawn continuation checks. The optional threadpoolctl example executed its unavailable-package message. All existing solver, sampling, convergence and persistence policies retain their qualification boundaries. No owner's existing exploration directory was used for a write or migration.
+
+### B3a-F3 parameter convergence and history
+
+The owner accepted F2 at `03e789d86cc04477883b75c3c1212de97a343065`, resolved KI-43 and KI-44 within their authorized diagnostic and launcher scope, and authorized F3 only. Acceptance and intake are recorded in `e7cef79`. The maintained baseline was 122 tests on each overlay. Production changes are confined to analysis. The aggregate routine in sampling/convergence.py, the exploration stopping monitor and all scientific, persistence and compatibility implementations retain the accepted behavior.
+
+**Statistical contract.** The opt-in report uses emcee 3.1.6's walker-averaged autocorrelation on each stored-coordinate column with its default window rule. On AutocorrError it recovers the current estimate, validates a finite positive tau and applies the same retained length criterion N ≥ tol × tau. The one-parameter failure policy identifies any nonfinite sample and any finite constant walker series, retaining original walker IDs. Fewer than four retained steps makes tau unavailable, with constant-series IDs still available when at least two rows exist. Nonfinite samples take precedence. No rows or walkers are dropped. Approximate ESS and the additional-step projection use the formulas approved in B3A_REVIEW.md. A positive tau below one can yield ESS larger than the total number of draws. The projection is conditional on stable tau and spacing, and length qualification does not establish convergence.
+
+The [public API and executable guide](B3A_CONVERGENCE.md) document report types, canonical metadata, original step coordinates and prefix endpoints. History holds a pinned selection and summarization settings, slices the already-loaded chain at increasing cumulative endpoints and calculates finite marginal medians with the existing linear/circular convention and intervals via the existing interval routines. Nonfinite marginals have unavailable summaries. Finite short or constant marginals still have descriptive summaries. The median-only operation avoids calculating unrelated marginal summaries. Each prefix consumes a view, with one parameter flattened for the marginal calculations and only summary records retained. Frequency is expressed in retained steps, with the final full selection included. Explicit endpoints are exclusive original committed steps within the parent selection.
+
+**Deterministic regression cases.** Six new tests in [test_b3a_convergence.py](../../tests/architecture_refactoring/test_b3a_convergence.py) cover:
+- A seeded independent series and stationary AR(1) control with nontrivial discard and thinning. Compare directly to emcee's unqualified estimates, and check original units, ESS, projection, names, slots and the aggregate result before/after the new reporting operation. With a lower qualifying tolerance the legacy aggregate and the per-parameter quantities match exactly.
+- Mixed independent, constant, nonfinite and nonpositive-tau columns. Identify exact original walker IDs, including constant and nonfinite walkers in the same marginal, without losing the unrelated valid estimate. The real alternating control has a nonpositive tau.
+- One-, two- and three-step prefixes without calling the estimator, explicit nonfinite/nonpositive estimator returns and propagation of an unexpected native exception.
+- Fixed discard/thin history with irregular original stop coordinates and regular retained frequency. Compare to independent equivalent selections, direct emcee estimates and the original marginal/interval routines for ETI, HDI and multimodal regions, including an explicit periodic domain and a late nonfinite value. Check prefix counts and coordinates, final included prefix and stable metadata.
+- Invalid threshold, endpoint, frequency and interval requests.
+- An actual eight-step configured EulerCam run with a deliberately stringent aggregate stopping criterion. All eight aggregate checks were unqualified, the requested length was committed, and the chain, scores, blobs, acceptance and final random state matched a separate run with identical seed and no stopping monitor. Patched analysis reporting entry points failed if called inside sampling. A separate interpreter blocked batman, RadVel and Matplotlib and reopened the stored statistics after the original fixture directory was removed. It verified the per-parameter report and cumulative prefix history, with byte-identical run files across reading.
+
+The focused command `python -m unittest -v tests.architecture_refactoring.test_b3a_convergence tests.architecture_refactoring.test_b3a_statistics` passed 11 tests in 2.437 s on pandas 2.3.3.
+
+**Representative outputs.** The seeded synthetic control uses four walkers, an independent Gaussian series and an AR(1) series with coefficient 0.99 and stationary initial variance. Discard 13 original steps and retain every third row before exclusive stop 2040 of 2048 committed steps. This leaves 676 retained steps per walker, 2704 joint rows and h=3. The aggregate at tol=50 is unavailable. The opt-in report gives:
+
+| Parameter | Status | Tau retained | Tau original | N/tau | Approx. ESS | Projected extra original steps |
+|---|---|---:|---:|---:|---:|---:|
+| white | qualified | 1.023128 | 3.069385 | 660.7188 | 2642.88 | 0 |
+| slow | provisional | 43.514528 | 130.543585 | 15.5350 | 62.14 | 4500 |
+
+Prefix history at retained frequency 225, with a 68% equal-tailed interval, illustrates the change in the slow parameter's estimates. The slow estimate is provisional at every displayed endpoint.
+
+| Exclusive stop | Last original step | Retained steps/walker | Joint rows | Slow N/tau | Slow median | Slow 68% ETI |
+|---:|---:|---:|---:|---:|---:|---|
+| 688 | 685 | 225 | 900 | 12.9158 | -1.5960 | [-7.7522, 4.4458] |
+| 1363 | 1360 | 450 | 1800 | 18.2331 | -1.2079 | [-7.7824, 5.3011] |
+| 2038 | 2035 | 675 | 2700 | 15.5012 | -0.1620 | [-7.6833, 6.5047] |
+| 2040 | 2038 | 676 | 2704 | 15.5350 | -0.1620 | [-7.6754, 6.5019] |
+
+Reproduce the synthetic data from the maintained fixture using the qualified environment. The reports display all parameters, with the full selection identity and numerical fields available as records.
+
+```python
+from tests.architecture_refactoring.test_b3a_convergence import _mixed_selection
+
+posterior = _mixed_selection()
+for row in posterior.parameter_diagnostics().parameters:
+    print(row.name, row.status, row.tau_retained, row.tau_original,
+          row.n_over_tau, row.effective_samples, row.projected_additional_steps)
+for prefix in posterior.diagnostic_history(every=225, credible_levels=(.68,), interval="eti").prefixes:
+    slow = prefix.report.parameters[1]
+    print(prefix.report.selection.stop, prefix.last_step, prefix.retained_steps,
+          prefix.retained_samples, slow.n_over_tau, prefix.medians[1],
+          prefix.credible_intervals[1][0].regions)
+```
+
+**Persisted WASP qualification input.** Used isolated temporary copies of the archived reviewed full run (3 steps × 118 walkers × 59 parameters) and the earlier qualified split run (4 × 118 × 59). Both opened successfully through open_run despite their earlier source revisions. For the reviewed full run all 59 marginals reported insufficient steps, with 28 constant walkers identified in the first limb-darkening parameter across three steps. For the four-step split, the first three prefixes were insufficient and all 59 became constant-series status at the fourth step. The first parameter A_LDC_ldc1 identified 17 such walkers, including original IDs 1, 9 and 10. Its four-step median was -0.0397987355 and 68% HDI was [-0.0397994439, -0.0397974098]. Marginal summaries are descriptive and the qualification chains are too short for inference. Both copies had byte-identical contents across the reads. The two Python example blocks in B3A_CONVERGENCE.md also ran against a temporary copy of the reviewed full run, blocking batman, RadVel and Matplotlib imports and checking that the configured scientific engine was not imported. No original owner chain was extended or modified. Long-chain numerical examples above are controlled synthetic data.
+
+**Performance observation.** After the maintained suites, measured a separate seeded 4096-step, 16-walker, 12-parameter float64 synthetic chain (6 MiB of sample coordinates) with the qualified single-thread local numerical environment. Six columns were independent and six used AR(1) coefficient 0.97. After warming, one diagnostic report had a median wall time of 0.0350 s (three repeats 0.0344, 0.0350, 0.0355 s). Four cumulative prefixes at retained frequency 1024 with a single 68% HDI had a median of 0.1566 s (0.1566, 0.1588, 0.1565 s). The measurement is in-memory and includes report construction and marginal intervals. It is not a scaling prediction for a 20,000-step production ensemble. The history cost grows with the sum of prefix FFTs and marginal sorting operations. No repeated disk reading, scientific evaluation, simultaneous sampler reads or full posterior model reconstruction is required.
+
+**Final regression gate.** Foreground `python -m unittest discover -v -s tests/architecture_refactoring -t .` passed **128 tests on pandas 2.3.3 and 128 on pandas 3.0.0**, each in 139.916 s on the qualified local macOS ARM64 interpreter (Python 3.11.11, NumPy 2.1.3, SciPy 1.17.1). Corrected R15b reports on both overlays and archived R01/R15a outputs matched the accepted reference reports byte for byte using the established F1/KI-46/F2 reproduction commands. Source digests change when the new analysis code is installed under the existing strict continuation contract. The original source remains required for exact extension of earlier runs.
