@@ -1,6 +1,6 @@
 # B3a scientific owner review, 18 December 2026
 
-The two-season WASP-76 b review found exploration, continuation and reconstruction useful. The main gaps are interpretation, discoverability and diagnostics. This is an investigation and proposal only. The legacy backend remains the default. [Measurements and reproduction](VALIDATION.md#b3a-owner-review-investigation) · [Current contract](B3A.md)
+The two-season WASP-76 b review found exploration, continuation and reconstruction useful. The main gaps are interpretation, discoverability and diagnostics. The owner accepted this investigation and closed B3a on 2026-12-18. See the [approved roadmap](#approval-plan-and-gates) and [B3a-F1 alignment reference](B3A_SPLINES.md). The legacy backend remains the default. [Measurements and reproduction](VALIDATION.md#b3a-owner-review-investigation) · [Current contract](B3A.md)
 
 ## Spline alignment verdict
 
@@ -137,14 +137,14 @@ Propose small functions accepting supplied axes where practical and returning (f
 
 ## Approval plan and gates
 
-Each row requires separate approval. Stop after the selected row for evidence and review.
+The owner approved this priority order on 2026-12-18. Only B3a-F1 has implementation authorization. Each later task requires separate authorization and review.
 
-| Priority | Bounded deliverable | Acceptance check |
+| Task | Bounded deliverable | Acceptance check |
 |---|---|---|
-| 1 | Alignment reference, regression fixtures and both single-vector error messages | Native ties, reversed rows and shared univariate/bivariate membership reproduce direct corrections, scores and subset views. Both errors give valid routes. |
-| 2 | Strict compatibility differences, launcher preflight and environment recipe | Missing versus changed values, hashes, same-source continuation, guarded spawn, absent versus null spec and unchanged files on rejection. No gate changes. |
-| 3 | Opt-in provisional diagnostic table and prefix history | Mixed long/short, constant and invalid series, thinned units, stable IDs and unchanged stopping behavior. |
-| 4 | Explicit walker subset and replay provenance | Reordered noncontiguous IDs survive blobs, exports, subsampling and reconstruction. Reject duplicate/out-of-range IDs. |
-| 5 | Guide, lightweight plots and revised example notebook | Execute headlessly on a small and shared case, verify plotted row values, knot metadata, warning paths, single display and optional imports. |
+| B3a-F1 | Alignment reference, regression fixtures and both single-vector error messages | Native ties, reversed rows and shared univariate/bivariate membership reproduce direct corrections, scores and subset views. Both errors give valid routes. |
+| B3a-F2 | Strict compatibility differences, launcher preflight and environment recipe | Missing versus changed values, hashes, same-source continuation, guarded spawn, absent versus null spec and unchanged files on rejection. No gate changes. |
+| B3a-F3 | Opt-in provisional diagnostic table and prefix history | Mixed long/short, constant and invalid series, thinned units, stable IDs and unchanged stopping behavior. |
+| B3a-F4 | Explicit walker subset and replay provenance | Reordered noncontiguous IDs survive blobs, exports, subsampling and reconstruction. Reject duplicate/out-of-range IDs. |
+| B3a-F5 | Guide, lightweight plots and revised example notebook | Execute headlessly on a small and shared case, verify plotted row values, knot metadata, warning paths, single display and optional imports. |
 
-**Recommendation.** No demonstrated scientific or persistence defect blocks B3a. Review the alignment note before acceptance and prioritize rows 1–2 for users. Owner acceptance remains pending. B3b can open only after B3a.1–2 acceptance and separate authorization. Establish a reproducible launch environment, recorded thread settings versus actual native pools, strict resume and guarded spawn before declaring operational readiness. Local M3 timings cannot qualify scheduler, filesystem or recovery behavior. Plotting, expanded statistical reports and new derived science need not delay that work.
+**Disposition.** B3a is accepted and closed. B3b requires separate authorization. Establish a reproducible launch environment, recorded thread settings versus actual native pools, strict resume and guarded spawn before declaring operational readiness. Local M3 timings cannot qualify scheduler, filesystem or recovery behavior. Plotting, expanded statistical reports and new derived science need not delay that work.

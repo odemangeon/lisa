@@ -79,8 +79,16 @@ class FittedSpline:
     """Diagnostic access to a fit and the domain of its input axes.
 
     The retained SciPy object belongs to a single diagnostic evaluation.
-    Coordinates are the training axes, aligned with the fit-order residuals.
-    Axis units come from the corresponding auxiliary records.
+    Pair the training axes with SplinePrediction.centered_residuals.
+    Use predict on native axes to recover a member's stored corrections.
+
+    Attributes
+    ----------
+    coordinates : tuple of ndarray
+        One sorted axis or two paired axes in concatenated member order.
+        Each has shape (n_training_rows,) in the auxiliary record's units.
+    status : str or None
+        Retained fit diagnostic, if any.
     """
 
     _spline: UnivariateSpline | SmoothBivariateSpline
@@ -141,10 +149,25 @@ class FittedSpline:
 class SplinePrediction:
     """One diagnostic stage from a joint ordered evaluation.
 
-    Residuals are normalized observed flux before centering, concatenated
-    in the declared member order. Corrections follow the same member
-    order as the definition; each array retains its visit's native rows.
-    The fitted spline's coordinates use numerical fit order.
+    Attributes
+    ----------
+    definition : SplineSpec
+        The ordered matches identify each light curve and its indicator
+        axes. Member lengths can differ, even in a shared fit.
+    residuals : ndarray, shape (n_training_rows,)
+        Observed flux minus the entering mean, including earlier stages,
+        concatenated in match order with native rows within each visit.
+    centered_residuals : ndarray, shape (n_training_rows,)
+        Residuals in numerical fit order minus one global mean. Univariate
+        fits sort all rows together by indicator, retaining ties. Bivariate
+        fits keep paired coordinates in concatenated native order.
+    fitted : FittedSpline
+        Fit and training coordinates aligned with centered_residuals.
+    corrections : tuple of ndarray
+        Additive normalized flux per match in native observation order.
+        Subtract each array from its corresponding segment of residuals
+        to obtain the residual leaving this operation. Plot against the
+        original indicator columns, even for a single univariate visit.
     """
 
     definition: SplineSpec

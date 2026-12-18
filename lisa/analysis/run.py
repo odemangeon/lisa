@@ -81,7 +81,16 @@ class ExplorationRun:
 
     @property
     def observations(self) -> dict:
-        """Return scored and auxiliary observation records keyed by dataset identity."""
+        """Return scored and auxiliary records in native observation order.
+
+        Returns
+        -------
+        dict
+            Records keyed by dataset identity. For a spline match, look up
+            each name in `match.indicators` and select the column whose name
+            equals the record's `value_column`. Its values align row by row
+            with the light curve named by `match.dataset`.
+        """
         return {dataset.name: dataset for dataset in (*self.spec.datasets, *self.spec.auxiliary)}
 
     @cached_property
@@ -204,6 +213,21 @@ class ExplorationRun:
         -------
         ObservedPrediction or PredictionBatch
             Aligned diagnostics for one vector or selected arrays per sample.
+
+        Raises
+        ------
+        ValueError
+            For invalid dataset selection, components with a single vector
+            or fitted traces with a batch.
+
+        Notes
+        -----
+        With `include_splines=True`, inspect `result.splines` in operation
+        order. Match `stage.corrections[j]` to the native indicator columns
+        in `run.observations` named by `stage.definition.matches[j]`.
+        Pair `stage.fitted.coordinates` with `stage.centered_residuals` in
+        fit order. Shared stages retain all members even for one returned
+        visit. See docs/architecture_refactoring/B3A_SPLINES.md for plots.
         """
         records = {record.name: record for record in self.spec.datasets}
         names = tuple(records) if datasets is None else tuple(datasets)
@@ -211,7 +235,11 @@ class ExplorationRun:
             raise ValueError("Select distinct scored datasets for predictions.")
         if not isinstance(theta, JointSamples):
             if components is not None:
-                raise ValueError("Component selection applies to batch predictions.")
+                raise ValueError(
+                    "predict: for one parameter vector, omit components and inspect "
+                    "result.visit(dataset).model.mean. For multiple samples, pass JointSamples as theta "
+                    "from run.get_posterior().draw_samples(n_samples, seed=42) with components."
+                )
             return self._observed(np.asarray(theta, dtype=np.float64), names, include_splines=include_splines)
         if include_splines:
             raise ValueError("Fitted spline traces are available for one vector at a time.")
@@ -256,12 +284,22 @@ class ExplorationRun:
         AstrophysicalPrediction or PredictionBatch
             Zero-centered normalized astrophysical flux. No indicator or
             observation arrays are needed for arbitrary-time prediction.
+
+        Raises
+        ------
+        ValueError
+            If components are requested for a single vector. Omit them to
+            inspect the structured grid or supply JointSamples for a batch.
         """
         from ..posterior.core.photometric_grid import AstrophysicalGrid
 
         if not isinstance(theta, JointSamples):
             if components is not None:
-                raise ValueError("Component selection applies to batch predictions.")
+                raise ValueError(
+                    "predict_astrophysical: for one parameter vector, omit components and inspect "
+                    "grid.total. For multiple samples, pass JointSamples as theta "
+                    "from run.get_posterior().draw_samples(n_samples, seed=42) with components."
+                )
             return AstrophysicalGrid(self.spec, dataset, time).predict(np.asarray(theta, dtype=np.float64))
         self._require_selection(theta)
         request = _components(("astrophysical",) if components is None else components)

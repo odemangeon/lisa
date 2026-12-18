@@ -68,7 +68,18 @@ class ObservedVisit:
 
 @dataclass(frozen=True)
 class ObservedPrediction:
-    """Owned observed-grid contributions and optional full ordered spline trace."""
+    """Owned predictions for selected visits and optional joint fit diagnostics.
+
+    Attributes
+    ----------
+    visits : tuple of ObservedVisit
+        Native rows for each requested light curve. The model exposes
+        named spline_corrections and their sum as cumulative_spline.
+    splines : tuple of SplinePrediction
+        All fitted operations in execution order when requested, otherwise
+        empty. Use definition.matches to identify members, including visits
+        outside the display subset. See docs/architecture_refactoring/B3A_SPLINES.md.
+    """
 
     visits: tuple[ObservedVisit, ...]
     splines: tuple["SplinePrediction", ...] = ()

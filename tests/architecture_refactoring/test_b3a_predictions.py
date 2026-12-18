@@ -14,8 +14,26 @@ from lisa.posterior.core.likelihood.decorrelation.configured_spline import Order
 from lisa.posterior.core.photometric_grid import AstrophysicalGrid
 from lisa.posterior.exoplanet.model.gravgroup.configured_occultation import BatmanVisibility
 
+from .spline_reference import replay
 from .test_b1b_photometry import _FIRST, _pack, _phase_fixture, _phase_point
-from .test_b2a_spline import named_point, spline_fixture
+from .test_b2a_spline import inputs, named_point, spline_fixture
+
+
+def _spline_overrides(names: tuple[str, ...], center: np.ndarray) -> dict[str, dict[str, float]]:
+    """Initialize the synthetic spline runs near the qualified physical point.
+
+    Parameters
+    ----------
+    names, center : tuple of str, ndarray of shape (n_free,)
+        Canonical names and matching values in physical units.
+
+    Returns
+    -------
+    dict
+        Narrow Gaussian initialization settings keyed by parameter name.
+    """
+    return {name: {"mu": value, "sigma": max(min(abs(value)*.01, .00001), 1e-8)}
+            for name, value in zip(names, center, strict=True)}
 
 
 class PredictionTests(unittest.TestCase):
@@ -27,10 +45,8 @@ class PredictionTests(unittest.TestCase):
             configured = Posterior.from_config(config, backend="configured")
             point = named_point()
             center = _pack(configured, point)
-            overrides = {name: {"mu": value, "sigma": max(min(abs(value)*.01, .00001), 1e-8)}
-                         for name, value in zip(configured.layout.names, center, strict=True)}
             saved = explore(posterior=configured, output_folder=output, run_name="spline", n_steps=2,
-                            seed=7, initialization_overrides=overrides)
+                            seed=7, initialization_overrides=_spline_overrides(configured.layout.names, center))
             run = open_run(saved.run)
             first = run.spec.datasets[0].name
             complete = run.predict(center)
@@ -58,6 +74,13 @@ class PredictionTests(unittest.TestCase):
             self.assertTrue(np.isfinite(stage.fitted.predict(*(axis[:3] for axis in stage.fitted.coordinates))).all())
             with self.assertRaisesRegex(ValueError, "domain"):
                 stage.fitted.predict(*(np.array([1000.]) for axis in stage.fitted.coordinates))
+
+            # Each single-vector error must identify both valid access routes.
+            observed_hint = r"omit components.*visit\(dataset\)\.model\.mean.*JointSamples.*draw_samples"
+            with self.assertRaisesRegex(ValueError, observed_hint):
+                run.predict(center, components=["mean"])
+            with self.assertRaisesRegex(ValueError, r"omit components.*grid\.total.*JointSamples.*draw_samples"):
+                run.predict_astrophysical(center, dataset=first, time=visit.time, components=["astrophysical"])
 
             joint = run.get_posterior().draw_samples(5, seed=3)
             batch = run.predict(joint, datasets=[first], components=["mean", "astrophysical_observation"])
@@ -99,6 +122,82 @@ class PredictionTests(unittest.TestCase):
             wrong = ExternalInput(external.values, external.unit, external.provenance, joint.step, joint.walker+1)
             with self.assertRaisesRegex(ValueError, "step/walker"):
                 run.derive_orbit(joint, dataset=first, external={"stellar_radius": wrong})
+
+    def test_native_rows_and_shared_training_order(self) -> None:
+        """Expose the mixed-order plot trap and replay unequal, tied, nonchronological visits."""
+        # Keep R0 local, then train R1 and XY jointly in reverse visit order.
+        extra = """
+decorrelation_likelihood_LC['model_definitions']['R1']['match datasets'].update(
+    uni(0)['match datasets'])
+"""
+        with TemporaryDirectory() as output, spline_fixture(extra) as (config, sections):
+            for name in sections["l_dataset"]:
+                path = Path(sections["data_folder"]) / name
+                header, *rows = path.read_text().splitlines()
+                # Move the first row to the end of every companion and light curve.
+                path.write_text("\n".join([header, *rows[1:], rows[0]]) + "\n")
+            engine = Posterior.from_config(config, backend="configured")
+            theta = _pack(engine, named_point())
+            saved = explore(posterior=engine, output_folder=output, run_name="aligned", n_steps=1,
+                            seed=7, initialization_overrides=_spline_overrides(engine.layout.names, theta))
+            run = open_run(saved.run)
+            flux, axes = inputs(run.spec)
+            first, second = flux
+            complete = run.predict(theta)
+            subset = run.predict(theta, datasets=[first], include_splines=True)
+            self.assertEqual(len(subset.visits), 1)
+            visit = subset.visit(first)
+            self.assertLess(visit.time[-1], visit.time[0])
+            np.testing.assert_array_equal(visit.observation, flux[first])
+            self.assertEqual([len(flux[first]), len(flux[second])], [61, 73])
+            baseline = {key: complete.visit(key).model.initial_mean for key in flux}
+            expected, stages = replay(baseline, flux, axes, sections["decorrelation_likelihood_LC"])
+
+            local, shared, xy, _ = subset.splines
+            x = axes[local.definition.matches[0].indicators[0]]
+            sorted_x, = local.fitted.coordinates
+            correction, = local.corrections
+            # As in T0, grouping native corrections by fit-order temperatures
+            # invents dispersion. Grouping by the original indicator removes it.
+            fit_values = local.fitted.predict(sorted_x)
+            np.testing.assert_array_equal(fit_values, correction[np.argsort(x)])
+            tied = np.diff(sorted_x) == 0
+            self.assertGreater(np.max(np.abs(np.diff(correction)[tied])), 1e-6)
+            for value in np.unique(x):
+                self.assertEqual(np.ptp(correction[x == value]), 0.)
+            for stage in (shared, xy):
+                self.assertEqual([m.dataset for m in stage.definition.matches], [second, first])
+            other = axes[shared.definition.matches[0].indicators[0]]
+            self.assertGreater(np.intersect1d(x, other).size, 0)
+
+            for stage in subset.splines:
+                raw, centered, _, updates = stages[stage.definition.name]
+                np.testing.assert_array_equal(stage.residuals, raw)
+                np.testing.assert_array_equal(stage.centered_residuals, centered)
+                members = stage.definition.matches
+                for index, training in enumerate(stage.fitted.coordinates):
+                    native = np.concatenate([axes[m.indicators[index]] for m in members])
+                    if len(stage.definition.degrees) == 1:
+                        native = np.sort(native)
+                    np.testing.assert_array_equal(training, native)
+                for match, actual in zip(members, stage.corrections, strict=True):
+                    native_axes = tuple(axes[key] for key in match.indicators)
+                    np.testing.assert_array_equal(stage.fitted.predict(*native_axes), actual)
+                    np.testing.assert_array_equal(actual, updates[match.dataset])
+                    model = complete.visit(match.dataset).model
+                    captured = next(c.flux for c in model.spline_corrections if c.operation == stage.definition.name)
+                    np.testing.assert_array_equal(actual, captured)
+
+            np.testing.assert_array_equal(visit.model.mean, expected[first])
+            score = 0.
+            for record, mean in zip(run.spec.datasets, engine.mean(theta), strict=True):
+                key = record.name
+                np.testing.assert_array_equal(mean, expected[key])
+                np.testing.assert_array_equal(complete.visit(key).model.mean, expected[key])
+                sigma = complete.visit(key).model.effective_error
+                residual = flux[key] - expected[key]
+                score -= .5 * np.sum((residual / sigma)**2 + np.log(2 * np.pi * sigma**2))
+            self.assertAlmostEqual(engine.log_likelihood(theta), score, places=10)
 
     def test_arbitrary_grid_product_exposure(self) -> None:
         """Reproduce native observed-grid exposure integration on a new grid."""

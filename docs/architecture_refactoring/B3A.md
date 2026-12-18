@@ -1,6 +1,6 @@
 # B3a reproducible exploration and analysis
 
-B2a is accepted at scientific checkpoint `2f4d3a4` and documentation checkpoint `07ec212`. The owner authorizes B3a for the configured backend. The legacy backend remains the default. The current two-season WASP-76 b configuration, observations and historical scripts and notebook remain archival inputs to qualification.
+B2a is accepted at scientific checkpoint `2f4d3a4` and documentation checkpoint `07ec212`. The owner accepted and closed B3a.1–B3a.5 and accepted the investigation conclusions on 2026-12-18 within the documented configured scope. The legacy backend remains the default. The current two-season WASP-76 b configuration, observations and historical scripts and notebook remain archival inputs to qualification.
 
 ## Implementation stages
 
@@ -12,7 +12,7 @@ B2a is accepted at scientific checkpoint `2f4d3a4` and documentation checkpoint 
 | B3a.4 | Reuse configured photometry, inverse calibration, ordered shared fits and orbital conversions. Qualify observed and user-supplied grids, component batch retention, deterministic model bands, and numerical selection of actual joint samples. |
 | B3a.5 | Add editable examples, named reproducible analysis export, production-config controls and timings. Preserve the dual-pandas suites, corrected R15b and archived references. |
 
-After owner acceptance of B3a.1 and B3a.2, B3b can begin independently from B3a.3–B3a.5. B3b must qualify the Linux/Deucalion environment, scheduler allocation and termination, shared/scratch filesystem and recovery, and resource limits before production sampling. Full release also requires the completed analysis workflow.
+B3b now meets its B3a acceptance prerequisite and still requires separate authorization. B3b must qualify the Linux/Deucalion environment, scheduler allocation and termination, shared/scratch filesystem and recovery, and resource limits before production sampling. Full release also requires the completed analysis workflow.
 
 ## Historical workflow
 
@@ -50,6 +50,8 @@ The median is the default point estimate. The narrow marginal HDI mean averages 
 
 ## Scientific arrays
 
+See [Spline alignment and diagnostic plots](B3A_SPLINES.md) for executable examples using native rows, fit coordinates and shared stages.
+
 `run.predict` exposes the B2a forward mean, component identities, residuals, observations, reported and effective errors, corrected observations and optionally fitted stages from the same joint evaluation. Subset presentation does not alter fit membership. Fitted spline interpolation takes explicit native indicator coordinates within its fitted domain.
 
 `run.predict_astrophysical` binds to the dataset's bandpass and exposure convention on the supplied time grid in days. The two phase exposure modes retain their existing meanings, including averaging the intrinsic-times-visible product in product mode. Intrinsic-only batch selections can skip building transit and visibility models. For individual components use tuples like `("phase_intrinsic", star, planet, model)`, `("phase_visible", star, planet, model)` or `("spline", operation)`. Batch arrays preserve actual joint sample identities. Their deterministic model bands omit observation noise. Representative samples minimize a weighted squared discrepancy on the selected component grid.
@@ -83,11 +85,11 @@ Analysis export records both the committed length at selection and the observed 
 
 - Statistical reads need the HDF group and resolved metadata. Loading observations verifies the embedded archive. Scientific predictions use the installed configured models and their native libraries. Exact resume additionally requires the recorded source and local numerical compatibility, and exact rescoring of the stored ensemble.
 - The current WASP Python source uses unseeded Monte Carlo draws for two prior definitions. The qualification seeds this existing source externally. Sampler seeds control initialization and emcee separately from Python configuration execution. Reconstructing an existing exploration uses its frozen values.
-- The B3b gate can open independently once the owner accepts the B3a.1–B3a.2 checkpoints. Remaining work includes the Linux/Deucalion environment, scheduler allocation and termination, spawn resource limits and the real HDF/filesystem recovery boundary. Full release also requires owner acceptance of the analysis workflow.
+- B3b remains unqualified. Remaining work includes the Linux/Deucalion environment, scheduler allocation and termination, spawn resource limits and the real HDF/filesystem recovery boundary. The analysis workflow acceptance requirement is met.
 - Broad historical chain conversion, arbitrary adaptive moves, per-walker minimization, parallel model predictions, SLURM orchestration and a backend-default change remain outside B3a. The archived legacy scientific settings and exploration files retain their existing purpose.
 
 [Detailed validation and reproduction](VALIDATION.md#b3a-scientific-persistence-and-workflow) · [Issue register](KNOWN_ISSUES.md#b3a-limitations-and-findings)
 
 ## Owner review
 
-See the [investigation, runnable examples and proposed follow-up](B3A_REVIEW.md). For spline plots use native indicator values with native member corrections. For training diagnostics pair fit coordinates with centered residuals. Sampled posterior and likelihood maxima can be exceeded by a rescored constructed vector. Neither sampled maximum is an optimized solution.
+See the [investigation, runnable examples and approved roadmap](B3A_REVIEW.md). For spline plots use native indicator values with native member corrections. For training diagnostics pair fit coordinates with centered residuals. Sampled posterior and likelihood maxima can be exceeded by a rescored constructed vector. Neither sampled maximum is an optimized solution.
