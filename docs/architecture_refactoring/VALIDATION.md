@@ -1618,3 +1618,56 @@ On local macOS ARM64, Python 3.11.11, from `7ccac65`, the production AST matched
 **KI-46.** A preliminary one-step seed-7 run of the new synthetic fixture without initialization overrides reached the SciPy 1.17.1 univariate maxit warning during walker placement in R1. The univariate message in _fitpack2.py:53 begins “The maximal number of iterations”, while the bivariate text at line 1161 and LISA's case-sensitive prefix begin “the maximal number of iterations”. The resulting unexpected-warning RuntimeError aborts initialization. The accepted B2a policy distinguishes recognized smoothing failures from unexpected statuses. No failure handling was changed. The maintained alignment test shares the existing narrow initialization around named_point and checks that fixed vector independently of sampling. Broad-prior robustness needs a separate decision and test.
 
 Final foreground `python -m unittest discover -v -s tests/architecture_refactoring -t .` passed **114 tests on pandas 2.3.3 and 114 on pandas 3.0.0**, including exact serial/spawn continuation. Existing optional hash warnings and legacy generator diagnostics did not fail the suites.
+
+### KI-46 FITPACK maximum-iteration warning
+
+Owner authorization followed acceptance of F1 at `4af29f3fd205a89c115a6da5947928f65fe42c33`. The accepted B2a policy distinguishes recognized proposal-dependent numerical failures (negative-infinity likelihood), invalid static inputs and unexpected errors (explicit exceptions), and qualified bivariate rank warnings (subject to all existing finite-output and objective checks). See [decisions](DECISIONS.md#b1a-authorization-and-milestone-b-scientific-decisions) and [B2a validity](#fitpack-fit-validity-and-diagnostics).
+
+**Reproduction.** Used the qualified local macOS ARM64 environment, Python 3.11.11, NumPy 2.1.3, SciPy 1.17.1, pandas 2.3.3 and the established single-thread settings. Repeat the F1 two-visit fixture with shared R1, reverse member order and the first row moved to the end of each light curve and companion indicator. The original seed-7 one-step exploration uses prior-only initialization, default walker count (96 for 24 free parameters) and default placement budget. On F1 it aborted on draw 29, following ten nonfinite-posterior rejections. Instrumenting the classifier without altering its result identified R1, univariate, UserWarning, from the actual SciPy fit. Its message begins `The maximal number of iterations maxit`. The exception was an unexpected spline warning RuntimeError. No run was published.
+
+To repeat the experiment, run the following in a fresh scratch context with the [qualified environment](#maintained-suite-references-and-reproduction). It is the same setup as the F1 alignment regression without the narrow initialization overrides.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from lisa import Posterior
+from lisa.emcee_tools import explore
+from tests.architecture_refactoring.test_b2a_spline import spline_fixture
+
+extra = """
+decorrelation_likelihood_LC['model_definitions']['R1']['match datasets'].update(
+    uni(0)['match datasets'])
+"""
+with TemporaryDirectory() as output, spline_fixture(extra) as (config, sections):
+    for name in sections["l_dataset"]:
+        path = Path(sections["data_folder"]) / name
+        header, *rows = path.read_text().splitlines()
+        path.write_text("\n".join([header, *rows[1:], rows[0]]) + "\n")
+    engine = Posterior.from_config(config, backend="configured")
+    result = explore(posterior=engine, output_folder=output,
+                     run_name="aligned", n_steps=1, seed=7)
+    print(result)
+```
+
+**Warning audit and correction.** Reviewed the installed SciPy 1.17.1 `interpolate/_fitpack2.py` curfit and surfit status dictionaries (lines 39–69 and 1150–1185) and the constructors' warning dispatch. The table gives the observed classification with the correction. Each status text was also passed through the classifier with its documented UserWarning category.
+
+| Status | Univariate curfit | Bivariate surfit | LISA disposition |
+|---|---|---|---|
+| 1 · Storage exhausted | Same existing prefix | Same existing prefix | Reject |
+| 2 · Impossible smoothing result | Same existing prefix | Same existing prefix | Reject |
+| 3 · Iteration limit | Uppercase `The` | Lowercase `the` | Reject both after KI-46 |
+| 4 and 5 · No more knots | — | Same existing prefix | Reject |
+| 10 · Error on entry | Unclassified | Unclassified | Explicit exception |
+| Rank deficiency | — | Text for -3 and numeric negative statuses below -2 | Existing conditional rank acceptance |
+
+There were no other analogous capitalization or prefix mismatches among the recognized messages. Unknown positive statuses such as a repeated workspace request, unrecognized messages and other warning categories remain explicit errors. The accepted bivariate rank validation remains unchanged. Added only the uppercase maximum-iteration prefix to the existing tuple. The classifier still requires UserWarning, and a matching message raises SplineDomainError before evaluating or applying the returned approximation. The existing scalar, blob and per-visit likelihood paths translate this error to negative infinity. Initialization counts the resulting nonfinite posterior and redraws subject to its existing attempt budget. Unexpected exceptions still propagate.
+
+**Regression checks.** Added three deterministic tests in [test_b2a_spline.py](../../tests/architecture_refactoring/test_b2a_spline.py). Both complete documented warning messages are emitted at the respective SciPy constructor boundaries with an unusable fit sentinel. Verify no correction evaluation, no mean mutation and no recorded diagnostic for a rejected fit. Check likelihood, scalar posterior, strict and ordinary blob paths, per-visit terms and diagnostic exceptions. A bounded all-failed initialization counts rejected posteriors and exhausts its budget. A single failed candidate is replaced while every valid row, posterior score and likelihood/prior blob retains exact identity. Unknown UserWarning messages and a matching message with the wrong category propagate in posterior evaluation and initialization. The pre-correction regression run failed the two univariate subcases and passed the remaining subcases. Existing tests also exercise actual bivariate rank/storage warnings, unexpected native exceptions, and successful recovery.
+
+**Native broad-prior repetition.** With the correction, the same seed-7 exploration placed 96 walkers in 170 draws. All 74 rejections were nonfinite posteriors, including ten native R1 iteration-limit warnings. It then evaluated 96 sampling proposals (55 prior and two posterior rejections) and committed one step with shape (1, 96, 24) and finite stored posterior values. No maximum-iteration warning occurred during that sampling step. Deterministic constructor tests exercise posterior rejection for both variants independently of the distribution of sampling proposals. This result is a bounded synthetic experiment.
+
+**Successful-fit parity.** Before and after the correction, the F1 fixture's valid named point had identical float64 posterior, likelihood and prior `(-8223.874761027695, -8241.345022940253, 17.470261912558005)`, both mean arrays and all six operation/member correction arrays byte for byte. Also reconstructed step 0, walker 0 of the archived WASP B3a snapshot using the archived F1 source and the corrected checkout. The scores were `(132896.3726483885, 132518.65960773136, 377.71304065712695)` in both. The digest of shapes, dtypes and contiguous bytes of scores, final means, all 45 stages' raw and centered residuals, fit coordinates and 56 member corrections matched exactly (`758ddc193052a0fb7cedb91224799a7cf01303b74f3fc7a075951f134cd05132`). The source digest changes under the existing exact-continuation policy.
+
+The focused command `python -m unittest -v tests.architecture_refactoring.test_b2a_spline tests.architecture_refactoring.test_b3a_predictions tests.architecture_refactoring.test_configured_initialization` passed 21 tests in 24.147 s under pandas 2.3.3. The corrected R15b reports on both qualified overlays and archived R01/R15a reports matched the accepted reference outputs byte for byte, using the reference commands in [B3a-F1 validation](#b3a-f1-spline-alignment).
+
+Final foreground `python -m unittest discover -v -s tests/architecture_refactoring -t .` passed **117 tests on pandas 2.3.3 and 117 on pandas 3.0.0** (130.758 s and 130.757 s). The reproduction example above was executed directly from this documentation and produced `committed_steps=1, stopping_reason='requested_steps'` on the corrected checkout. The maintained suites retained the existing exact serial/spawn continuation checks.

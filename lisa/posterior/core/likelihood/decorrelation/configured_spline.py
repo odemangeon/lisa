@@ -180,6 +180,8 @@ class SplinePrediction:
 _RANK_STATUS = re.compile(r"ier=-[0-9]+\Z")
 _REJECTION_MESSAGES = (
     "The required storage space exceeds", "A theoretically impossible result",
+    # FITPACK's curfit and surfit messages capitalize the iteration limit differently.
+    "The maximal number of iterations",
     "the maximal number of iterations", "No more knots can be added",
 )
 

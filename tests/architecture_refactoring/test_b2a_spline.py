@@ -8,12 +8,15 @@ import pickle
 import runpy
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+import warnings
 
 import numpy as np
 
 from lisa import Posterior
 from lisa.emcee_tools.configured_exploration import explore_configured, open_configured_chain
+from lisa.emcee_tools.configured_initialization import initialize_walkers
+from lisa.posterior.core.likelihood.decorrelation import configured_spline
 from lisa.posterior.core.configured_posterior import ConfiguredPosterior
 from lisa.posterior.core.likelihood.decorrelation.configured_spline import OrderedSpline, SplineDomainError
 from lisa.posterior.core.resolve_run import resolve_run
@@ -96,6 +99,25 @@ def inputs(spec: RunSpec) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]
     """Extract native independent oracle flux and indicator arrays."""
     return ({d.name: column(d, d.flux_column) for d in spec.datasets},
             {a.name: column(a, a.value_column) for a in spec.auxiliary})
+
+
+# SciPy 1.17.1 uses different capitalization and line breaks in curfit and surfit.
+# Induce the documented warnings at the constructor boundary without relying on
+# an unstable numerical search for an iteration-limit failure.
+_MAXIT_WARNINGS = (
+    (0, "UnivariateSpline", """
+The maximal number of iterations maxit (set to 20 by the program)
+allowed for finding a smoothing spline with fp=s has been reached: s
+too small.
+There is an approximation returned but the corresponding weighted sum
+of squared residuals does not satisfy the condition abs(fp-s)/s < tol."""),
+    (2, "SmoothBivariateSpline", """
+the maximal number of iterations maxit (set to 20 by the program)
+allowed for finding a smoothing spline with fp=s has been reached:
+s too small.
+Weighted sum of squared residuals does not satisfy abs(fp-s)/s < tol.
+Try increasing maxit by passing it as a keyword argument."""),
+)
 
 
 class OrderedSplineTests(unittest.TestCase):
@@ -207,6 +229,115 @@ class OrderedSplineTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "unexpected"):
                 engine.log_likelihood(theta)
         self.assertEqual(engine.with_blobs(theta), valid)
+
+    def test_maximum_iteration_warnings_reject_proposals(self) -> None:
+        """Reject both FITPACK iteration failures before any correction or scoring."""
+        with spline_fixture() as (path, _):
+            spec = resolve_run(path)
+        for index, constructor, message in _MAXIT_WARNINGS:
+            with self.subTest(constructor=constructor):
+                definition = spec.splines[index]
+                engine = ConfiguredPosterior(replace(spec, splines=(definition,)))
+                theta = _pack(engine, named_point())
+                valid = engine.with_blobs(theta)
+                self.assertTrue(np.isfinite(valid).all())
+                means = engine._initial_means(theta)
+                original = tuple(mean.copy() for mean in means)
+                rejected_fit = Mock()
+                trace = Mock()
+                corrections = Mock()
+
+                def failed_fit(*args, **kwargs):
+                    """Emulate the FITPACK warning and unusable returned approximation."""
+                    warnings.warn(message, UserWarning)
+                    return rejected_fit
+
+                with patch.object(configured_spline, constructor, side_effect=failed_fit):
+                    with self.assertRaisesRegex(SplineDomainError, "requested smoothing"):
+                        engine._splines[0].apply(engine._fluxes, means, record=trace,
+                                                 record_corrections=corrections)
+                    for mean, before in zip(means, original, strict=True):
+                        np.testing.assert_array_equal(mean, before)
+                    trace.assert_not_called()
+                    corrections.assert_not_called()
+                    self.assertEqual(engine.log_likelihood(theta), -np.inf)
+                    self.assertEqual(engine(theta), -np.inf)
+                    for strict in (False, True):
+                        self.assertEqual(engine.with_blobs(theta, strict_native_errors=strict),
+                                         (-np.inf, -np.inf, valid[2]))
+                    self.assertEqual(set(engine.likelihood_terms(theta).values()), {-np.inf})
+                    with self.assertRaisesRegex(SplineDomainError, "requested smoothing"):
+                        engine.predict(theta)
+                    count = 2 * len(theta)
+                    with patch.object(engine.prior, "sample", return_value=np.tile(theta, (count, 1))):
+                        with self.assertRaisesRegex(
+                            ValueError, f"accepted 0/{count}.*nonfinite posterior: {count}"
+                        ):
+                            initialize_walkers(engine, nwalkers=count, rng=np.random.default_rng(7),
+                                               max_attempts=count, mode="blobs")
+                rejected_fit.assert_not_called()
+                self.assertEqual(engine.with_blobs(theta), valid)
+
+    def test_maximum_iteration_warnings_redraw_candidates(self) -> None:
+        """Replace one warned candidate and retain the other valid rows and scores."""
+        with spline_fixture() as (path, _):
+            spec = resolve_run(path)
+        for index, constructor, message in _MAXIT_WARNINGS:
+            with self.subTest(constructor=constructor):
+                engine = ConfiguredPosterior(replace(spec, splines=(spec.splines[index],)))
+                theta = _pack(engine, named_point())
+                count = 2 * len(theta) + 2
+                positions = theta + np.random.default_rng(12).normal(size=(count, len(theta))) * 2e-7
+                valid = np.array([engine.with_blobs(row) for row in positions])
+                self.assertTrue(np.isfinite(valid).all())
+                real_fit = getattr(configured_spline, constructor)
+                rejected_fit = Mock()
+                first = True
+
+                def fail_once(*args, **kwargs):
+                    """Warn for the first candidate and use actual FITPACK for replacements."""
+                    nonlocal first
+                    if first:
+                        first = False
+                        warnings.warn(message, UserWarning)
+                        return rejected_fit
+                    return real_fit(*args, **kwargs)
+
+                with (patch.object(configured_spline, constructor, side_effect=fail_once),
+                      patch.object(engine.prior, "sample", side_effect=[positions, positions[:1]]) as draw):
+                    state = initialize_walkers(engine, nwalkers=count, rng=np.random.default_rng(7),
+                                               max_attempts=count+1, mode="blobs", require_distinct=True)
+                order = np.r_[1:count, 0]
+                self.assertEqual([call.args[1] for call in draw.call_args_list], [count, 1])
+                np.testing.assert_array_equal(state.coords, positions[order])
+                np.testing.assert_array_equal(state.log_prob, valid[order, 0])
+                np.testing.assert_array_equal(state.blobs["log_likelihood"], valid[order, 1])
+                np.testing.assert_array_equal(state.blobs["log_prior"], valid[order, 2])
+                rejected_fit.assert_not_called()
+
+    def test_unexpected_fitpack_warnings_propagate(self) -> None:
+        """Preserve explicit errors for unknown messages and warning categories."""
+        with spline_fixture() as (path, _):
+            spec = resolve_run(path)
+        for index, constructor, maxit in _MAXIT_WARNINGS:
+            engine = ConfiguredPosterior(replace(spec, splines=(spec.splines[index],)))
+            theta = _pack(engine, named_point())
+            count = 2 * len(theta)
+            for message, category in (("Unclassified FITPACK status", UserWarning), (maxit, RuntimeWarning)):
+                with self.subTest(constructor=constructor, category=category):
+                    def unexpected_fit(*args, **kwargs):
+                        """Emit a warning outside the accepted rejection classification."""
+                        warnings.warn(message, category)
+                        return Mock()
+
+                    with patch.object(configured_spline, constructor, side_effect=unexpected_fit):
+                        diagnostic = rf"unexpected spline warning \({category.__name__}\)"
+                        with self.assertRaisesRegex(RuntimeError, diagnostic):
+                            engine(theta)
+                        with patch.object(engine.prior, "sample", return_value=np.tile(theta, (count, 1))):
+                            with self.assertRaisesRegex(RuntimeError, diagnostic):
+                                initialize_walkers(engine, nwalkers=count, rng=np.random.default_rng(7),
+                                                   max_attempts=count)
 
     def test_native_rank_warning_and_unsatisfied_smoothing(self) -> None:
         """Qualify a usable rank-deficient fit and a real FITPACK storage failure."""
