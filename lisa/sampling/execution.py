@@ -10,6 +10,7 @@ from numbers import Integral
 import os
 from queue import Empty
 import signal
+import sys
 from threading import current_thread, main_thread
 from time import monotonic
 from traceback import format_exc
@@ -28,6 +29,24 @@ _worker_evaluator: Evaluator | None = None
 
 class WorkerInitializationError(RuntimeError):
     """Report a failed or incomplete spawn-pool startup to its owner."""
+
+
+def check_spawn_launcher() -> None:
+    """Preflight the main module when a spawn pool is required.
+
+    Raises
+    ------
+    RuntimeError
+        If the main module lacks __spec__, as can occur on repeated IPython
+        %run. An ordinary script has __spec__ set to None and is valid.
+    """
+    if not hasattr(sys.modules.get("__main__"), "__spec__"):
+        raise RuntimeError(
+            "Cannot start spawn multiprocessing because __main__.__spec__ is missing. "
+            "Put the exploration or resume call inside an if __name__ == '__main__' guard "
+            "and launch the script in a fresh interpreter with python script.py. "
+            "From IPython, import sys and use !{sys.executable} script.py instead of %run."
+        )
 
 
 def build_serial_evaluator(spec: RunSpec, *, mode: EvaluationMode = "scalar") -> Evaluator:
@@ -157,6 +176,8 @@ def spawn_posterior_pool(
     ------
     ValueError
         If the process count, mode, timeout or parent layout is invalid.
+    RuntimeError
+        If the launcher lacks the main module attribute required by spawn.
     WorkerInitializationError
         If a worker reports failure, publishes different free-parameter
         metadata or readiness exceeds the configured deadline.
@@ -180,6 +201,7 @@ def spawn_posterior_pool(
         raise ValueError(f"Unknown posterior mode {mode!r}. Expected 'scalar' or 'blobs'.")
     if not isfinite(startup_timeout) or startup_timeout <= 0:
         raise ValueError("startup_timeout must be positive and finite.")
+    check_spawn_launcher()
     expected = ParameterLayout(spec.parameters).free_parameters
     context = mp.get_context("spawn")
     deadline = monotonic() + startup_timeout

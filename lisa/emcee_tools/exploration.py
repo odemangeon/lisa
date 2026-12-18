@@ -25,7 +25,7 @@ from .move_settings import decode_moves, encode_moves
 from .transfer import last_ensemble, source_ensemble
 from ..posterior.core.configured_posterior import ConfiguredPosterior
 from ..sampling.convergence import autocorrelation
-from ..sampling.execution import evaluate_theta, spawn_posterior_pool
+from ..sampling.execution import check_spawn_launcher, evaluate_theta, spawn_posterior_pool
 from ..sampling.provenance import digest_file, software_environment
 from ..sampling.run_directory import (
     BLOBS_DTYPE, EXPLORATION_SCHEMA, bind_hdf, defer_interrupt, publish_directory, read_run_records, run_lock,
@@ -131,16 +131,88 @@ def _validate_execution(startup_timeout: float, batch_timeout: float,
         raise ValueError("Provide Boolean progress and an optional Convergence rule.")
 
 
-def _compatible_environment(saved: dict, current: dict) -> None:
-    """Require the qualified source and numerical environment for exact continuation."""
+_MISSING = object()
+
+
+def _environment_value(value: object, *, bounded: bool = False) -> str:
+    """Render a recorded value, distinguishing an absent key from JSON null."""
+    if value is _MISSING:
+        return "<missing>"
+    rendered = canonical_json(value).decode("utf-8")
+    if bounded and len(rendered) > 240:
+        return f"{rendered[:160]}... ({len(rendered)} characters; truncated) ...{rendered[-40:]}"
+    return rendered
+
+
+def _environment_differences(field: str, saved: object, current: object, *,
+                             bounded: bool = False) -> Iterator[str]:
+    """Describe unequal JSON fields at their most specific shared mapping level."""
+    if saved == current:
+        return
+    if isinstance(saved, dict) and isinstance(current, dict):
+        for key in sorted(saved.keys() | current.keys()):
+            yield from _environment_differences(
+                f"{field}.{key}", saved.get(key, _MISSING), current.get(key, _MISSING), bounded=bounded,
+            )
+    else:
+        yield (f"  {field} saved={_environment_value(saved, bounded=bounded)} "
+               f"current={_environment_value(current, bounded=bounded)}")
+
+
+def _compatible_environment(saved: dict, current: dict, *, run: Path) -> None:
+    """Require the qualified source and numerical environment for exact continuation.
+
+    Parameters
+    ----------
+    saved, current : dict
+        Originating and current JSON-compatible software environment records.
+    run : Path
+        Directory of the reserved exploration being checked, for diagnostics.
+
+    Raises
+    ------
+    ValueError
+        If any checked field differs, with saved and current values and
+        recovery guidance. Native runtime values and detail count are bounded.
+
+    Notes
+    -----
+    Preserve the existing equality tests, including their treatment of absent
+    saved scalar fields via dict.get. The missing-value marker is used only
+    for presentation. Git revision and dirty state are informational.
+    """
     keys = ("source_sha256", "python", "python_abi", "platform", "architecture", "byteorder",
             "numerical_settings", "native_runtime")
-    changed = [key for key in keys if saved.get(key) != current[key]]
+    changed = []
+    for key in keys:
+        if saved.get(key) != current[key]:
+            details = list(_environment_differences(key, saved.get(key, _MISSING), current[key],
+                                                    bounded=key == "native_runtime"))
+            if key == "native_runtime" and len(details) > 24:
+                details = details[:24] + [f"  native_runtime: {len(details) - 24} further differences omitted."]
+            changed.extend(details)
     for name in ("numpy", "scipy", "batman-package", "emcee", "h5py", "astropy"):
         if saved.get("dependencies", {}).get(name) != current["dependencies"][name]:
-            changed.append(name)
+            changed.extend(_environment_differences(f"dependencies.{name}",
+                                                    saved.get("dependencies", {}).get(name, _MISSING),
+                                                    current["dependencies"][name]))
     if changed:
-        raise ValueError(f"Unknown numerical compatibility for exact continuation: {', '.join(changed)}.")
+        context = [
+            f"  {key} saved={_environment_value(saved.get(key, _MISSING))} "
+            f"current={_environment_value(current.get(key, _MISSING))}"
+            for key in ("git_revision", "git_dirty")
+        ]
+        raise ValueError("\n".join([
+            f"Unknown numerical compatibility for exact continuation of {run}.",
+            "Mismatched checked fields:", *changed,
+            "Git provenance (context only):", *context,
+            "No sampling steps were appended.",
+            "Inspect environment.json in the run directory and reproduce the saved Python, "
+            "platform, dependency versions and native runtime. Set or unset recorded numerical "
+            "environment variables before Python imports. For a source digest mismatch, use a "
+            "separate checkout with the exact original LISA Python files, including local edits. "
+            "Verify the source digest and preserve the original run records.",
+        ]))
 
 
 def _rng_state(values: tuple) -> tuple:
@@ -339,6 +411,8 @@ def explore(
     ------
     ValueError
         If scientific placement or settings are incompatible.
+    RuntimeError
+        If multiprocessing is requested and the launcher lacks __main__.__spec__.
     FileExistsError
         If the destination is reserved or exists without overwrite permission.
     """
@@ -360,6 +434,8 @@ def explore(
     schedule = decode_moves(move_records, walkers, ndim)
     if emcee_version != "3.1.6":
         raise ValueError(f"emcee {emcee_version} is outside the qualified move and continuation contract (3.1.6).")
+    if workers:
+        check_spawn_launcher()
     parent = Path(output_folder).expanduser().resolve()
     parent.mkdir(parents=True, exist_ok=True)
     run = parent / safe_name(run_name)
@@ -473,6 +549,8 @@ def resume(
     ------
     ValueError
         If persisted science, sampler state, settings or compatibility fail.
+    RuntimeError
+        If extension requires multiprocessing and the launcher lacks __main__.__spec__.
     FileExistsError
         If another process has the run reservation.
     """
@@ -498,7 +576,9 @@ def resume(
             return ExplorationResult(path, committed, "target_already_met")
         steps = n_steps if n_steps is not None else target_steps - committed
         environment = software_environment()
-        _compatible_environment(saved_environment, environment)
+        _compatible_environment(saved_environment, environment, run=path)
+        if workers:
+            check_spawn_launcher()
         moves = decode_moves(record["moves"], record["n_walkers"], record["n_dim"])
         settings, _ = _sample_settings(None, record["sample_settings"])
         if settings != record["sample_settings"]:

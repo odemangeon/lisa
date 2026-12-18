@@ -36,6 +36,10 @@ For transfer, match exact canonical free names, meanings and units and check pha
 
 Continuation presently requires the recorded platform/ABI, relevant dependency versions, numerical settings and LISA Python source digest, along with exact rescoring of the stored last ensemble. It then uses stored scores, blobs and MT19937 state. A run interrupted before its first commit can use its verified evaluated initial ensemble. The recorded environment does not establish full native-library equivalence, and exact last-ensemble rescoring is a local compatibility check rather than a global equivalence proof.
 
+### Launch and compatibility diagnostics
+
+Follow the [reproducible launch and recovery instructions](../../examples/configured_emcee/README.md#launch-and-continue-in-a-reproducible-environment) for guarded exploration and separate continuation scripts, pre-import numerical settings and IPython subprocess execution. B3a-F2 reports all mismatched checked environment fields with saved/current values and run location. Git context is informational. Native-runtime details are bounded. The source and state validation criteria remain those of B3a. Missing main-module spec is detected before spawn-dependent initialization or continuation session recording. An already satisfied target skips both checks.
+
 ### Local locking and recovery
 
 A sibling `.<run>.lock/owner.json` records purpose, host, PID and optional scheduler job. Cooperating chain readers and writers use the same local reservation. Immutable metadata can be inspected without opening HDF5. Standard emcee or h5py readers outside this interface must wait for an idle run. For a stale lock, first verify the host and PID, process start time where available, and scheduler job with the appropriate host or scheduler. If owner state is ambiguous, keep the lock. After positively establishing that no writer exists, archive the lock directory outside the reserved path and check the run with the normal reader. Keep a copy of the run before external HDF5 repair. A surviving stage or backup from abrupt termination should be inspected with the same validation before moving it into place.
@@ -92,6 +96,6 @@ Analysis export records both the committed length at selection and the observed 
 
 ## Owner review
 
-B3a-F1 was accepted and closed at `4af29f3fd205a89c115a6da5947928f65fe42c33`. KI-42 is resolved.
+B3a-F1 was accepted and closed at `4af29f3fd205a89c115a6da5947928f65fe42c33`. KI-42 is resolved. KI-46 was accepted and closed at `a0898f8d347ffd2b3a48fca284e7a5b13a466470`.
 
 See the [investigation, runnable examples and approved roadmap](B3A_REVIEW.md). For spline plots use native indicator values with native member corrections. For training diagnostics pair fit coordinates with centered residuals. Sampled posterior and likelihood maxima can be exceeded by a rescored constructed vector. Neither sampled maximum is an optimized solution.
