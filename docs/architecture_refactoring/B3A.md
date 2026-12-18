@@ -92,4 +92,6 @@ Analysis export records both the committed length at selection and the observed 
 
 ## Owner review
 
+B3a-F1 was accepted and closed at `4af29f3fd205a89c115a6da5947928f65fe42c33`. KI-42 is resolved.
+
 See the [investigation, runnable examples and approved roadmap](B3A_REVIEW.md). For spline plots use native indicator values with native member corrections. For training diagnostics pair fit coordinates with centered residuals. Sampled posterior and likelihood maxima can be exceeded by a rescored constructed vector. Neither sampled maximum is an optimized solution.

@@ -109,3 +109,7 @@ The owner authorized investigation and planning only. B3a acceptance, production
 The owner formally accepts and closes B3a.1–B3a.5, including exploration, continuation, reconstruction and analysis, within the [documented qualification boundaries](B3A.md#qualification-boundaries). The owner accepts the investigation at `7ccac65`. The apparent WASP T0 dispersion arose from mixing fit and observation order. Preserve the accepted spline algorithm, flexibility, knots, normalization and operation sequence. All other limitations and open issues retain their scope.
 
 The [five-task roadmap and acceptance checks](B3A_REVIEW.md#approval-plan-and-gates) are approved in order. Only B3a-F1 is authorized for implementation, covering spline alignment documentation, regression fixtures and two single-vector messages. Stop for owner review. B3a-F2 through B3a-F5, scientific corrections and B3b each require separate authorization.
+
+## B3a-F1 acceptance and KI-46 authorization
+
+The owner formally accepts and closes B3a-F1 at `4af29f3fd205a89c115a6da5947928f65fe42c33` and resolves KI-42. The owner separately authorizes investigation, correction and validation of KI-46 before B3a-F2. Recognize both documented FITPACK maximum-iteration warning variants under the accepted B2a numerical-failure policy. Preserve the spline definitions and sampler policy. Record any other warning discrepancies for separate disposition. Review KI-46 before further implementation. B3a-F2–F5 and B3b still require authorization.

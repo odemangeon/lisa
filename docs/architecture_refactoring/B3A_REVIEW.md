@@ -137,11 +137,11 @@ Propose small functions accepting supplied axes where practical and returning (f
 
 ## Approval plan and gates
 
-The owner approved this priority order on 2026-12-18. Only B3a-F1 has implementation authorization. Each later task requires separate authorization and review.
+The owner approved this priority order on 2026-12-18. The owner accepted and closed B3a-F1 at `4af29f3fd205a89c115a6da5947928f65fe42c33`. Each later task requires separate authorization and review.
 
 | Task | Bounded deliverable | Acceptance check |
 |---|---|---|
-| B3a-F1 | Alignment reference, regression fixtures and both single-vector error messages | Native ties, reversed rows and shared univariate/bivariate membership reproduce direct corrections, scores and subset views. Both errors give valid routes. |
+| B3a-F1 · Accepted and closed | Alignment reference, regression fixtures and both single-vector error messages | Native ties, reversed rows and shared univariate/bivariate membership reproduce direct corrections, scores and subset views. Both errors give valid routes. |
 | B3a-F2 | Strict compatibility differences, launcher preflight and environment recipe | Missing versus changed values, hashes, same-source continuation, guarded spawn, absent versus null spec and unchanged files on rejection. No gate changes. |
 | B3a-F3 | Opt-in provisional diagnostic table and prefix history | Mixed long/short, constant and invalid series, thinned units, stable IDs and unchanged stopping behavior. |
 | B3a-F4 | Explicit walker subset and replay provenance | Reordered noncontiguous IDs survive blobs, exports, subsampling and reconstruction. Reject duplicate/out-of-range IDs. |
