@@ -12,7 +12,7 @@ B2a is accepted at scientific checkpoint `2f4d3a4` and documentation checkpoint 
 | B3a.4 | Reuse configured photometry, inverse calibration, ordered shared fits and orbital conversions. Qualify observed and user-supplied grids, component batch retention, deterministic model bands, and numerical selection of actual joint samples. |
 | B3a.5 | Add editable examples, named reproducible analysis export, production-config controls and timings. Preserve the dual-pandas suites, corrected R15b and archived references. |
 
-B3b now meets its B3a acceptance prerequisite and still requires separate authorization. B3b must qualify the Linux/Deucalion environment, scheduler allocation and termination, shared/scratch filesystem and recovery, and resource limits before production sampling. Full release also requires the completed analysis workflow.
+[B3b](B3B.md) is authorized with an initial planning checkpoint. B3b must qualify the Linux/Deucalion environment, scheduler allocation and termination, shared/scratch filesystem and recovery, and resource limits before production sampling. Full release also requires the completed analysis workflow.
 
 ## Historical workflow
 
@@ -96,6 +96,6 @@ Analysis export records both the committed length at selection and the observed 
 
 ## Owner review
 
-B3a-F1 was accepted and closed at `4af29f3fd205a89c115a6da5947928f65fe42c33`. KI-42 is resolved. KI-46 was accepted and closed at `a0898f8d347ffd2b3a48fca284e7a5b13a466470`. B3a-F2 was accepted and closed at `03e789d86cc04477883b75c3c1212de97a343065`. KI-43 and KI-44 are resolved within their authorized scope. B3a-F3 was accepted and closed at `4a544eb63ad5a449d4bb517a01aa95b62b9eadf2`. KI-45 is resolved. B3a-F4 is accepted and closed at `22b15d112d5077b3d29eba5dcb81e79b89135116`. B3a-F5 is locally qualified and awaiting owner review. [Validation](VALIDATION.md#b3a-f5-scientific-reconstruction-and-plots).
+B3a-F1 was accepted and closed at `4af29f3fd205a89c115a6da5947928f65fe42c33`. KI-42 is resolved. KI-46 was accepted and closed at `a0898f8d347ffd2b3a48fca284e7a5b13a466470`. B3a-F2 was accepted and closed at `03e789d86cc04477883b75c3c1212de97a343065`. KI-43 and KI-44 are resolved within their authorized scope. B3a-F3 was accepted and closed at `4a544eb63ad5a449d4bb517a01aa95b62b9eadf2`. KI-45 is resolved. B3a-F4 is accepted and closed at `22b15d112d5077b3d29eba5dcb81e79b89135116`. B3a-F5 is accepted and closed locally at `54bd39f`. KI-47 remains open. [Validation](VALIDATION.md#b3a-f5-scientific-reconstruction-and-plots).
 
 See the [investigation, runnable examples and approved roadmap](B3A_REVIEW.md). For spline plots use native indicator values with native member corrections. For training diagnostics pair fit coordinates with centered residuals. Sampled posterior and likelihood maxima can be exceeded by a rescored constructed vector. Neither sampled maximum is an optimized solution.

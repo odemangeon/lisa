@@ -43,3 +43,11 @@ The [December owner directions](DECISIONS.md#b3a-owner-review-directions-2026-12
 - Evaluate finer scientific compatibility fingerprints separating computation, configuration ingestion and presentation changes. Require evidence that transitive scientific dependencies, native behavior, state and exact replay remain covered before any new policy. Keep today's full source digest and strict checks.
 - Define Loguru sink ownership and cleanup across configuration, parent exploration, workers and analysis. Test repeated notebook sessions and spawn for duplicate logs. Keep hot evaluations free of logging. Test minimal installations with optional sampler, backend and plotting modules absent. Investigate isolating eager RadVel/PyTransit imports without changing supported registry behavior.
 - Verify common parameter identities against both duplicates and parameter extensions across instruments and systems. For each orbital parameterization specify density coordinates, transformations, Jacobians and draw equivalence. Separately qualify [epoch, depth and duration definitions](B3A_REVIEW.md#derived-scope-and-effort).
+
+## Scientific examples
+
+Deferred by the owner on 2026-12-19. No implementation authorized.
+
+- Develop a self-contained WASP-76 b example using the first three publicly available CHEOPS phase curves, subject to verifying redistribution permissions for both the reduced observations and the associated instrumental indicators. Include a complete configuration, observations, indicators, exploration and continuation scripts, a concise analysis notebook and documentation.
+- Retain the [comprehensive configured analysis notebook](../../examples/configured_emcee/analyze_photometry.ipynb) as an advanced reference.
+- Review the WASP-151 b example configuration when appropriate, preserving its scientific content and historical regression references.
