@@ -12,7 +12,8 @@ def plot_traces(posterior: PosteriorSelection, parameters: Sequence[str] = (), *
     Parameters
     ----------
     posterior : PosteriorSelection
-        A complete selected step/walker grid.
+        Selected step/walker grid. Trace columns follow the requested original
+        walker ID order exposed by posterior.walkers.
     parameters : sequence of str, optional
         Canonical names. An empty sequence selects log posterior.
     axes : sequence of matplotlib Axes or None, optional

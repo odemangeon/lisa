@@ -29,7 +29,7 @@ for row in report.parameters:
         print(" ", row.reason)
 ```
 
-The [ConvergenceReport](../../lisa/analysis/convergence.py) holds the selection and requested tolerance. Each ParameterDiagnostic in its parameters tuple refers to the canonical sampled parameter and zero-based layout slot. Its parameter metadata has name, meaning and physical unit. Counts and time estimates use the same selected retained rows and all walkers. The report can be consumed directly without pandas, graphical packages or scientific model reconstruction.
+The [ConvergenceReport](../../lisa/analysis/convergence.py) holds the selection and requested tolerance. Each ParameterDiagnostic in its parameters tuple refers to the canonical sampled parameter and zero-based layout slot. Its parameter metadata has name, meaning and physical unit. Counts and time estimates use the retained rows and all walkers in the selection. The report can be consumed directly without pandas, graphical packages or scientific model reconstruction.
 
 | Status | Meaning |
 |---|---|
@@ -40,7 +40,7 @@ The [ConvergenceReport](../../lisa/analysis/convergence.py) holds the selection 
 | nonfinite_samples | At least one walker series contains nonfinite samples. |
 | invalid_tau | Estimation returned a nonfinite or nonpositive autocorrelation time. |
 
-Nonfinite samples take precedence, followed by insufficient steps, constant series and estimate validity. The report retains original IDs of nonfinite walkers and of finite constant series (with at least two retained steps), including constant series in shorter prefixes. An invalid parameter has its estimates set to None. Other parameters still receive their own reports. All walkers remain part of the selection. Constant series may be normal in very short prefixes where several consecutive proposals were rejected.
+Nonfinite samples take precedence, followed by insufficient steps, constant series and estimate validity. The report retains original IDs of nonfinite walkers and of finite constant series (with at least two retained steps), including constant series in shorter prefixes. An invalid parameter has its estimates set to None. Other parameters still receive their own reports. All explicitly selected walkers remain part of the calculation. The default retains every original walker. Constant series may be normal in very short prefixes where several consecutive proposals were rejected.
 
 ## Statistical interpretation
 
@@ -54,7 +54,7 @@ Use N for the number of retained steps per walker, W for the number of walkers, 
 | effective_samples | W × N / τ, approximate effective joint sample count for this marginal |
 | projected_additional_steps | h × max(0, ceil(tol × τ) − N), in original steps |
 
-Approximate ESS uses the average within-walker autocorrelation. Interactions between ensemble walkers limit its interpretation. It can exceed the nominal draw count for a valid positive estimate below one retained step. The projection is conditional on both a stable τ and the same retained spacing. As sampling length increases, τ and the projection can change in either direction. A length-qualified estimate, or visually stable history, cannot establish stationarity, adequate exploration of multiple modes or convergence. A short-chain result is provisional. The automatic stopping rule continues to use only the existing conservative aggregate diagnostic and its session stability test.
+Approximate ESS uses the average within-walker autocorrelation of the selected ensemble. [Explicit walker selection and interpretation](B3A_WALKERS.md) describe the effect of excluding walkers and the need for comparison with the all-walker selection. Interactions between ensemble walkers limit its interpretation. It can exceed the nominal draw count for a valid positive estimate below one retained step. The projection is conditional on both a stable τ and the same retained spacing. As sampling length increases, τ and the projection can change in either direction. A length-qualified estimate, or visually stable history, cannot establish stationarity, adequate exploration of multiple modes or convergence. A short-chain result is provisional. The automatic stopping rule continues to use only the existing conservative aggregate diagnostic and its session stability test.
 
 The autocorrelation calculation uses the coordinates in which the sampler stored the parameters. Explicit circular domains described below apply to the marginal summaries.
 

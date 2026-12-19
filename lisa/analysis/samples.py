@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
+from numbers import Integral
 from typing import Literal
 
 import numpy as np
@@ -15,6 +16,29 @@ ESTIMATORS = ("marginal_mean", "marginal_median", "marginal_hdi_mean", "joint_hd
               "max_posterior", "max_likelihood")
 
 
+def _normalize_walkers(walkers: Sequence[int] | np.ndarray | None) -> tuple[int, ...] | None:
+    """Validate an explicit ordered sequence of unique nonnegative original IDs.
+
+    None preserves the all-walker convention. The run reader checks the upper
+    bound against the stored ensemble size.
+    """
+    if walkers is None:
+        return None
+    if isinstance(walkers, np.ndarray):
+        if walkers.ndim != 1:
+            raise ValueError("walkers must be a one-dimensional sequence of original walker IDs.")
+    elif not isinstance(walkers, Sequence) or isinstance(walkers, (str, bytes, bytearray, memoryview)):
+        raise ValueError("walkers must be an ordered sequence of original walker IDs or None.")
+    if any(isinstance(walker, bool) or not isinstance(walker, Integral) or walker < 0 for walker in walkers):
+        raise ValueError("Walker IDs must be nonnegative integers.")
+    ids = tuple(int(walker) for walker in walkers)
+    if not ids:
+        raise ValueError("Walker selection must be nonempty.")
+    if len(set(ids)) != len(ids):
+        raise ValueError("Walker selection requires unique original IDs.")
+    return ids
+
+
 @dataclass(frozen=True)
 class SampleParameter:
     """Canonical sample coordinate with scientific meaning and physical unit."""
@@ -26,7 +50,21 @@ class SampleParameter:
 
 @dataclass(frozen=True)
 class Selection:
-    """Run identity and zero-based, half-open committed iteration selection."""
+    """Pinned run identity, half-open committed range and optional walker order.
+
+    Attributes
+    ----------
+    run_id, scientific_identity : str
+        Stored trajectory and resolved scientific identities.
+    committed_steps, start, stop, thin : int
+        Original committed length at selection, zero-based inclusive start,
+        exclusive stop and retained step spacing.
+    walkers : tuple of int or None, optional
+        Ordered original zero-based walker IDs. None includes all walkers in
+        stored order, preserving the original all-walker metadata convention.
+    walker_rationale : str or None, optional
+        User-supplied rationale for the walker selection.
+    """
 
     run_id: str
     scientific_identity: str
@@ -34,6 +72,35 @@ class Selection:
     start: int
     stop: int
     thin: int
+    walkers: tuple[int, ...] | None = None
+    walker_rationale: str | None = None
+
+    def __post_init__(self) -> None:
+        """Own an immutable ordered ID tuple, including when loaded from JSON."""
+        object.__setattr__(self, "walkers", _normalize_walkers(self.walkers))
+        if self.walker_rationale is not None and not isinstance(self.walker_rationale, str):
+            raise ValueError("walker_rationale must be a string or None.")
+
+    def to_record(self) -> dict:
+        """Return JSON-compatible metadata, omitting unused walker fields."""
+        record = asdict(self)
+        if self.walkers is None:
+            del record["walkers"]
+        else:
+            record["walkers"] = list(self.walkers)
+        if self.walker_rationale is None:
+            del record["walker_rationale"]
+        return record
+
+    @classmethod
+    def from_record(cls, record: Mapping) -> "Selection":
+        """Restore selection metadata from a current or earlier all-walker export."""
+        if not isinstance(record, Mapping):
+            raise ValueError("Expected a selection metadata mapping.")
+        try:
+            return cls(**dict(record))
+        except TypeError as exc:
+            raise ValueError("Invalid selection metadata.") from exc
 
 
 @dataclass(frozen=True)
@@ -87,9 +154,10 @@ class JointSamples:
 class PosteriorSelection:
     """Named view of a stored emcee ensemble at explicitly selected iterations.
 
-    Chain coordinates have shape (step, walker, parameter) in canonical
-    order and physical units. Scores and optional blobs share the first two
-    dimensions. Draws are flattened in step-major order for inference.
+    Chain coordinates have shape (step, selected walker, parameter) in
+    requested walker order, canonical parameter order and physical units.
+    Scores and optional blobs share the first two dimensions. Draws are
+    flattened in step-major order, then by requested walker order.
     """
 
     chain: np.ndarray
@@ -104,6 +172,16 @@ class PosteriorSelection:
         """Return original zero-based committed step coordinates."""
         return np.arange(self.selection.start, self.selection.stop, self.selection.thin)
 
+    @property
+    def walkers(self) -> np.ndarray:
+        """Return original zero-based walker IDs in the selected column order."""
+        if self.selection.walkers is None:
+            return np.arange(self.chain.shape[1])
+        ids = np.asarray(self.selection.walkers, dtype=np.intp)
+        if len(ids) != self.chain.shape[1]:
+            raise ValueError("Walker metadata does not match the selected chain columns.")
+        return ids
+
     def get_chain(self, *, flat: bool = False) -> np.ndarray:
         """Return (step, walker, parameter) samples or a step-major 2D view."""
         return self.chain.reshape(-1, self.chain.shape[-1]) if flat else self.chain
@@ -114,9 +192,9 @@ class PosteriorSelection:
 
     def _joint(self, indices: np.ndarray, seed: int | None = None) -> JointSamples:
         """Gather flat indices without materializing unused coordinates."""
-        step, walker = np.divmod(indices, self.chain.shape[1])
-        selection = (step, walker)
-        return JointSamples(self.chain[selection], self.steps[step], walker,
+        step, position = np.divmod(indices, self.chain.shape[1])
+        selection = (step, position)
+        return JointSamples(self.chain[selection], self.steps[step], self.walkers[position],
                             self.log_posterior[selection],
                             None if self.log_likelihood is None else self.log_likelihood[selection],
                             None if self.log_prior is None else self.log_prior[selection],
@@ -151,7 +229,7 @@ class PosteriorSelection:
                 "log_posterior": (dims, self.log_posterior)}
         if self.log_likelihood is not None:
             data.update(log_likelihood=(dims, self.log_likelihood), log_prior=(dims, self.log_prior))
-        return xr.Dataset(data, coords={"step": self.steps, "walker": np.arange(self.chain.shape[1]),
+        return xr.Dataset(data, coords={"step": self.steps, "walker": self.walkers,
                                        "parameter": [p.name for p in self.parameters],
                                        "unit": ("parameter", [p.unit for p in self.parameters]),
                                        "meaning": ("parameter", [p.meaning for p in self.parameters])})
@@ -166,7 +244,7 @@ class PosteriorSelection:
         import xarray as xr
 
         axes = ("chain", "draw")
-        coords = {"chain": np.arange(self.chain.shape[1]), "draw": self.steps}
+        coords = {"chain": self.walkers, "draw": self.steps}
         attributes = {"sampling": "emcee ensemble; chain coordinate denotes an interacting walker"}
         parameters = {p.name: (axes, self.chain[..., slot].T, {"unit": p.unit, "meaning": p.meaning})
                       for slot, p in enumerate(self.parameters)}
@@ -198,7 +276,7 @@ class PosteriorSelection:
 
         Notes
         -----
-        This explicit analysis operation keeps all walkers. Provisional
+        This explicit analysis operation uses every walker in the selection. Provisional
         estimates are excluded from automatic stopping. ESS is approximate
         for interacting ensemble walkers. The projection assumes a stable
         estimate and the same retained spacing. A length-qualified estimate
@@ -299,7 +377,8 @@ class PosteriorSelection:
         frame = pd.DataFrame.from_records(records, index="parameter")
         frame.attrs.update(estimator=estimator, estimator_mass=estimator_mass,
                            interval=interval, credible_levels=levels, quantiles=quantiles, bins=bins,
-                           circular={name: asdict(domain) for name, domain in domains.items()})
+                           circular={name: asdict(domain) for name, domain in domains.items()},
+                           parent_selection=self.selection.to_record())
         return frame
 
     def get_estimate(self, method: str = "marginal_median", *, hdi_mass: float = .03,
@@ -307,7 +386,8 @@ class PosteriorSelection:
         """Return an estimator vector in canonical order and physical units.
 
         Joint HDR mean averages the highest-ranked ceil(n * hdi_mass) sampled
-        vectors by stored log posterior, resolving ties by step/walker order.
+        vectors by stored log posterior, resolving ties by step and selected
+        walker column order.
         The vector can cross degeneracies, fall outside support or lie between
         modes. Density ranks depend on the sampled coordinates and do not
         measure typicality. Sample maxima are stored draws, not optimizers.

@@ -1,7 +1,7 @@
 """Sample-aligned orbital transformations and explicit external physical inputs."""
 
 from collections.abc import Callable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -136,7 +136,7 @@ def derive_orbit(spec: "RunSpec", samples: JointSamples, *, dataset: str, planet
         callable_records[name] = {"module": getattr(func, "__module__", None), "name": getattr(func, "__qualname__", None),
                                   "source": source, "unit": unit}
     attrs = {"dataset": dataset, "planet": orbit.planet, "star": orbit.star,
-             "parent_selection": asdict(samples.selection), "selection_seed": samples.seed,
+             "parent_selection": samples.selection.to_record(), "selection_seed": samples.seed,
              "external_inputs": {name: {"unit": item.unit, "provenance": dict(item.provenance),
                                         "values": np.asarray(item.values).tolist(),
                                         "alignment": "scalar" if item.step is None else "step_and_walker"}

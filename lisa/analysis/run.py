@@ -1,6 +1,7 @@
 """Open configured exploration metadata and committed samples independently of science."""
 
-from dataclasses import asdict, dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict, dataclass, replace
 from functools import cached_property
 import json
 from pathlib import Path
@@ -12,7 +13,7 @@ from .predictions import (
     DEFAULT_MEMORY_BYTES, ComponentSelection, ObservedPrediction, ObservedVisit, PredictionBatch, PredictionKey,
     _components, collect_predictions, grid_components, observed_components,
 )
-from .samples import ESTIMATORS, JointSamples, PosteriorSelection, SampleParameter, Selection
+from .samples import ESTIMATORS, JointSamples, PosteriorSelection, SampleParameter, Selection, _normalize_walkers
 from ..sampling.run_directory import read_chain, read_run_records
 from ..sampling.snapshot import read_snapshot
 
@@ -128,7 +129,10 @@ class ExplorationRun:
                 raise ValueError("Acceptance fraction requires committed samples.")
             return group["accepted"][:] / committed
 
-    def get_posterior(self, *, discard: int = 0, thin: int = 1, stop: int | None = None) -> PosteriorSelection:
+    def get_posterior(
+        self, *, discard: int = 0, thin: int = 1, stop: int | None = None,
+        walkers: Sequence[int] | np.ndarray | None = None, walker_rationale: str | None = None,
+    ) -> PosteriorSelection:
         """Read a nonempty half-open selection from the committed ensemble.
 
         Parameters
@@ -136,6 +140,11 @@ class ExplorationRun:
         discard, thin, stop : int, int, int or None, optional
             Skip discard initial steps. Retain discard, discard+thin, ...
             before exclusive stop. None uses the current committed length.
+        walkers : sequence of int, ndarray or None, optional
+            Nonempty ordered sequence of unique original zero-based walker
+            IDs. None reads all walkers in stored order.
+        walker_rationale : str or None, optional
+            User explanation of the walker selection, retained as provenance.
 
         Returns
         -------
@@ -145,29 +154,86 @@ class ExplorationRun:
         Raises
         ------
         ValueError
-            For an empty or out-of-range selection, or incompatible chain.
+            For an empty or out-of-range selection, invalid or duplicate
+            walker IDs, unsupported inputs or incompatible chain.
         """
         if type(discard) is not int or discard < 0 or type(thin) is not int or thin < 1:
             raise ValueError("Selection requires nonnegative integer discard and positive integer thin.")
+        ids = _normalize_walkers(walkers)
+        if ids is not None and max(ids) >= self._record["n_walkers"]:
+            raise ValueError(f"Walker IDs must be in [0, {self._record['n_walkers']}).")
         with read_chain(self.path, self._record) as (group, committed):
             end = committed if stop is None else stop
             if type(end) is not int or not discard < end <= committed:
                 raise ValueError("Selection must be nonempty and within committed chain bounds.")
-            selection = Selection(self.run_id, self.scientific_identity, committed, discard, end, thin)
+            selection = Selection(self.run_id, self.scientific_identity, committed, discard, end, thin,
+                                  ids, walker_rationale)
             iterations = slice(discard, end, thin)
-            chain, posterior = group["chain"][iterations], group["log_prob"][iterations]
-            blobs = group["blobs"][iterations] if "blobs" in group else None
+            if ids is None:
+                chain, posterior = group["chain"][iterations], group["log_prob"][iterations]
+                blobs = group["blobs"][iterations] if "blobs" in group else None
+            else:
+                # HDF5 fancy indexing requires increasing indices. Read only
+                # the selected columns and restore their requested order.
+                positions = np.argsort(ids)
+                ordered_ids = np.asarray(ids)[positions]
+                restore = np.argsort(positions)
+                already_ordered = np.array_equal(restore, np.arange(len(ids)))
+
+                def read(name: str) -> np.ndarray:
+                    """Gather one aligned HDF dataset in requested walker order."""
+                    values = group[name][iterations, ordered_ids, ...]
+                    return values if already_ordered else np.take(values, restore, axis=1)
+
+                chain, posterior = read("chain"), read("log_prob")
+                blobs = read("blobs") if "blobs" in group else None
         likelihood, prior = (None, None) if blobs is None else (blobs["log_likelihood"], blobs["log_prior"])
         for array in (chain, posterior, likelihood, prior):
             if array is not None:
                 array.setflags(write=False)
         return PosteriorSelection(chain, posterior, likelihood, prior, self.parameters, selection)
 
+    def replay_selection(self, selection: Selection | Mapping) -> PosteriorSelection:
+        """Reopen a saved selection with its original metadata and sample order.
+
+        Parameters
+        ----------
+        selection : Selection or mapping
+            Selection or the selection record from a named analysis manifest.
+            Older all-walker records omit the optional walker fields.
+
+        Returns
+        -------
+        PosteriorSelection
+            The identical pinned step/walker grid, including the original
+            committed length, walker order and rationale after extension.
+
+        Raises
+        ------
+        ValueError
+            If the selection is invalid, belongs to another run or science,
+            or the run no longer contains its recorded committed length.
+        """
+        saved = selection if isinstance(selection, Selection) else Selection.from_record(selection)
+        if saved.run_id != self.run_id or saved.scientific_identity != self.scientific_identity:
+            raise ValueError("The saved selection belongs to a different exploration or science identity.")
+        if (type(saved.committed_steps) is not int or type(saved.stop) is not int
+                or not 0 < saved.stop <= saved.committed_steps):
+            raise ValueError("The saved selection has invalid committed bounds.")
+        current = self.get_posterior(discard=saved.start, thin=saved.thin, stop=saved.stop,
+                                     walkers=saved.walkers, walker_rationale=saved.walker_rationale)
+        if current.selection.committed_steps < saved.committed_steps:
+            raise ValueError("The exploration has fewer committed steps than the saved selection.")
+        return replace(current, selection=saved)
+
     def _require_selection(self, samples: PosteriorSelection | JointSamples) -> None:
         """Check that the scientific and parameter identities match this chain."""
         if (samples.selection.run_id != self.run_id or samples.selection.scientific_identity != self.scientific_identity
                 or samples.parameters != self.parameters):
             raise ValueError("The sample selection belongs to a different exploration or parameter layout.")
+        if (isinstance(samples, JointSamples) and samples.selection.walkers is not None
+                and not np.isin(samples.walker, samples.selection.walkers).all()):
+            raise ValueError("Joint sample walker IDs fall outside the selected ensemble.")
 
     def _observed(self, theta: np.ndarray, datasets: tuple[str, ...], *, include_splines: bool) -> ObservedPrediction:
         """Combine scientific diagnostics with native observations on identical rows."""
@@ -397,6 +463,7 @@ class ExplorationRun:
                                    xr.DataArray(differences, coords=coords, dims=dims),
                                    xr.DataArray(scaled, coords=coords, dims=dims),
                                    {"methods": list(methods), "hdi_mass": hdi_mass,
+                                    "parent_selection": posterior.selection.to_record(),
                                     "circular": {name: asdict(domain) for name, domain in domains.items()}})
 
 

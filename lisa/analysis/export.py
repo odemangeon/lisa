@@ -1,7 +1,6 @@
 """Persist named analyses without changing their exploration or original samples."""
 
 from collections.abc import Mapping
-from dataclasses import asdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
@@ -10,7 +9,7 @@ import h5py
 import numpy as np
 
 from .predictions import PredictionBatch
-from .samples import JointSamples, PosteriorSelection
+from .samples import JointSamples, PosteriorSelection, Selection
 from ..sampling.provenance import digest_file, software_environment
 from ..sampling.run_directory import publish_directory, run_lock, safe_name, timestamp, validate_hdf
 from ..sampling.snapshot import read_json, write_json
@@ -24,7 +23,7 @@ _ANALYSIS_SCHEMA = "lisa.emcee-analysis/1"
 
 def _sample_record(samples: JointSamples) -> dict:
     """Capture original draw coordinates and random-selection provenance."""
-    return {"selection": asdict(samples.selection), "step": samples.step.tolist(),
+    return {"selection": samples.selection.to_record(), "step": samples.step.tolist(),
             "walker": samples.walker.tolist(), "selection_seed": samples.seed}
 
 
@@ -44,7 +43,8 @@ def save_analysis(
     name : str
         Name of the analysis directory under the parent run.
     posterior : PosteriorSelection
-        Pinned selection, including its original committed length and bounds.
+        Pinned selection, including its original committed length, bounds,
+        walker order and optional rationale.
     summary, comparison : DataFrame or None, EstimatorComparison or None
         Marginal summary and estimator comparison with attached method settings.
     predictions : mapping of str to PredictionBatch, optional
@@ -74,11 +74,19 @@ def save_analysis(
         raise ValueError("Analysis export and overwrite options must be Boolean.")
     prediction_records = {}
     selected = posterior.selection
+    steps, walkers = posterior.steps, posterior.walkers
+    for label, attributes in (("Summary", None if summary is None else summary.attrs),
+                              ("Estimator comparison", None if comparison is None else comparison.settings)):
+        if (attributes is not None and "parent_selection" in attributes
+                and Selection.from_record(attributes["parent_selection"]) != selected):
+            raise ValueError(f"{label} must belong to the pinned posterior selection.")
     if predictions is not None:
         for label, batch in predictions.items():
             safe_name(label)
             run._require_selection(batch.samples)
-            if batch.samples.selection != selected:
+            if (batch.samples.selection != selected
+                    or not np.isin(batch.samples.step, steps).all()
+                    or not np.isin(batch.samples.walker, walkers).all()):
                 raise ValueError("Exported prediction draws must belong to the pinned posterior selection.")
             prediction_records[label] = {"samples": _sample_record(batch.samples),
                                          "time_days": {key: value.tolist() for key, value in batch.time.items()},
@@ -87,9 +95,8 @@ def save_analysis(
     derived_record = None
     if derived is not None:
         step, walker = derived.step.to_numpy(), derived.walker.to_numpy()
-        if (derived.attrs.get("parent_selection") != asdict(selected)
-                or not np.isin(step, posterior.steps).all() or np.any(walker < 0)
-                or np.any(walker >= posterior.chain.shape[1])):
+        if (Selection.from_record(derived.attrs.get("parent_selection")) != selected
+                or not np.isin(step, steps).all() or not np.isin(walker, walkers).all()):
             raise ValueError("Derived samples must be aligned with the pinned posterior selection.")
         derived_record = {"step": step.tolist(), "walker": walker.tolist(), "settings": dict(derived.attrs),
                           "units": {name: variable.attrs["unit"] for name, variable in derived.data_vars.items()}}
@@ -135,10 +142,17 @@ def save_analysis(
                         np.savez_compressed(stream, **{f"component_{i}": value
                                                        for i, value in enumerate(batch.values.values())})
                     prediction_records[label]["arrays"] = path.name
+            # Keep the exported numerical settings usable as method options.
+            # The validated parent selection is already the top-level record.
+            summary_settings = (None if summary is None else
+                                {key: value for key, value in summary.attrs.items() if key != "parent_selection"})
+            comparison_settings = (None if comparison is None else
+                                   {key: value for key, value in comparison.settings.items()
+                                    if key != "parent_selection"})
             record = {"schema": _ANALYSIS_SCHEMA, "created_utc": timestamp(), "run_id": run.run_id,
-                      "scientific_identity": run.scientific_identity, "selection": asdict(selected),
-                      "committed_steps_at_export": current, "summary_settings": None if summary is None else summary.attrs,
-                      "comparison_settings": None if comparison is None else comparison.settings,
+                      "scientific_identity": run.scientific_identity, "selection": selected.to_record(),
+                      "committed_steps_at_export": current, "summary_settings": summary_settings,
+                      "comparison_settings": comparison_settings,
                       "predictions": prediction_records, "derived": derived_record, "settings": dict(settings or {}),
                       "software": software_environment(),
                       "files": {p.relative_to(stage).as_posix(): digest_file(p) for p in sorted(stage.rglob("*"))

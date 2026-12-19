@@ -43,7 +43,7 @@ class ParameterDiagnostic:
         Explanation of the status.
     constant_walkers, nonfinite_walkers : tuple of int
         Original zero-based walker IDs affected by constant series or
-        nonfinite samples. All walkers remain part of the selection.
+        nonfinite samples. All selected walkers remain part of the calculation.
     tau_retained, tau_original : float or None
         Integrated autocorrelation time in retained and original steps.
     n_over_tau, effective_samples : float or None
@@ -127,8 +127,8 @@ class DiagnosticPrefix:
 class ConvergenceHistory:
     """Cumulative prefix diagnostics with the parent selection and settings.
 
-    The prefixes use the parent discard and thinning definition and retain all
-    walkers. The interval settings include any explicit periodic domains.
+    The prefixes use the parent discard, thinning and walker selection.
+    The interval settings include any explicit periodic domains.
     Only numerical summaries are retained, independent of the source arrays.
     """
 
@@ -154,18 +154,19 @@ def _validate_selection(posterior: PosteriorSelection, tol: float) -> None:
 
 
 def _diagnose(values: np.ndarray, parameter: SampleParameter, slot: int,
-              thin: int, tol: float) -> ParameterDiagnostic:
+              thin: int, tol: float, walkers: np.ndarray) -> ParameterDiagnostic:
     """Estimate one (retained step, walker) series with the emcee window rule.
 
-    Compute on every walker, rejecting an invalid column as a whole. Recover
-    emcee's estimate from AutocorrError when its length criterion fails.
+    Compute on every selected walker, mapping affected columns to the
+    supplied original walker IDs. Recover emcee's estimate from AutocorrError
+    when its length criterion fails.
     """
     from emcee.autocorr import AutocorrError, integrated_time
 
     n_steps, n_walkers = values.shape
     finite = np.isfinite(values).all(axis=0)
-    nonfinite = tuple(int(i) for i in np.flatnonzero(~finite))
-    constant = (tuple(int(i) for i in np.flatnonzero(finite & np.all(values == values[0], axis=0)))
+    nonfinite = tuple(int(i) for i in walkers[~finite])
+    constant = (tuple(int(i) for i in walkers[finite & np.all(values == values[0], axis=0)])
                 if n_steps > 1 else ())
 
     def record(status: DiagnosticStatus, reason: str, **estimates: object) -> ParameterDiagnostic:
@@ -220,13 +221,13 @@ def parameter_report(posterior: PosteriorSelection, *, tol: float = 50.) -> Conv
         Qualified or provisional estimates and explicit unavailable states.
     """
     _validate_selection(posterior, tol)
-    return _report(posterior.chain, posterior.parameters, posterior.selection, float(tol))
+    return _report(posterior.chain, posterior.parameters, posterior.selection, float(tol), posterior.walkers)
 
 
 def _report(chain: np.ndarray, parameters: tuple[SampleParameter, ...], selection: Selection,
-            tol: float) -> ConvergenceReport:
+            tol: float, walkers: np.ndarray) -> ConvergenceReport:
     """Calculate a report from a validated chain or prefix view."""
-    records = tuple(_diagnose(chain[..., slot], parameter, slot, selection.thin, tol)
+    records = tuple(_diagnose(chain[..., slot], parameter, slot, selection.thin, tol, walkers)
                     for slot, parameter in enumerate(parameters))
     return ConvergenceReport(selection, tol, records)
 
@@ -282,10 +283,11 @@ def prefix_history(posterior: PosteriorSelection, *, stops: Sequence[int] | None
         raise ValueError("Multimodal intervals require at least two histogram bins.")
 
     prefixes = []
+    walkers = posterior.walkers
     for stop, count in endpoints:
         selection = replace(posterior.selection, stop=stop)
         chain = posterior.chain[:count]
-        report = _report(chain, posterior.parameters, selection, float(tol))
+        report = _report(chain, posterior.parameters, selection, float(tol), walkers)
         medians, intervals = [], []
         for diagnostic in report.parameters:
             if diagnostic.nonfinite_walkers:

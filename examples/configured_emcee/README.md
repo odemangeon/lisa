@@ -114,3 +114,7 @@ Statistical reading remains available independently through `lisa.analysis.open_
 ## Convergence progress
 
 For analysis between continuation sessions, reread the committed selection and use the explicit per-parameter diagnostic and cumulative prefix history. The [convergence guide](../../docs/architecture_refactoring/B3A_CONVERGENCE.md) contains numerical examples, original step coordinates, qualification reasons and interval conventions.
+
+## Explicit walker selection
+
+For a deliberate analysis sensitivity comparison, use [original walker IDs and replayable selection provenance](../../docs/architecture_refactoring/B3A_WALKERS.md) with the existing get_posterior interface. All walkers remain the default; the same pinned step range and thinning can be replayed with the selected subset or with every walker.
