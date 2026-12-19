@@ -139,14 +139,14 @@ Propose small functions accepting supplied axes where practical and returning (f
 
 ## Approval plan and gates
 
-The owner approved this priority order on 2026-12-18. The owner accepted and closed B3a-F1 at `4af29f3fd205a89c115a6da5947928f65fe42c33`. KI-46 was accepted at `a0898f8`. B3a-F2 is accepted and closed at `03e789d86cc04477883b75c3c1212de97a343065`. B3a-F3 is authorized. Each later task requires separate authorization.
+The owner approved this priority order on 2026-12-18. The owner accepted and closed B3a-F1 at `4af29f3fd205a89c115a6da5947928f65fe42c33`. KI-46 was accepted at `a0898f8`. B3a-F2 is accepted and closed at `03e789d86cc04477883b75c3c1212de97a343065`. B3a-F3 is accepted and closed at `4a544eb63ad5a449d4bb517a01aa95b62b9eadf2` after the owner's scientific review. B3a-F4 is authorized. Each later task requires separate authorization.
 
 | Task | Bounded deliverable | Acceptance check |
 |---|---|---|
 | B3a-F1 · Accepted and closed | Alignment reference, regression fixtures and both single-vector error messages | Native ties, reversed rows and shared univariate/bivariate membership reproduce direct corrections, scores and subset views. Both errors give valid routes. |
 | B3a-F2 · Accepted and closed | Strict compatibility differences, launcher preflight and environment recipe | Missing versus changed values, hashes, same-source continuation, guarded spawn, absent versus null spec and unchanged files on rejection. No gate changes. |
-| B3a-F3 · Implemented, owner review pending | Opt-in provisional diagnostic table and prefix history | Mixed long/short, constant and invalid series, thinned units, stable IDs and unchanged stopping behavior. |
-| B3a-F4 | Explicit walker subset and replay provenance | Reordered noncontiguous IDs survive blobs, exports, subsampling and reconstruction. Reject duplicate/out-of-range IDs. |
+| B3a-F3 · Accepted and closed | Opt-in provisional diagnostic table and prefix history | Mixed long/short, constant and invalid series, thinned units, stable IDs and unchanged stopping behavior. |
+| B3a-F4 · Authorized | Explicit walker subset and replay provenance | Reordered noncontiguous IDs survive blobs, exports, subsampling and reconstruction. Reject duplicate/out-of-range IDs. |
 | B3a-F5 | Guide, lightweight plots and revised example notebook | Execute headlessly on a small and shared case, verify plotted row values, knot metadata, warning paths, single display and optional imports. |
 
 **Disposition.** B3a is accepted and closed. B3b requires separate authorization. Establish a reproducible launch environment, recorded thread settings versus actual native pools, strict resume and guarded spawn before declaring operational readiness. Local M3 timings cannot qualify scheduler, filesystem or recovery behavior. Plotting, expanded statistical reports and new derived science need not delay that work.
