@@ -1,6 +1,6 @@
 # B3b · Linux and Deucalion operational qualification
 
-**B3b.0, 2026-12-19.** Planning and prerequisite investigation only. The owner has SSH access and reports 48,000 CPU core-hours and 400 GPU-hours. Use CPU only. No cluster observations or jobs yet. Preserve the [accepted local workflow](B3A.md), legacy default, reference files and all existing explorations. This is the [WASP subset](MILESTONE_B.md#scientific-and-operational-qualification) of R27–R29. Exclude MPI, multiple nodes, accelerators, new science, example work, broader analysis and production sampling.
+**B3b.0, 2026-12-19.** Planning and prerequisite investigation only. The owner has SSH access and reports 48,000 CPU core-hours and 400 GPU-hours. Use CPU only. At B3b.0, no cluster observations or jobs. B3b.1a records the owner inventory below. Preserve the [accepted local workflow](B3A.md), legacy default, reference files and all existing explorations. This is the [WASP subset](MILESTONE_B.md#scientific-and-operational-qualification) of R27–R29. Exclude MPI, multiple nodes, accelerators, new science, example work, broader analysis and production sampling.
 
 ## Sequence and review gates
 
@@ -14,9 +14,26 @@ Effort estimates are engineering days excluding queues, support and owner review
 | .4 Interruption and recovery | Large, 3–5 days, extra high | .3 and verified storage rules. Demonstrate controlled stop and exact restart across allocations, classify hard failures, verify exclusion and restore a known-good copy. Document unsupported failure windows. |
 | .5 Current WASP-76 b | Medium–large, 2–4 days, extra high | .1–.4 and authorized private inputs. Pass actual fixed-vector, short exploration, continuation and analysis checks. Recommend measured limits or withhold release. Owner decides production separately. |
 
-**Next checkpoint .1a** (small, half a day, high, included in .1). Review the inventory below, select the account, project storage and install route, prepare a reproducible environment recipe and one guarded import/HDF smoke job for review. Specify its maximum charge before submission. Stop if eligibility, charging or package provenance is unclear. .1b would build and run that smoke after review. No installation or job is requested now.
+**B3b.1a prepared.** Owner inventory is complete and the [deployment recipe and smoke job](../../deployment/deucalion/README.md) are ready for review. B3b.1b requires explicit owner approval, including the installation practice and cost ceiling. No cluster installation, transfer or job has occurred.
 
-## Owner inventory
+## Confirmed owner inventory (B3b.1a)
+
+Login x86_64, glibc 2.28, Slurm 23.11.8; initial module list empty. CPU account `f202607717cpcaa0x` with 48,000 core-hours, GPU account `f202607717cpcaa0g` with 400 GPU-hours, both normal QoS. CPU only.
+
+| Property | dev-x86 | normal-x86 |
+| --- | --- | --- |
+| Nodes | 8 | 492 |
+| CPUs / allocatable memory per node | 128 / 247808 MiB | 128 / 247808 MiB |
+| Reported S:C:T | 8:16:1 | 8:16:1 |
+| Maximum / default time | 4 h / 2 h | 48 h / 2 h |
+| OverSubscribe / DefMemPerNode | EXCLUSIVE / UNLIMITED | EXCLUSIVE / UNLIMITED |
+| Preemption / GraceTime | OFF / 0 | OFF / 0 |
+
+Accounts and QoS unrestricted at partition level. Charging policy remains unknown. Reported topology is Slurm's view and needs actual affinity verification. Modules include Anaconda3/2023.07-2 and Anaconda3/2025.06-1, recent GCC and AOCL libraries. Home `/home/odemangeon` is writable NFS4 (shared 40 TB, 22 TB available). Project `/projects/F202607717CPCAA0` is writable Lustre with reported 1,000 GB capacity/available, consistent with allocation. Effective byte and inode quotas are unconfirmed. PROJECT, SCRATCH and TMPDIR unset; cdp works. Owner is sole user.
+
+The selected recipe bootstraps a conda-forge CPython 3.11.11 prefix through Anaconda3/2025.06-1, pins the scientific wheel set and builds RadVel and UltraNest from retained source archives if the prescribed builds succeed. The recipe and limitations, site support questions, commands and charge calculation are in [deployment README](../../deployment/deucalion/README.md). The smoke uses 1 CPU, 4 GiB and 5 minutes. Charging needs confirmation independently of exclusive allocation. KI-38 remains open.
+
+## Original owner inventory commands
 
 On the Deucalion login shell run these read-only commands once. No credentials, full environment, unrelated account listings or private paths are needed. Redact names consistently, retaining the account suffix. Return relevant lines and any errors.
 
@@ -52,17 +69,17 @@ Report the x86 association, usable balance and limits, partition access, sharing
 
 ## Deployment decision
 
-The [technical specifications](https://docs.deucalion.acnca.pt/deuc_supercomp/deucalion/) list two 64-core AMD EPYC 7742 CPUs and 256 GB per x86 node. Prefer x86-64 for the intended Linux target, native wheel availability and worker memory headroom. ARM A64FX is a different target with 32 GB. The [site announcements](https://docs.deucalion.acnca.pt/) identify x86 accounts by suffix x and report dev-x86 internet access. Verify that entitlement first. If absent, consult support before planning a different architecture.
+The [technical specifications](https://docs.deucalion.acnca.pt/deuc_supercomp/deucalion/) list two 64-core AMD EPYC 7742 CPUs and 256 GB per x86 node. Prefer x86-64 for the intended Linux target, native wheel availability and worker memory headroom. ARM A64FX is a different target with 32 GB. The [site announcements](https://docs.deucalion.acnca.pt/) identify x86 accounts by suffix x and report dev-x86 internet access. The owner confirmed the x86 account entitlement.
 
 Use dev-x86 for short preparation and smoke checks, then normal-x86 for representative bounded repeats and cross-job persistence. The [Slurm guide](https://docs.deucalion.acnca.pt/deuc_supercomp/jobs/) lists 4 h and 48 h limits respectively and requires jobs under `/projects/$project`. Check live policy before use. Assume offline normal jobs. Keep home (published 25 GB and 20,000 files) for small personal settings only.
 
-Under the approved project root use a private `lisa/<user>/` tree with restrictive permissions. Separate immutable `src/<revision>/`, `env/<build>/`, `inputs/<manifest>/`, per-job `work/<job-id>/` and logs, durable `runs/<unique-name>/`, `reports/` and versioned `backups/`. Run from project storage. Set writable caches and temporary directories there. Use approved scratch only for replaceable temporary files after checking visibility and purge policy. Keep live runs, sibling locks and stage directories together on the verified shared project filesystem. Never rely on node-local storage surviving termination. Preserve an independent authorized backup before project expiry.
+Under the approved project root use `/projects/F202607717CPCAA0/lisa/` with restrictive permissions. Separate immutable `src/<revision>/`, `env/<build>/`, `inputs/<manifest>/`, per-job `work/<job-id>/` and `logs/`, durable `runs/<unique-name>/`, `reports/` and versioned `backups/`. Run from project storage. Set writable caches and temporary directories there. Use approved scratch only for replaceable temporary files after checking visibility and purge policy. Keep live runs, sibling locks and stage directories together on the verified shared project filesystem. Never rely on node-local storage surviving termination. Preserve an independent authorized backup before project expiry.
 
 Transfer a clean pinned checkout or verified Git archive from the reviewed local revision (do not assume remote dev contains it). Record commit, archive hashes and LISA source digest. Include tracked tests and WASP-151 fixture dependencies. Avoid copying a working directory, macOS environment or existing chains. Verify hashes after transfer. Stage private WASP inputs only at .5 with permission, separately from Git. Preserve originals, record logical paths, checksums and any path-only mapping in a disposable copy. Verify resolved data, settings and bindings before sampling. Run trusted Python configurations from the expected directory. Use explicit output paths and fresh names.
 
 ### Environment evidence required
 
-[README](../../README.md) describes conda develop and separate PyGLS. [environment.yml](../../environment.yml) pins Python 3.11 but leaves most versions open, references moving Kelp Git source and a Mac LISAPATH, and omits direct h5py. No Linux lock is established. Prefer a site-supported isolated x86 Python 3.11 environment with a pinned wheel set or a consistent conda-forge Linux build if required. Avoid mixed module and bundled numerical libraries. Point PYTHONPATH at the pinned checkout, disable user site packages, remove stale LISAPATH and verify imported file locations in parent and children.
+[README](../../README.md) describes conda develop and separate PyGLS. [environment.yml](../../environment.yml) pins Python 3.11 but leaves most versions open, references moving Kelp Git source and a Mac LISAPATH, and omits direct h5py. No validated Linux lock is established. The B3b.1a recipe selects an isolated x86 Python 3.11 prefix and pinned wheel set. Avoid mixed module and bundled numerical libraries. Point PYTHONPATH at the pinned checkout, disable user site packages, remove stale LISAPATH and verify imported file locations in parent and children.
 
 Start with these local versions as candidates. Confirm Linux availability, transitive compatibility and actual imports before freezing. Record any substitution and requalify it before use.
 
