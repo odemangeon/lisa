@@ -4,6 +4,8 @@
 
 Use [run.predict](../../lisa/analysis/run.py) with one physical vector in canonical parameter order and `include_splines=True`. The returned [ObservedPrediction](../../lisa/analysis/predictions.py) contains selected visits and the complete ordered sequence of [SplinePrediction](../../lisa/posterior/core/likelihood/decorrelation/configured_spline.py) records. A display subset changes neither fitted members nor upstream operations. For multiple posterior samples use JointSamples and component keys as described in [B3a](B3A.md#scientific-arrays). Fitted traces require one vector.
 
+The optional `plot_spline(stage, visit, run.observations)` helper returns a six-panel figure showing the native member and the complete joint fit. `stage.fitted.knots` gives independent read-only coordinate arrays from SciPy: univariate boundary and interior knot locations, or bivariate vectors including repeated boundary knots. The recorded degrees and smoothing are on `stage.definition`, and fit status is on `stage.fitted`. See the [reconstruction guide](B3A_RECONSTRUCTION.md#ordered-spline-diagnostics).
+
 ## Row conventions
 
 Native means stored row order, even when timestamps are nonchronological. Within each match the light curve and all indicators have identical unique timestamps at corresponding indices. Indicator values may repeat. Let j index `stage.definition.matches`, nⱼ be its row count and N their sum.

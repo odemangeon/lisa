@@ -54,7 +54,7 @@ The median is the default point estimate. The narrow marginal HDI mean averages 
 
 ## Scientific arrays
 
-See [Spline alignment and diagnostic plots](B3A_SPLINES.md) for executable examples using native rows, fit coordinates and shared stages.
+See [Configured scientific analysis and reconstruction](B3A_RECONSTRUCTION.md) for executable statistical plots, flux-frame equations, component keys, joint draws, derived products and named exports. [Spline alignment and diagnostic plots](B3A_SPLINES.md) explains native rows, fit coordinates and shared stages.
 
 `run.predict` exposes the B2a forward mean, component identities, residuals, observations, reported and effective errors, corrected observations and optionally fitted stages from the same joint evaluation. Subset presentation does not alter fit membership. Fitted spline interpolation takes explicit native indicator coordinates within its fitted domain.
 
@@ -64,7 +64,7 @@ Derived orbital outputs use the configured eccentricity angle, density and scale
 
 ## End-to-end use and named analyses
 
-The [editable exploration script](../../examples/configured_emcee/explore_photometry.py) and [analysis notebook](../../examples/configured_emcee/analyze_photometry.ipynb) are the normal entry points. The notebook demonstrates exchange with ArviZ, parameter correlations, both credible interval families, corrected visits, arbitrary grids, posterior model bands, representative draws and derived quantities.
+The [editable exploration script](../../examples/configured_emcee/explore_photometry.py) and [analysis notebook](../../examples/configured_emcee/analyze_photometry.ipynb) are the normal entry points. The notebook demonstrates pinned selections, walker comparisons, convergence history, both credible interval families, resolved-prior comparisons, corner diagrams, calibrated visits, shared spline diagnostics, phase-folded and arbitrary grids, posterior model bands, representative draws and derived quantities.
 
 A compact entry from Python:
 
@@ -96,6 +96,6 @@ Analysis export records both the committed length at selection and the observed 
 
 ## Owner review
 
-B3a-F1 was accepted and closed at `4af29f3fd205a89c115a6da5947928f65fe42c33`. KI-42 is resolved. KI-46 was accepted and closed at `a0898f8d347ffd2b3a48fca284e7a5b13a466470`. B3a-F2 was accepted and closed at `03e789d86cc04477883b75c3c1212de97a343065`. KI-43 and KI-44 are resolved within their authorized scope. B3a-F3 was accepted and closed at `4a544eb63ad5a449d4bb517a01aa95b62b9eadf2`. KI-45 is resolved.
+B3a-F1 was accepted and closed at `4af29f3fd205a89c115a6da5947928f65fe42c33`. KI-42 is resolved. KI-46 was accepted and closed at `a0898f8d347ffd2b3a48fca284e7a5b13a466470`. B3a-F2 was accepted and closed at `03e789d86cc04477883b75c3c1212de97a343065`. KI-43 and KI-44 are resolved within their authorized scope. B3a-F3 was accepted and closed at `4a544eb63ad5a449d4bb517a01aa95b62b9eadf2`. KI-45 is resolved. B3a-F4 is accepted and closed at `22b15d112d5077b3d29eba5dcb81e79b89135116`. B3a-F5 is locally qualified and awaiting owner review. [Validation](VALIDATION.md#b3a-f5-scientific-reconstruction-and-plots).
 
 See the [investigation, runnable examples and approved roadmap](B3A_REVIEW.md). For spline plots use native indicator values with native member corrections. For training diagnostics pair fit coordinates with centered residuals. Sampled posterior and likelihood maxima can be exceeded by a rescored constructed vector. Neither sampled maximum is an optimized solution.

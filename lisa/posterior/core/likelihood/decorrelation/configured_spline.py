@@ -95,6 +95,22 @@ class FittedSpline:
     coordinates: tuple[FloatVector, ...]
     status: str | None = None
 
+    @property
+    def knots(self) -> tuple[FloatVector, ...]:
+        """Return independent read-only FITPACK knot coordinates in native units.
+
+        For a univariate fit, SciPy returns boundary and interior knot
+        locations. For a bivariate fit, the two full knot vectors include
+        repeated boundary knots. Their degree and smoothing settings are
+        recorded on the enclosing SplineSpec.
+        """
+        stored = self._spline.get_knots()
+        axes = (stored,) if len(self.coordinates) == 1 else stored
+        result = tuple(np.array(axis, copy=True) for axis in axes)
+        for axis in result:
+            axis.setflags(write=False)
+        return result
+
     def predict(self, *coordinates: FloatVector) -> FloatVector:
         """Evaluate this fit on matched new indicator coordinates without refitting.
 
