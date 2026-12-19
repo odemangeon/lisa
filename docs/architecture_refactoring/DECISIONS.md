@@ -125,3 +125,7 @@ The owner accepts and closes B3a-F2 at `03e789d86cc04477883b75c3c1212de97a343065
 ## B3a-F3 acceptance and B3a-F4 authorization, 2026-12-19
 
 The owner accepts and closes B3a-F3 at `4a544eb63ad5a449d4bb517a01aa95b62b9eadf2` after testing the diagnostic interfaces on the actual two-season WASP-76 b chain. KI-45 is resolved. Authorized F4 only for explicit ordered unique original walker IDs in the analysis selection, propagation through existing statistical/scientific products, and replayable provenance with an optional rationale. Preserve all-walker defaults, original coordinates, existing posterior and sampler, and compatibility with earlier all-walker exports. Walker exclusion is a user decision and can bias inferred distributions. Preserve the existing conservative stopping rule. F5, B3b and other scientific or sampling work require separate authorization.
+
+## B3a-F4 acceptance and B3a-F5 authorization, 2026-12-19
+
+The owner accepts and closes F4 at `22b15d112d5077b3d29eba5dcb81e79b89135116` following scientific use on WASP-76 b. F5 alone is authorized for a scientific reconstruction reference, optional composable plotting helpers, read-only fitted knot metadata and revised analysis notebook. Preserve the accepted numerical and scientific interfaces, sampling, persistence and compatibility contract. Use explicit sample selections and saved priors, and test artist values and notebook output. B3b and future scientific extensions require separate authorization.
